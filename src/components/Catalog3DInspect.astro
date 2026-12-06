@@ -104,43 +104,44 @@ const catalogProducts = products as Product[];
       <p
         id="c3d-eyebrow"
         data-c3d-stagger
-        class="font-sans text-[11px] uppercase tracking-[0.26em] text-white/55 font-medium tabular-nums opacity-0"
+        class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300/85 tabular-nums opacity-0"
       ></p>
 
       <h2
         id="c3d-title"
         data-c3d-stagger
-        class="font-display-bold text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.6rem] uppercase text-white opacity-0"
+        class="font-display-bold text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.6rem] uppercase text-zinc-50 opacity-0"
       ></h2>
 
       <p
         id="c3d-description"
         data-c3d-stagger
-        class="text-xs sm:text-sm lg:text-[15px] leading-relaxed text-white/75 opacity-0"
+        class="font-sans text-[14px] leading-[1.65] text-zinc-300 opacity-0"
       ></p>
 
       <p
         id="c3d-specs"
         data-c3d-stagger
-        class="font-sans text-[11px] uppercase tracking-[0.14em] text-white/50 tabular-nums border-l-2 border-white/25 pl-3 opacity-0"
+        class="font-sans text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3 opacity-0"
       ></p>
 
       <!-- Price Row -->
       <div data-c3d-stagger class="flex items-baseline gap-3 pt-0.5 opacity-0">
-        <span id="c3d-price" class="font-sans text-2xl sm:text-3xl lg:text-[2rem] font-medium text-white tabular-nums tracking-tight"></span>
-        <span id="c3d-compare" class="font-sans text-sm sm:text-base font-normal text-white/50 line-through tabular-nums hidden"></span>
+        <span id="c3d-price" class="font-sans text-[24px] sm:text-[28px] font-semibold text-white tabular-nums tracking-tight"></span>
+        <span id="c3d-compare" class="font-sans text-[14px] font-normal text-zinc-400 line-through tabular-nums hidden"></span>
       </div>
 
-      <!-- M / L / XL Size Pills + Quiet Size Chart Link -->
+      <!-- M / L / XL Size Pills + Quiet Size Chart Overlay Trigger -->
       <div data-c3d-stagger class="flex flex-wrap items-center gap-2.5 pt-0.5 opacity-0">
         <div id="c3d-sizes" class="flex items-center gap-2" role="radiogroup" aria-label="Select size"></div>
 
-        <a
-          href="/size-chart"
-          class="min-h-11 px-2 inline-flex items-center font-sans text-[11px] uppercase tracking-[0.18em] text-white/75 hover:text-white underline underline-offset-4 transition-colors"
+        <button
+          type="button"
+          id="c3d-size-chart"
+          class="min-h-11 px-2 inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors cursor-pointer"
         >
-          Size Chart
-        </a>
+          <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
+        </button>
       </div>
 
       <!-- High-Contrast White Add to Cart Pill + Synced Circular Wishlist Toggle -->
@@ -240,6 +241,9 @@ const catalogProducts = products as Product[];
     shadowGeo: THREE.PlaneGeometry;
     shadowMat: THREE.ShaderMaterial;
     shadowMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+    haloGeo: THREE.PlaneGeometry;
+    haloMat: THREE.ShaderMaterial;
+    haloMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
     garmentTex: THREE.Texture | null;
     shadowTex: THREE.CanvasTexture | null;
     clothUniforms: {
@@ -249,14 +253,21 @@ const catalogProducts = products as Product[];
       uPhase: { value: number };
       uHover: { value: number };
       uInspect: { value: number };
-      uOpacity: { value: number };
       uRippleBoost: { value: number };
       uHoverUv: { value: THREE.Vector2 };
+      uTubePos: { value: THREE.Vector3 };
+      uTubeHalfW: { value: number };
+      uLightColor: { value: THREE.Color };
+      uInspectMix: { value: number };
     };
     shadowUniforms: {
       uMap: { value: THREE.Texture | null };
       uHasTex: { value: number };
       uOpacity: { value: number };
+    };
+    haloUniforms: {
+      uTint: { value: THREE.Color };
+      uGlow: { value: number };
     };
     baseX: number;
     baseY: number;
@@ -281,6 +292,7 @@ const catalogProducts = products as Product[];
     const priceEl = document.getElementById('c3d-price');
     const compareEl = document.getElementById('c3d-compare');
     const sizesEl = document.getElementById('c3d-sizes');
+    const sizeChartBtn = document.getElementById('c3d-size-chart') as HTMLButtonElement | null;
     const addCartBtn = document.getElementById('c3d-add-cart') as HTMLButtonElement | null;
     const addLabelEl = document.getElementById('c3d-add-label');
     const wishlistBtn = document.getElementById('c3d-wishlist') as HTMLButtonElement | null;
@@ -313,38 +325,35 @@ const catalogProducts = products as Product[];
     let activeSlotOpacityUniforms: Array<{ value: number }> = [];
     let canvasRect = { left: 0, top: 0, width: 1, height: 1 };
 
-    // Lazy WebGL state (created once on first 3D open; RAF strictly stopped when closed)
+    // Lazy WebGL state (created once on open; RAF strictly stopped when closed)
     let renderer: THREE.WebGLRenderer | null = null;
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
-    let liquidUniforms: {
+    let wallUniforms: {
+      uWallTex: { value: THREE.Texture | null };
+      uWallLoaded: { value: number };
+      uWallSize: { value: THREE.Vector2 };
       uResolution: { value: THREE.Vector2 };
-      uPhasesA: { value: THREE.Vector4 };
-      uPhasesB: { value: THREE.Vector3 };
-      uDpr: { value: number };
-      uFlowPhase: { value: number };
+      uSmokeAdvect: { value: THREE.Vector2 };
+      uSmokeCurl: { value: number };
       uShiftOffset: { value: THREE.Vector2 };
       uTint: { value: THREE.Color };
-      uInspectFocus: { value: number };
-      uInspectSpread: { value: number };
-      uStageCenterUv: { value: THREE.Vector2 };
-      uPointer: { value: THREE.Vector2 };
+      uInspectAmt: { value: number };
     } | null = null;
-    let c3dPh1 = 0;
-    let c3dPh2 = 0;
-    let c3dPh3 = 0;
-    let c3dPh4 = 0;
-    let c3dPh5 = 0;
-    let c3dPh6 = 0;
-    let c3dPh7 = 0;
-    let c3dOrbitPhase = 0;
-    let c3dSweepPhase = 0;
+    let tubeMeshRef: THREE.Mesh<THREE.CapsuleGeometry, THREE.MeshBasicMaterial> | null = null;
+    let tubeHaloMeshRef: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> | null = null;
+    let wallTexRef: THREE.Texture | null = null;
+    let wallSmokeAdvectX = 0;
+    let wallSmokeAdvectY = 0;
+    let wallSmokeCurlPhase = 0;
     let textureLoader: THREE.TextureLoader | null = null;
     let maxAniso = 4;
 
     const slots: InspectPieceSlot[] = [];
-    const currentTintColor = new THREE.Color('#F8FAFC');
-    const targetTintColor = new THREE.Color('#F8FAFC');
+    const REST_LIGHT_COLOR = new THREE.Color('#F8FAFC');
+    const currentTintColor = REST_LIGHT_COLOR.clone();
+    const targetTintColor = REST_LIGHT_COLOR.clone();
+    const garmentLightColor = REST_LIGHT_COLOR.clone();
 
     // Global pointer/drag tilt targets
     const raycaster = new THREE.Raycaster();
@@ -354,7 +363,7 @@ const catalogProducts = products as Product[];
     const tiltTarget = { x: 0, y: 0 };
     const pointerNorm = { x: 0, y: 0 };
     const pointerSmooth = { x: 0, y: 0 };
-    const camRig = { z: 6.2, x: 0, y: 0.05, lookX: 0, lookY: -0.05, focus: 0 };
+    const camRig = { z: 4.25, x: 0, y: 0.18, lookX: 0, lookY: 0.18, focus: 0 };
 
     const GARMENT_H = 2.32;
     const BASE_ASPECT = 0.7467;
@@ -362,6 +371,9 @@ const catalogProducts = products as Product[];
     const SHADOW_PAD_RATIO = 0.18;
     const SHADOW_PLANE_SIZE = GARMENT_H / (1 - SHADOW_PAD_RATIO * 2);
     const MESH_OFFSET_Y = 0.02;
+    const TUBE_Y = MESH_OFFSET_Y + GARMENT_H * 0.5 + 0.26;
+    const SHARED_TUBE_POS = new THREE.Vector3(0, TUBE_Y, 0.45);
+    const SHARED_TUBE_HALF_W = { value: 1.0 };
 
     const clothVertexShader = /* glsl */ `
       uniform float uTime;
@@ -373,6 +385,8 @@ const catalogProducts = products as Product[];
 
       varying vec2 vUv;
       varying vec3 vNormalView;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
       varying float vFold;
 
       float clothDisplacement(vec2 uvPos) {
@@ -405,41 +419,107 @@ const catalogProducts = products as Product[];
         float dzY = clothDisplacement(uv + vec2(0.0, eps)) - dz;
         vec3 localN = normalize(vec3(-dzX * 18.0, -dzY * 18.0, 1.0));
         vNormalView = normalize(normalMatrix * localN);
+        vWorldNormal = normalize(mat3(modelMatrix) * localN);
+        vec4 wp = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = wp.xyz;
 
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * wp;
       }
     `;
 
+    // 1:1 Hero linear-space overhead studio tube lighting shader
     const clothFragmentShader = /* glsl */ `
       uniform sampler2D uMap;
       uniform float uHasTex;
       uniform float uHover;
       uniform float uInspect;
       uniform float uOpacity;
+      uniform vec3 uTubePos;
+      uniform float uTubeHalfW;
+      uniform vec3 uLightColor;
+      uniform float uInspectMix;
 
       varying vec2 vUv;
       varying vec3 vNormalView;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
       varying float vFold;
 
       void main() {
         if (uHasTex < 0.5 || uOpacity <= 0.01) discard;
-        vec4 texel = texture2D(uMap, vUv);
-        if (texel.a < 0.01) discard;
+        vec4 tex = texture2D(uMap, vUv);
+        if (tex.a < 0.01) discard;
 
-        // Raw photographic colors, crisp deep blacks & gentle natural top-to-bottom lighting falloff
-        float topToBot = mix(0.86, 1.0, smoothstep(0.05, 0.88, vUv.y));
-        vec3 N = normalize(gl_FrontFacing ? vNormalView : -vNormalView);
-        vec3 L = normalize(vec3(0.14, 0.72, 0.68));
-        vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+        // Decode raw sRGB garment cutout strictly once into linear light space
+        vec3 albedo = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
 
-        float waveCrest = clamp(dot(N, L) - 0.55, 0.0, 1.0) * 0.06;
-        float waveSheen = pow(max(dot(N, H), 0.0), 18.0) * 0.05 * (0.65 + 0.35 * max(uHover, uInspect));
-        float foldDepth = clamp(1.0 + vFold * 0.85, 0.94, 1.05);
+        // 3-tap micro-fold luminance gradient blended into 3D cloth normal
+        vec2 texelStep = vec2(0.00084, 0.000625);
+        vec4 texR = texture2D(uMap, clamp(vUv + vec2(texelStep.x, 0.0), 0.0, 1.0));
+        vec4 texU = texture2D(uMap, clamp(vUv + vec2(0.0, texelStep.y), 0.0, 1.0));
+        float lC = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+        float lR = texR.a > 0.25 ? dot(texR.rgb, vec3(0.299, 0.587, 0.114)) : lC;
+        float lU = texU.a > 0.25 ? dot(texU.rgb, vec3(0.299, 0.587, 0.114)) : lC;
+        vec2 bumpGrad = clamp(vec2(lC - lR, lC - lU) * 1.4, -0.35, 0.35);
+        vec3 meshN = normalize(gl_FrontFacing ? vWorldNormal : -vWorldNormal);
+        vec3 N = normalize(meshN + vec3(bumpGrad * 0.16, 0.0));
 
-        vec3 col = texel.rgb * (topToBot * foldDepth + waveCrest) + texel.rgb * waveSheen;
-        float edgeAlpha = smoothstep(0.04, 0.16, texel.a);
-        gl_FragColor = vec4(clamp(col, 0.0, 1.0), edgeAlpha * uOpacity);
-        #include <colorspace_fragment>
+        float clampedX = clamp(vWorldPos.x, -uTubeHalfW, uTubeHalfW);
+        float dx = vWorldPos.x - clampedX;
+        float dy = max(uTubePos.y - vWorldPos.y, 0.05);
+        vec3 closestTubePt = vec3(clampedX, uTubePos.y, uTubePos.z);
+        vec3 L = normalize(closestTubePt - vWorldPos);
+
+        float beamSpread = 1.06 + dy * 0.04;
+        float horizBeam = exp(-(dx * dx) / (beamSpread * beamSpread));
+        float vertFalloff = mix(0.48, 1.18, smoothstep(0.0, 1.0, vUv.y)) / (1.0 + dy * dy * 0.14);
+
+        float wrapDiffuse = clamp((dot(N, L) + 0.52) / 1.52, 0.0, 1.0);
+        float foldShade = mix(0.76, 1.08, wrapDiffuse) * clamp(1.0 + vFold * 0.14, 0.90, 1.06);
+
+        float ambient = mix(0.09, 0.28, uInspectMix);
+        float dirTerm = mix(
+          horizBeam * vertFalloff * 1.05,
+          mix(0.68, 0.94, smoothstep(0.0, 1.0, vUv.y)),
+          uInspectMix
+        ) * foldShade;
+
+        vec3 color = albedo * (vec3(ambient) + uLightColor * dirTerm);
+
+        // Subtle overhead collar/shoulder grazing catch without lifting obsidian blacks
+        float lumLin = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+        float shoulderMask = smoothstep(0.70, 0.96, vUv.y) * smoothstep(0.10, 0.28, tex.a);
+        float topCatch = 0.008 * shoulderMask * pow(max(dot(N, L), 0.0), 2.5) * mix(horizBeam, 0.9, uInspectMix) * (1.0 - min(lumLin, 0.9) * 0.8);
+        color += uLightColor * topCatch;
+
+        // Soft highlight compression + manual linear -> sRGB output encoding
+        color = color / (1.0 + max(color - 0.92, vec3(0.0)) * 0.45);
+        float finalAlpha = smoothstep(0.04, 0.16, tex.a) * uOpacity;
+        gl_FragColor = vec4(pow(max(color, vec3(0.0)), vec3(1.0 / 2.2)), finalAlpha);
+      }
+    `;
+
+    const haloVertexShader = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const haloFragmentShader = /* glsl */ `
+      uniform vec3 uTint;
+      uniform float uGlow;
+      varying vec2 vUv;
+      void main() {
+        if (uGlow <= 0.005) discard;
+        vec2 p = (vUv - 0.5) * vec2(2.0, 1.72);
+        float r = length(p);
+        float halo = exp(-r * r * 2.2) * smoothstep(0.98, 0.12, length((vUv - 0.5) * 2.0));
+        float alpha = clamp(halo * uGlow, 0.0, 1.0);
+        if (alpha <= 0.002) discard;
+        vec3 col = mix(vec3(0.80, 0.85, 0.92), uTint, 0.55);
+        gl_FragColor = vec4(col, alpha);
       }
     `;
 
@@ -550,24 +630,197 @@ const catalogProducts = products as Product[];
       camera.position.set(0, camRig.y, camRig.z);
       camera.lookAt(0, camRig.lookY, 0);
 
-      // 1. Original Textured Obsidian Halftone Backplane (matches GothicLiquidBg with bounded zero-drift phases)
-      liquidUniforms = {
+      // 1. 1:1 Hero Concrete Wall + Reactive Moving Smoke Backplane (/images/studio-wall.jpeg)
+      wallUniforms = {
+        uWallTex: { value: null },
+        uWallLoaded: { value: 0 },
+        uWallSize: { value: new THREE.Vector2(1920, 1080) },
         uResolution: { value: new THREE.Vector2(width * dpr, height * dpr) },
-        uPhasesA: { value: new THREE.Vector4(c3dPh1, c3dPh2, c3dPh3, c3dPh4) },
-        uPhasesB: { value: new THREE.Vector3(c3dPh5, c3dPh6, c3dPh7) },
-        uDpr: { value: dpr },
-        uFlowPhase: { value: 0 },
+        uSmokeAdvect: { value: new THREE.Vector2(0, 0) },
+        uSmokeCurl: { value: 0 },
         uShiftOffset: { value: new THREE.Vector2(0, 0) },
         uTint: { value: currentTintColor },
-        uInspectFocus: { value: 0.0 },
-        uInspectSpread: { value: 1.0 },
-        uStageCenterUv: { value: new THREE.Vector2(isDesktop ? 0.57 : 0.5, isDesktop ? 0.49 : 0.34) },
-        uPointer: { value: new THREE.Vector2(0, 0) },
+        uInspectAmt: { value: 1.0 },
       };
 
-      const liquidMaterial = new THREE.ShaderMaterial({
-        uniforms: liquidUniforms,
+      const studioWallMaterial = new THREE.ShaderMaterial({
+        uniforms: wallUniforms,
         depthWrite: false,
+        depthTest: false,
+        vertexShader: /* glsl */ `
+          void main() {
+            gl_Position = vec4(position.xy, 0.9999, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision highp float;
+          uniform sampler2D uWallTex;
+          uniform float uWallLoaded;
+          uniform vec2 uWallSize;
+          uniform vec2 uResolution;
+          uniform vec2 uSmokeAdvect;
+          uniform float uSmokeCurl;
+          uniform vec2 uShiftOffset;
+          uniform vec3 uTint;
+          uniform float uInspectAmt;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+
+          float periodicNoise(vec2 p, float period) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+
+            vec2 i00 = mod(i, period);
+            vec2 i10 = mod(i + vec2(1.0, 0.0), period);
+            vec2 i01 = mod(i + vec2(0.0, 1.0), period);
+            vec2 i11 = mod(i + vec2(1.0, 1.0), period);
+
+            float a = hash21(i00);
+            float b = hash21(i10);
+            float c = hash21(i01);
+            float d = hash21(i11);
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+
+          float smokeFbm(vec2 p, float basePeriod) {
+            float v = 0.0;
+            float a = 0.54;
+            float per = basePeriod;
+            for (int i = 0; i < 3; i++) {
+              v += a * periodicNoise(p, per);
+              p *= 2.0;
+              per *= 2.0;
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec2 uv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+            float aspect = uResolution.x / max(uResolution.y, 1.0);
+            float wallAspect = uWallSize.x / max(uWallSize.y, 1.0);
+
+            vec2 coverUv = uv;
+            if (aspect > wallAspect) {
+              float scale = wallAspect / aspect;
+              coverUv.y = (uv.y - 0.5) * scale + 0.5;
+            } else {
+              float scale = aspect / wallAspect;
+              coverUv.x = (uv.x - 0.5) * scale + 0.5;
+            }
+            coverUv = clamp(coverUv, 0.0, 1.0);
+
+            vec2 texelStep = vec2(1.5) / max(uWallSize, vec2(1.0));
+            vec3 c0 = texture2D(uWallTex, coverUv).rgb;
+            vec3 cx = texture2D(uWallTex, clamp(coverUv + vec2(texelStep.x, 0.0), 0.0, 1.0)).rgb;
+            vec3 cy = texture2D(uWallTex, clamp(coverUv + vec2(0.0, texelStep.y), 0.0, 1.0)).rgb;
+
+            const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+            float h0 = dot(c0, LUMA);
+            float hx = dot(cx, LUMA);
+            float hy = dot(cy, LUMA);
+
+            vec3 wallNormal = normalize(vec3((h0 - hx) * 7.5, (h0 - hy) * 7.5, 1.0));
+            vec3 lightDir = normalize(vec3((0.5 - uv.x) * aspect * 0.75, 0.88 - uv.y, 0.25));
+            float ndotl = max(dot(wallNormal, lightDir), 0.0);
+            float grazing = mix(0.68, 1.38, ndotl) * smoothstep(0.04, 0.52, h0 + 0.14);
+
+            vec2 coneDelta = vec2((uv.x - 0.5) * aspect * 0.52, uv.y - 0.80);
+            float coneWidth = mix(0.66, 0.25, smoothstep(0.06, 0.94, uv.y));
+            float coneBeam = exp(-pow(coneDelta.x / coneWidth, 2.0) * 1.38);
+            float vertPool = smoothstep(0.02, 0.44, uv.y) * smoothstep(1.06, 0.34, uv.y);
+            float topSplash = exp(-pow((uv.x - 0.5) * aspect * 0.78, 2.0) * 1.9) * exp(-pow((uv.y - 0.84) * 3.1, 2.0));
+            float studioLight = clamp(coneBeam * (0.34 + 0.88 * vertPool) + topSplash * 0.84, 0.0, 1.24);
+            float beamHotspot = topSplash * 0.24;
+
+            vec2 vigDelta = vec2((uv.x - 0.5) * 1.12, (uv.y - 0.49) * 1.04);
+            float edgeFalloff = 1.0 - smoothstep(0.32, 0.85, length(vigDelta));
+
+            vec3 obsidian = vec3(0.0196, 0.0196, 0.0275);
+            vec3 wallLightTint = mix(vec3(0.98, 0.99, 1.02), uTint, 0.32);
+            vec3 relitWall = c0 * grazing * wallLightTint * (0.28 + 1.18 * studioLight + beamHotspot) * edgeFalloff;
+            vec3 staticWall = mix(obsidian, max(obsidian, relitWall), uWallLoaded);
+
+            float minDim = max(min(uResolution.x, uResolution.y), 1.0);
+            vec2 smokeBaseP = (gl_FragCoord.xy - 0.5 * uResolution) / minDim;
+
+            float S_PER = 16.0;
+            vec2 smokeCoord = mod(smokeBaseP * 1.54 + uSmokeAdvect + uShiftOffset * 0.65, S_PER);
+
+            float warpA = smokeFbm(smokeCoord, S_PER);
+            float warpB = smokeFbm(mod(smokeCoord + vec2(4.3, 6.1) + vec2(warpA * 2.2, -uSmokeCurl * 0.48), S_PER), S_PER);
+            vec2 curledCoord = mod(smokeCoord + vec2(warpA * 1.85 + uSmokeCurl * 0.25, warpB * 1.55), S_PER);
+            float wisps = smokeFbm(curledCoord, S_PER);
+
+            float lowerThird = smoothstep(0.46, 0.02, uv.y);
+            float beamWisps = exp(-pow((uv.x - 0.5) * aspect * 0.62, 2.0) * 1.55) * smoothstep(0.92, 0.14, uv.y) * 0.48;
+            float wispDensity = smoothstep(0.26, 0.84, wisps * 0.68 + warpB * 0.32);
+
+            float inspectBoost = 1.0 + uInspectAmt * 0.28;
+            float smokeAlpha = clamp(wispDensity * (lowerThird * 0.28 + beamWisps * 0.18) * inspectBoost * edgeFalloff, 0.0, 0.34);
+
+            float smokeLit = 0.36 + 0.72 * max(studioLight, lowerThird * 0.56);
+            vec3 smokeColor = mix(vec3(0.58, 0.63, 0.72), uTint * 0.88, 0.48) * smokeLit;
+
+            vec3 col = mix(staticWall, max(staticWall, smokeColor), smokeAlpha);
+            gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+          }
+        `,
+      });
+      const backplaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), studioWallMaterial);
+      backplaneMesh.frustumCulled = false;
+      backplaneMesh.renderOrder = 0;
+      scene.add(backplaneMesh);
+
+      // Load /images/studio-wall.jpeg using shared in-memory HTMLImageElement cache
+      const applyWallImage = (img: HTMLImageElement) => {
+        if (!wallUniforms || !renderer) return;
+        const wTex = new THREE.Texture(img);
+        wTex.colorSpace = THREE.NoColorSpace;
+        wTex.wrapS = THREE.ClampToEdgeWrapping;
+        wTex.wrapT = THREE.ClampToEdgeWrapping;
+        wTex.minFilter = THREE.LinearFilter;
+        wTex.magFilter = THREE.LinearFilter;
+        wTex.generateMipmaps = false;
+        wTex.needsUpdate = true;
+        wallTexRef = wTex;
+        wallUniforms.uWallTex.value = wTex;
+        wallUniforms.uWallSize.value.set(img.naturalWidth || 1920, img.naturalHeight || 1080);
+        wallUniforms.uWallLoaded.value = 1;
+      };
+
+      const cachedWall = (window as unknown as { __vtenStudioWallImg?: HTMLImageElement }).__vtenStudioWallImg;
+      if (cachedWall && cachedWall.complete && cachedWall.naturalWidth > 0) {
+        applyWallImage(cachedWall);
+      } else {
+        const wallImg = new Image();
+        wallImg.decoding = 'async';
+        wallImg.onload = () => {
+          (window as unknown as { __vtenStudioWallImg?: HTMLImageElement }).__vtenStudioWallImg = wallImg;
+          applyWallImage(wallImg);
+        };
+        wallImg.src = '/images/studio-wall.jpeg';
+      }
+
+      // 2. Overhead Glowing Studio LED Tube + Soft Volumetric Halo Cone (exact Hero match)
+      const tubeGeo = new THREE.CapsuleGeometry(0.04, 1.92, 8, 24);
+      tubeGeo.rotateZ(Math.PI / 2);
+      const tubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      tubeMeshRef = new THREE.Mesh(tubeGeo, tubeMat);
+      tubeMeshRef.position.set(0, TUBE_Y, 0.14);
+      tubeMeshRef.renderOrder = 2;
+      scene.add(tubeMeshRef);
+
+      const tubeHaloMat = new THREE.ShaderMaterial({
+        uniforms: { uTint: { value: currentTintColor }, uBoost: { value: 1.24 } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
         vertexShader: /* glsl */ `
           varying vec2 vUv;
           void main() {
@@ -576,88 +829,34 @@ const catalogProducts = products as Product[];
           }
         `,
         fragmentShader: /* glsl */ `
-          precision highp float;
-          uniform vec2 uResolution;
-          uniform vec4 uPhasesA;
-          uniform vec3 uPhasesB;
-          uniform float uDpr;
-          uniform float uFlowPhase;
-          uniform vec2 uShiftOffset;
           uniform vec3 uTint;
-          uniform float uInspectFocus;
-          uniform float uInspectSpread;
-          uniform vec2 uStageCenterUv;
-          uniform vec2 uPointer;
+          uniform float uBoost;
           varying vec2 vUv;
-
-          float liquidHeight(vec2 p, vec4 pa, vec3 pb, float flowX) {
-            vec2 q = vec2(
-              sin(p.x * 1.42 + p.y * 0.92 + pa.x - flowX) + 0.56 * cos(p.y * 2.05 - pa.y),
-              cos(p.x * 1.08 - p.y * 1.52 - pa.z + flowX * 0.5) + 0.56 * sin(p.x * 1.95 + pa.w - flowX)
-            );
-            vec2 r = vec2(
-              sin(p.x * 1.82 + q.x * 1.32 + pb.x - flowX),
-              cos(p.y * 1.72 + q.y * 1.32 - pb.y)
-            );
-            float f1 = sin(p.x * 1.15 + p.y * 1.38 + dot(q, vec2(0.82)) + r.x * 0.92 - flowX);
-            float f2 = cos(p.x * 0.88 - p.y * 1.58 + r.y * 1.12 - pb.z + flowX * 0.5);
-            return 0.5 + 0.31 * f1 + 0.21 * f2;
-          }
-
           void main() {
-            vec2 screenUv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
-            float aspect = uResolution.x / max(uResolution.y, 1.0);
-            float minDim = max(min(uResolution.x, uResolution.y), 1.0);
-            vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / minDim;
-            p = p * 2.15 + clamp(uShiftOffset, vec2(-0.85), vec2(0.85)) + uPointer * 0.10;
+            vec2 p = vec2((vUv.x - 0.5) * 2.0, (vUv.y - 0.62) * 2.0);
+            float barDist = length(vec2(max(0.0, abs(p.x) - 0.44) * 2.0, p.y * 2.5));
+            float core = exp(-barDist * 4.8) * 1.0;
+            float innerGlow = exp(-barDist * 2.1) * 0.60 * uBoost;
+            float outerGlow = exp(-barDist * 1.05) * 0.24 * uBoost;
+            float downY = max(0.0, 0.62 - vUv.y);
+            float downFan = exp(-pow(abs(p.x) / (0.50 + downY * 1.15), 2.0) * 1.7) * smoothstep(0.0, 0.12, downY) * (1.0 - smoothstep(0.14, 0.62, downY)) * 0.28 * uBoost;
 
-            float flowX = mod(uFlowPhase, 12.5663706);
-            float eps = 0.016;
-            float h0 = liquidHeight(p, uPhasesA, uPhasesB, flowX);
-            float hx = liquidHeight(p + vec2(eps, 0.0), uPhasesA, uPhasesB, flowX);
-            float hy = liquidHeight(p + vec2(0.0, eps), uPhasesA, uPhasesB, flowX);
+            float edgeMask = smoothstep(0.98, 0.18, abs(p.x)) * smoothstep(0.98, 0.12, abs((vUv.y - 0.5) * 2.0));
+            float alpha = clamp((core + innerGlow + outerGlow + downFan) * edgeMask, 0.0, 1.0);
+            if (alpha <= 0.002) discard;
 
-            vec3 normal = normalize(vec3((h0 - hx) / eps, (h0 - hy) / eps, 2.4));
-            vec3 lightDir = normalize(vec3(-0.42, 0.64, 0.72));
-            vec3 halfVec = normalize(lightDir + vec3(0.0, 0.0, 1.0));
-
-            float ndotl = max(dot(normal, lightDir), 0.0);
-            float spec = pow(max(dot(normal, halfVec), 0.0), 9.0);
-            float fresnel = pow(1.0 - max(normal.z, 0.0), 2.3);
-
-            float chrome = smoothstep(0.28, 0.92, ndotl * 0.64 + spec * 0.58 + fresnel * 0.34);
-            float folds = smoothstep(0.16, 0.78, h0);
-            float mercury = mix(chrome * 0.22, chrome, folds);
-
-            float angle = 0.610865;
-            mat2 rot = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
-            vec2 cssCoord = gl_FragCoord.xy / max(uDpr, 1.0);
-            vec2 grid = (rot * cssCoord) / 5.0;
-            vec2 cell = fract(grid) - 0.5;
-            float dist = length(cell);
-
-            float dotRadius = clamp(mercury * 0.50, 0.02, 0.48);
-            float halftone = 1.0 - smoothstep(dotRadius - 0.13, dotRadius + 0.13, dist);
-            float pattern = mix(mercury * 0.34, mercury * halftone * 1.08, 0.68);
-
-            vec2 radialCenter = vec2(uStageCenterUv.x, 0.49) + clamp(uShiftOffset * 0.055, vec2(-0.08), vec2(0.08));
-            vec2 d = screenUv - radialCenter;
-            d.x *= (aspect * 0.56) / max(uInspectSpread, 1.0);
-            float radial = 1.0 - smoothstep(0.12, 0.84, length(d));
-            float leftProtect = aspect >= 1.15 ? smoothstep(0.06, 0.38, screenUv.x) : 1.0;
-
-            vec3 obsidian = vec3(0.0196, 0.0196, 0.0275);
-            float lum = pattern * (0.20 + 0.80 * radial) * (0.36 + 0.64 * leftProtect) * (0.55 + 0.45 * uInspectFocus) * 0.64;
-            vec3 col = obsidian + uTint * lum;
-
-            gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+            vec3 colCore = vec3(1.0);
+            vec3 colHalo = mix(vec3(0.92, 0.96, 1.0), uTint, 0.40);
+            float haloMix = clamp(1.0 - core * 1.05, 0.0, 1.0);
+            vec3 lightCol = mix(colCore, colHalo, haloMix);
+            gl_FragColor = vec4(lightCol, alpha);
           }
         `,
       });
-      const backplaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 22, 1, 1), liquidMaterial);
-      backplaneMesh.position.set(0, 0, -4.4);
-      backplaneMesh.renderOrder = 0;
-      scene.add(backplaneMesh);
+      tubeHaloMeshRef = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.75), tubeHaloMat);
+      tubeHaloMeshRef.position.set(0, TUBE_Y - 0.2, 0.12);
+      tubeHaloMeshRef.renderOrder = 1;
+      scene.add(tubeHaloMeshRef);
 
       textureLoader = new THREE.TextureLoader();
       maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -679,6 +878,8 @@ const catalogProducts = products as Product[];
         s.clothMat.dispose();
         s.shadowGeo.dispose();
         s.shadowMat.dispose();
+        s.haloGeo.dispose();
+        s.haloMat.dispose();
         s.garmentTex?.dispose();
         s.shadowTex?.dispose();
       }
@@ -727,10 +928,14 @@ const catalogProducts = products as Product[];
         renderer.forceContextLoss();
       }
 
+      wallTexRef?.dispose();
+      wallTexRef = null;
+      tubeMeshRef = null;
+      tubeHaloMeshRef = null;
       renderer = null;
       scene = null;
       camera = null;
-      liquidUniforms = null;
+      wallUniforms = null;
       textureLoader = null;
       maxAniso = 4;
     }
@@ -770,13 +975,18 @@ const catalogProducts = products as Product[];
 
       isDualMode = pieceUrls.length === 2;
       focusedSlotIdx = 0;
-
-      if (liquidUniforms) liquidUniforms.uInspectSpread.value = isDualMode ? 1.38 : 1.0;
+      SHARED_TUBE_HALF_W.value = isDualMode ? 1.55 : 1.0;
+      if (tubeMeshRef) tubeMeshRef.scale.x = isDualMode ? 1.55 : 1.0;
+      if (tubeHaloMeshRef) tubeHaloMeshRef.scale.x = isDualMode ? 1.45 : 1.0;
 
       const maskHangerHook =
         product.category !== 'sweatpants' &&
         product.category !== 'outfits' &&
         product.hasHanger !== false;
+
+      const heroTexCache = (
+        (window as unknown as { __vtenHeroTextures?: Map<string, HTMLImageElement> }).__vtenHeroTextures ??= new Map()
+      );
 
       pieceUrls.forEach((url, idx) => {
         const layout = getPieceLayout(idx, pieceUrls.length);
@@ -795,6 +1005,10 @@ const catalogProducts = products as Product[];
           uOpacity: { value: 0.35 },
           uRippleBoost: { value: 0 },
           uHoverUv: { value: new THREE.Vector2(0.5, 0.5) },
+          uTubePos: { value: SHARED_TUBE_POS },
+          uTubeHalfW: SHARED_TUBE_HALF_W,
+          uLightColor: { value: garmentLightColor },
+          uInspectMix: { value: 1.0 },
         };
 
         const clothGeo = new THREE.PlaneGeometry(GARMENT_H * BASE_ASPECT, GARMENT_H, 36, 48);
@@ -816,7 +1030,7 @@ const catalogProducts = products as Product[];
         const shadowUniforms = {
           uMap: { value: null as THREE.Texture | null },
           uHasTex: { value: 0 },
-          uOpacity: { value: 0.72 },
+          uOpacity: { value: 0.56 },
         };
         const shadowGeo = new THREE.PlaneGeometry(SHADOW_PLANE_SIZE, SHADOW_PLANE_SIZE, 1, 1);
         const shadowMat = new THREE.ShaderMaterial({
@@ -829,9 +1043,28 @@ const catalogProducts = products as Product[];
         });
 
         const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
-        shadowMesh.position.set(0, MESH_OFFSET_Y - 0.1, -0.14);
+        shadowMesh.position.set(0, MESH_OFFSET_Y - 0.1, -0.22);
+        shadowMesh.scale.setScalar(1.07);
         shadowMesh.renderOrder = 2;
         pivot.add(shadowMesh);
+
+        const haloUniforms = {
+          uTint: { value: currentTintColor },
+          uGlow: { value: 0.14 },
+        };
+        const haloGeo = new THREE.PlaneGeometry(GARMENT_H * BASE_ASPECT * 3.1, GARMENT_H * 2.3, 1, 1);
+        const haloMat = new THREE.ShaderMaterial({
+          uniforms: haloUniforms,
+          vertexShader: haloVertexShader,
+          fragmentShader: haloFragmentShader,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.NormalBlending,
+        });
+        const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+        haloMesh.position.set(0, MESH_OFFSET_Y, -0.35);
+        haloMesh.renderOrder = 1;
+        pivot.add(haloMesh);
 
         const slot: InspectPieceSlot = {
           index: idx,
@@ -843,10 +1076,14 @@ const catalogProducts = products as Product[];
           shadowGeo,
           shadowMat,
           shadowMesh,
+          haloGeo,
+          haloMat,
+          haloMesh,
           garmentTex: null,
           shadowTex: null,
           clothUniforms,
           shadowUniforms,
+          haloUniforms,
           baseX: layout.baseX,
           baseY: layout.baseY,
           baseScale: layout.baseScale,
@@ -856,21 +1093,7 @@ const catalogProducts = products as Product[];
         };
         slots.push(slot);
 
-        textureLoader!.load(url, (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.generateMipmaps = true;
-          tex.anisotropy = maxAniso;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.needsUpdate = true;
-
-          // Discard texture if user switched products or closed modal before load finished
-          if (openSessionId !== sessionId || !isOpen || activeProduct?.id !== product.id) {
-            tex.dispose();
-            return;
-          }
-
-          const img = tex.image as HTMLImageElement;
+        const applySlotTexture = (tex: THREE.Texture, img: HTMLImageElement) => {
           const aspect = img && img.height > 0 ? img.width / img.height : BASE_ASPECT;
           const shadowTex = img ? createBlurredShadowTexture(img, maskHangerHook) : null;
 
@@ -881,7 +1104,43 @@ const catalogProducts = products as Product[];
           slot.clothUniforms.uHasTex.value = 1;
           slot.shadowUniforms.uMap.value = shadowTex;
           slot.shadowUniforms.uHasTex.value = shadowTex ? 1 : 0;
-        });
+        };
+
+        const cachedImg = heroTexCache.get(url);
+        if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
+          const tex = new THREE.Texture(cachedImg);
+          tex.colorSpace = THREE.NoColorSpace;
+          tex.generateMipmaps = true;
+          tex.anisotropy = maxAniso;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.needsUpdate = true;
+          applySlotTexture(tex, cachedImg);
+        } else {
+          textureLoader!.load(url, (tex) => {
+            if (openSessionId !== sessionId || !isOpen || activeProduct?.id !== product.id) {
+              if (tex.image instanceof HTMLImageElement && tex.image.naturalWidth > 0) {
+                heroTexCache.set(url, tex.image);
+              }
+              tex.dispose();
+              return;
+            }
+
+            tex.colorSpace = THREE.NoColorSpace;
+            tex.generateMipmaps = true;
+            tex.anisotropy = maxAniso;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.needsUpdate = true;
+
+            const img = tex.image as HTMLImageElement;
+            if (img instanceof HTMLImageElement) {
+              heroTexCache.set(url, img);
+              img.decode?.().catch(() => {});
+            }
+            applySlotTexture(tex, img);
+          });
+        }
       });
 
       slots.forEach((slot) => raycastMeshes.push(slot.clothMesh));
@@ -889,26 +1148,27 @@ const catalogProducts = products as Product[];
     }
 
     function getInspectPose() {
-      isDesktop = window.innerWidth >= 1024;
-      const asp = window.innerWidth / Math.max(window.innerHeight, 1);
+      const w = window.innerWidth || 1280;
+      const h = Math.max(window.innerHeight || 720, 1);
+      isDesktop = w >= 1024;
+      const asp = w / h;
 
       if (isDualMode) {
         if (isDesktop) {
-          // Ensure full left/right clearance on laptops (>=1024px) & wide monitors without touching left text panel
           const zNeeded = Math.max(4.95, 5.25 / Math.max(asp / 1.35, 1));
-          return { z: zNeeded, x: -0.68, y: 0.04, lookX: -0.62, lookY: -0.02 };
+          return { z: zNeeded, x: 0, y: 0.18, lookX: 0, lookY: 0.16 };
         }
-        return { z: asp < 0.56 ? 7.55 : 6.25, x: 0, y: -0.18, lookX: 0, lookY: -1.05 };
+        return { z: asp < 0.56 ? 7.45 : 6.15, x: 0, y: -0.45, lookX: 0, lookY: -0.68 };
       }
 
       if (isDesktop) {
-        return { z: 3.95, x: -0.52, y: 0.04, lookX: -0.45, lookY: -0.02 };
+        return { z: w < 1280 ? 4.55 : 4.25, x: 0, y: 0.18, lookX: 0, lookY: 0.18 };
       }
-      return { z: asp < 0.56 ? 4.95 : 4.45, x: 0, y: -0.22, lookX: 0, lookY: -0.48 };
+      return { z: asp < 0.5 ? 5.65 : 5.05, x: 0, y: -0.42, lookX: 0, lookY: -0.42 };
     }
 
-    function resizeThreeStage() {
-      if (!renderer || !camera || !liquidUniforms) return;
+    function resizeThreeStage(snapCamera = true) {
+      if (!renderer || !camera || !wallUniforms) return;
       const w = window.innerWidth || 1280;
       const h = window.innerHeight || 720;
       canvasRect = canvas.getBoundingClientRect();
@@ -917,12 +1177,7 @@ const catalogProducts = products as Product[];
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
-      liquidUniforms.uResolution.value.set(w * dpr, h * dpr);
-      liquidUniforms.uDpr.value = dpr;
-      liquidUniforms.uStageCenterUv.value.set(
-        w >= 1024 ? (isDualMode ? 0.57 : 0.56) : 0.5,
-        w >= 1024 ? 0.49 : 0.34
-      );
+      wallUniforms.uResolution.value.set(w * dpr, h * dpr);
 
       if (isOpen) {
         slots.forEach((slot) => {
@@ -935,12 +1190,14 @@ const catalogProducts = products as Product[];
           slot.pivot.scale.setScalar(layout.baseScale);
         });
 
-        const pose = getInspectPose();
-        camRig.z = pose.z;
-        camRig.x = pose.x;
-        camRig.y = pose.y;
-        camRig.lookX = pose.lookX;
-        camRig.lookY = pose.lookY;
+        if (snapCamera) {
+          const pose = getInspectPose();
+          camRig.z = pose.z;
+          camRig.x = pose.x;
+          camRig.y = pose.y;
+          camRig.lookX = pose.lookX;
+          camRig.lookY = pose.lookY;
+        }
       }
     }
 
@@ -954,35 +1211,23 @@ const catalogProducts = products as Product[];
       const dt = Math.min(0.033, Math.max(0.001, (now - lastFrameTime) * 0.001));
       lastFrameTime = now;
 
-      currentTintColor.lerp(targetTintColor, 0.08);
+      currentTintColor.lerp(targetTintColor, 1 - Math.exp(-5.0 * dt));
+      garmentLightColor.copy(REST_LIGHT_COLOR).lerp(currentTintColor, 0.28);
 
       pointerSmooth.x += (pointerNorm.x - pointerSmooth.x) * Math.min(1, dt * 6.0);
       pointerSmooth.y += (pointerNorm.y - pointerSmooth.y) * Math.min(1, dt * 6.0);
 
-      if (liquidUniforms) {
+      if (wallUniforms) {
+        const S_PER = 16.0;
         const TWO_PI = Math.PI * 2;
-        const FOUR_PI = Math.PI * 4;
-        const wrapA = (x: number, m = TWO_PI) => ((x % m) + m) % m;
-        const tStep = dt * 0.14;
-        c3dPh1 = wrapA(c3dPh1 + tStep * 0.85);
-        c3dPh2 = wrapA(c3dPh2 + tStep * 0.62);
-        c3dPh3 = wrapA(c3dPh3 + tStep * 0.74);
-        c3dPh4 = wrapA(c3dPh4 + tStep * 0.58);
-        c3dPh5 = wrapA(c3dPh5 + tStep * 0.48);
-        c3dPh6 = wrapA(c3dPh6 + tStep * 0.42);
-        c3dPh7 = wrapA(c3dPh7 + tStep * 0.36);
-        c3dOrbitPhase = wrapA(c3dOrbitPhase + dt * 0.28);
-        c3dSweepPhase = camRig.focus * 2.1;
+        wallSmokeAdvectX = ((wallSmokeAdvectX + dt * 0.14) % S_PER + S_PER) % S_PER;
+        wallSmokeAdvectY = ((wallSmokeAdvectY - dt * 0.055) % S_PER + S_PER) % S_PER;
+        wallSmokeCurlPhase = ((wallSmokeCurlPhase + dt * 0.18) % TWO_PI + TWO_PI) % TWO_PI;
 
-        liquidUniforms.uPhasesA.value.set(c3dPh1, c3dPh2, c3dPh3, c3dPh4);
-        liquidUniforms.uPhasesB.value.set(c3dPh5, c3dPh6, c3dPh7);
-        liquidUniforms.uFlowPhase.value = wrapA(c3dSweepPhase, FOUR_PI);
-        liquidUniforms.uShiftOffset.value.set(
-          0.11 * Math.sin(c3dOrbitPhase) + camRig.focus * 0.44,
-          0.07 * Math.sin(c3dOrbitPhase * 2.0 + 0.6) - camRig.focus * 0.16
-        );
-        liquidUniforms.uInspectFocus.value = camRig.focus;
-        liquidUniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
+        wallUniforms.uSmokeAdvect.value.set(wallSmokeAdvectX, wallSmokeAdvectY);
+        wallUniforms.uSmokeCurl.value = wallSmokeCurlPhase;
+        wallUniforms.uShiftOffset.value.set(pointerSmooth.x * 0.08, pointerSmooth.y * 0.05);
+        wallUniforms.uInspectAmt.value = camRig.focus;
       }
 
       const tiltK = 95.0;
@@ -1102,7 +1347,7 @@ const catalogProducts = products as Product[];
       });
     }
 
-    function open3DInspect(productId: string, preferredSize?: string) {
+    function open3DInspect(productId: string, preferredSize?: string, seamlessHandoff = false) {
       const product = productMap.get(productId);
       if (!product || !overlay) return;
       if (!ensureThreeStage()) return;
@@ -1113,12 +1358,15 @@ const catalogProducts = products as Product[];
       activeProduct = product;
       overlay.dataset.activeCategory = product.category || 'tees';
       targetTintColor.set(product.theme.vaultColor);
-      currentTintColor.set('#F8FAFC');
+      currentTintColor.copy(targetTintColor);
+      garmentLightColor.copy(REST_LIGHT_COLOR).lerp(currentTintColor, 0.28);
 
-      // Populate borderless editorial metadata
+      // Populate borderless editorial metadata matching Hero Inspect 3D 1:1
       if (eyebrowEl) {
-        eyebrowEl.textContent = product.tagline;
-        eyebrowEl.style.color = product.theme.vaultColor;
+        const gsmMatch = product.specs.match(/(\d+\s*GSM)/i);
+        const gsmBadge = gsmMatch ? gsmMatch[1].toUpperCase() : '280 GSM';
+        const prodIdx = products.findIndex((p) => p.id === product.id);
+        eyebrowEl.textContent = prodIdx >= 0 ? `DROP ${String(prodIdx + 1).padStart(2, '0')} · ${gsmBadge}` : product.tagline;
       }
       if (titleEl) {
         const words = product.name.split(' ');
@@ -1158,15 +1406,16 @@ const catalogProducts = products as Product[];
       buildProductSlots(product, sessionId);
 
       const pose = getInspectPose();
-      camRig.z = pose.z + 2.3;
-      camRig.x = 0;
-      camRig.y = pose.y + 0.1;
-      camRig.lookX = 0;
+      resizeThreeStage(false);
+
+      camRig.z = pose.z + (seamlessHandoff ? 0.55 : 1.9);
+      camRig.x = pose.x;
+      camRig.y = pose.y + (seamlessHandoff ? 0.02 : 0.08);
+      camRig.lookX = pose.lookX;
       camRig.lookY = pose.lookY;
-      camRig.focus = 0;
+      camRig.focus = seamlessHandoff ? 0.65 : 0;
 
       (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(1);
-      resizeThreeStage();
       startRenderLoop();
 
       const slotOpacityUniforms = activeSlotOpacityUniforms;
@@ -1177,7 +1426,12 @@ const catalogProducts = products as Product[];
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           if (!isOpen || openSessionId !== sessionId) return;
-          gsap.to(overlay, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+          gsap.to(overlay, {
+            opacity: 1,
+            duration: seamlessHandoff ? 0.18 : 0.24,
+            delay: seamlessHandoff ? 0.13 : 0,
+            ease: 'power2.out',
+          });
           gsap.to(camRig, {
             z: pose.z,
             x: pose.x,
@@ -1185,17 +1439,25 @@ const catalogProducts = products as Product[];
             lookX: pose.lookX,
             lookY: pose.lookY,
             focus: 1,
-            duration: 0.68,
+            duration: seamlessHandoff ? 0.42 : 0.62,
+            delay: seamlessHandoff ? 0.08 : 0,
             ease: 'power3.out',
           });
           if (slotOpacityUniforms.length > 0) {
             gsap.fromTo(
               slotOpacityUniforms,
-              { value: 0.3 },
-              { value: 1, duration: 0.5, stagger: 0.06, ease: 'power2.out' }
+              { value: seamlessHandoff ? 0.72 : 0.3 },
+              { value: 1, duration: seamlessHandoff ? 0.28 : 0.45, stagger: 0.05, ease: 'power2.out' }
             );
           }
-          gsap.to(staggerEls, { opacity: 1, y: 0, duration: 0.32, stagger: 0.04, ease: 'power3.out', delay: 0.12 });
+          gsap.to(staggerEls, {
+            opacity: 1,
+            y: 0,
+            duration: 0.32,
+            stagger: 0.04,
+            ease: 'power3.out',
+            delay: seamlessHandoff ? 0.18 : 0.12,
+          });
         });
       });
     }
@@ -1206,9 +1468,6 @@ const catalogProducts = products as Product[];
       openSessionId += 1;
 
       gsap.killTweensOf([overlay, camRig, ...staggerEls, ...activeSlotOpacityUniforms]);
-      stopRenderLoop();
-      disposeThreeStage();
-      replaceCatalogCanvas();
       activeProduct = null;
       if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
       if (feedbackTimer) {
@@ -1220,16 +1479,19 @@ const catalogProducts = products as Product[];
       overlay.classList.remove('pointer-events-auto');
 
       gsap.to(staggerEls, { opacity: 0, y: 10, duration: 0.16, ease: 'power2.in' });
-      gsap.to(camRig, { z: camRig.z + 1.8, focus: 0, duration: 0.2, ease: 'power2.in' });
+      gsap.to(camRig, { z: camRig.z + 1.1, focus: 0, duration: 0.2, ease: 'power2.in' });
       gsap.to(overlay, {
         opacity: 0,
-        duration: 0.18,
+        duration: 0.2,
         ease: 'power2.in',
         onComplete: () => {
           if (isOpen) return;
+          stopRenderLoop();
+          disposeThreeStage();
+          replaceCatalogCanvas();
           overlay.setAttribute('aria-hidden', 'true');
-          overlay.classList.add('hidden', 'pointer-events-none');
-          overlay.classList.remove('flex', 'pointer-events-auto');
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
           (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
           (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(-1);
           window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
@@ -1239,8 +1501,8 @@ const catalogProducts = products as Product[];
 
     // Global open listener (stays on /catalog)
     const onCatalog3DOpen = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ id?: string; size?: string }>).detail;
-      if (detail?.id) open3DInspect(detail.id, detail.size);
+      const detail = (ev as CustomEvent<{ id?: string; size?: string; seamlessHandoff?: boolean }>).detail;
+      if (detail?.id) open3DInspect(detail.id, detail.size, Boolean(detail.seamlessHandoff));
     };
 
     const onWishlistUpdated = (ev: Event) => {
@@ -1364,7 +1626,9 @@ const catalogProducts = products as Product[];
       if (e.key !== 'Escape' || !isOpen) return;
       const cartOpen = document.querySelector('[data-cart-drawer]')?.getAttribute('aria-hidden') === 'false';
       const wishOpen = document.getElementById('wishlist-drawer')?.getAttribute('aria-hidden') === 'false';
-      if (!cartOpen && !wishOpen) {
+      const sizeOpen = document.querySelector('[data-size-modal]')?.getAttribute('aria-hidden') === 'false';
+      const checkoutOpen = document.getElementById('checkout-modal')?.getAttribute('aria-hidden') === 'false';
+      if (!cartOpen && !wishOpen && !sizeOpen && !checkoutOpen) {
         close3DInspect();
       }
     };
@@ -1430,6 +1694,20 @@ const catalogProducts = products as Product[];
 
     cleanupCatalog3DGlobal = cleanupCatalog3DInspect;
     window.addEventListener('pagehide', cleanupCatalog3DInspect, { signal });
+
+    sizeChartBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.dispatchEvent(
+          new CustomEvent('vten:open-size-chart', {
+            detail: activeProduct?.category ? { category: activeProduct.category } : {},
+          })
+        );
+      },
+      { signal }
+    );
 
     addCartBtn?.addEventListener(
       'click',

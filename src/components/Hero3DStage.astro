@@ -1716,6 +1716,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (isOverlayOpen()) return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       refreshCanvasRect();
       isPointerOverCanvas = e.pointerType === 'mouse';
@@ -1965,8 +1966,15 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
 
     sizeChartBtn?.addEventListener(
       'click',
-      () => {
-        window.dispatchEvent(new CustomEvent('vten:open-size-chart'));
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const activeCat = inspectedIdx !== null ? products[inspectedIdx]?.category : undefined;
+        window.dispatchEvent(
+          new CustomEvent('vten:open-size-chart', {
+            detail: activeCat ? { category: activeCat } : {},
+          })
+        );
       },
       { signal }
     );

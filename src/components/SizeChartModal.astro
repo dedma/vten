@@ -322,16 +322,31 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
     });
 
     closeBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       closeModal();
     });
 
+    modal.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+
     // Backdrop click closes ONLY the Size Chart mini box
     modal.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (e.target === modal) {
-        e.stopPropagation();
+        e.preventDefault();
         closeModal();
       }
+    });
+
+    document.addEventListener('astro:before-swap', () => {
+      if (!isOpen || !modal || !card) return;
+      isOpen = false;
+      gsap.killTweensOf([modal, card]);
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('hidden', 'pointer-events-none');
+      modal.classList.remove('flex', 'pointer-events-auto');
     });
 
     // Capture-phase Esc handler ensures Esc closes ONLY Size Chart, never underlying modal/3D view

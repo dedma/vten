@@ -4,7 +4,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const footerLinks = [
   { label: 'Drops', href: '/' },
   { label: 'Catalog', href: '/catalog' },
-  { label: 'Size Chart', href: '/size-chart' },
   { label: 'About Us', href: '/about' },
 ];
 ---
@@ -49,6 +48,13 @@ const footerLinks = [
           );
         })
       }
+      <button
+        type="button"
+        data-size-chart-trigger
+        class="min-h-11 inline-flex items-center font-sans text-[11px] uppercase tracking-[0.18em] text-white/60 hover:text-white transition-colors cursor-pointer"
+      >
+        Size Chart
+      </button>
     </nav>
 
     <div class="flex flex-wrap items-center gap-2.5">

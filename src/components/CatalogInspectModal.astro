@@ -35,55 +35,17 @@ const catalogProducts = products as Product[];
   style="--modal-accent: #F8FAFC;"
   class="hidden fixed inset-0 z-50 items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#050507]/82 backdrop-blur-xl opacity-0 pointer-events-none"
 >
-  <!-- Unified Borderless Obsidian Modal Surface -->
+  <!-- Unified Obsidian Modal Surface -->
   <div
     id="catalog-modal-panel"
-    class="catalog-modal-panel relative w-full max-w-5xl rounded-3xl bg-[#060609]/96 border border-white/[0.08] overflow-hidden"
+    class="catalog-modal-panel relative w-full max-w-5xl rounded-3xl bg-[#060609]/96 border border-white/[0.1] overflow-hidden"
   >
-    <!-- Soft Neon Edge Rim Reflection Directly Above Light Fixture (fades to 0% well before corners) -->
+    <!-- Whisper Top Chrome Edge Rim Reflection -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute top-0 left-1/2 lg:left-[26%] -translate-x-1/2 w-[240px] sm:w-[290px] h-px z-30 opacity-40"
-      style="background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--modal-accent) 55%, rgba(255,255,255,0.6)) 34%, rgba(255,255,255,0.92) 50%, color-mix(in srgb, var(--modal-accent) 55%, rgba(255,255,255,0.6)) 66%, transparent 100%);"
+      class="pointer-events-none absolute top-0 left-[14%] right-[14%] h-px z-30 opacity-35"
+      style="background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%);"
     />
-
-    <!-- Full-Width Showroom Lighting Layer (Zero Center Seam or Top Border Clipping) -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
-    >
-      <!-- 1. Sleek Overhead Neon Light Tube (inset top: 22px above garment hanger) -->
-      <div
-        class="absolute top-[22px] left-1/2 lg:left-[26%] -translate-x-1/2 w-[205px] sm:w-[230px] h-[2.5px] rounded-full"
-        style="background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 20%, #FFFFFF 50%, rgba(255, 255, 255, 0.85) 80%, transparent 100%); box-shadow: 0 0 8px 1px #ffffff88, 0 0 18px 4px var(--modal-accent), 0 4px 48px 14px color-mix(in srgb, var(--modal-accent) 65%, transparent);"
-      />
-
-      <!-- 2A. Volumetric Downward Neon Spotlight Cone (Desktop & Mobile) -->
-      <div
-        class="hidden lg:block absolute inset-0 blur-[22px]"
-        style="background: radial-gradient(ellipse 32% 68% at 26% 14%, color-mix(in srgb, var(--modal-accent) 34%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 16%, transparent) 38%, transparent 78%);"
-      />
-      <div
-        class="lg:hidden absolute inset-0 blur-[20px]"
-        style="background: radial-gradient(ellipse 58% 46% at 50% 10%, color-mix(in srgb, var(--modal-accent) 34%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 16%, transparent) 38%, transparent 78%);"
-      />
-
-      <!-- 2B. Garment Torso Backlight Aura + Subtle White Core (separates pitch-black cotton cleanly) -->
-      <div
-        class="hidden lg:block absolute inset-0"
-        style="background: radial-gradient(circle 210px at 26% 48%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 35%, transparent 64%), radial-gradient(ellipse 38% 48% at 26% 48%, color-mix(in srgb, var(--modal-accent) 26%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 9%, transparent) 44%, transparent 78%);"
-      />
-      <div
-        class="lg:hidden absolute inset-0"
-        style="background: radial-gradient(circle 175px at 50% 34%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 35%, transparent 64%), radial-gradient(ellipse 68% 36% at 50% 34%, color-mix(in srgb, var(--modal-accent) 26%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 9%, transparent) 44%, transparent 78%);"
-      />
-
-      <!-- 2C. Subtle Floor Neon Reflection Glow Beneath Garment -->
-      <div
-        class="absolute bottom-[12px] left-1/2 lg:left-[26%] -translate-x-1/2 w-[320px] sm:w-[360px] h-[36px] rounded-full opacity-[0.22] blur-[40px]"
-        style="background: radial-gradient(ellipse at center, var(--modal-accent) 0%, transparent 72%);"
-      />
-    </div>
 
     <!-- Minimal Close Button -->
     <button
@@ -98,23 +60,54 @@ const catalogProducts = products as Product[];
       </svg>
     </button>
 
-    <!-- Inner Scrollable Layout Container (Unified Surface, Zero Vertical Divider) -->
+    <!-- Inner Scrollable Layout Container -->
     <div class="relative z-10 max-h-[92dvh] overflow-y-auto lg:overflow-visible grid grid-cols-1 lg:grid-cols-12">
-      <!-- Left Stage: Floating Raw Garment + Masked Cast Shadows -->
-      <div class="lg:col-span-6 relative min-h-[320px] sm:min-h-[380px] lg:min-h-[560px] flex items-center justify-center p-6 sm:p-10">
+      <!-- Left Mini Studio Stage: Weathered Concrete Wall + Overhead LED Tube + Hanging Garment -->
+      <div
+        id="catalog-modal-preview"
+        class="lg:col-span-6 relative min-h-[340px] sm:min-h-[400px] lg:min-h-[560px] flex items-center justify-center p-6 sm:p-10 pt-14 sm:pt-16 overflow-hidden bg-[#050507] lg:border-r border-white/[0.08] lg:rounded-l-3xl will-change-transform"
+      >
+        <!-- Layer 1: Photographic Weathered Concrete Wall -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 z-0 bg-cover bg-center brightness-[0.82] contrast-[1.08]"
+          style="background-image: url('/images/studio-wall.jpeg');"
+        />
+
+        <!-- Layer 2: Moody Dark Studio Perimeter Vignette -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 z-[1]"
+          style="background: radial-gradient(ellipse 74% 72% at 50% 46%, rgba(5,5,7,0.06) 24%, rgba(5,5,7,0.68) 76%, rgba(5,5,7,0.95) 100%);"
+        />
+
+        <!-- Layer 3: Soft Overhead Accent-Tinted Studio Light Cone -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 z-[2]"
+          style="background: radial-gradient(ellipse 52% 46% at 50% 8%, rgba(255,255,255,0.22) 0%, color-mix(in srgb, var(--modal-accent) 30%, transparent) 38%, transparent 78%), radial-gradient(ellipse 68% 72% at 50% 40%, color-mix(in srgb, var(--modal-accent) 15%, transparent) 0%, transparent 72%);"
+        />
+
+        <!-- Layer 4: Glowing Overhead LED Tube Bar (Matches Hero 3D Studio Tube) -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-5 sm:top-6 left-1/2 -translate-x-1/2 z-[4] w-[148px] sm:w-[186px] h-[5px] rounded-full bg-white"
+          style="box-shadow: 0 0 12px 2px rgba(255,255,255,0.9), 0 0 28px 6px color-mix(in srgb, var(--modal-accent) 42%, rgba(248,250,252,0.85)), 0 12px 46px 12px color-mix(in srgb, var(--modal-accent) 26%, transparent);"
+        />
+
         <!-- Desktop 3D Tilt Stage -->
         <div
           id="catalog-modal-tilt-stage"
-          class="relative w-full h-[270px] sm:h-[340px] lg:h-[460px] flex items-center justify-center select-none will-change-transform"
+          class="relative z-10 w-full h-[270px] sm:h-[340px] lg:h-[450px] mt-3 flex items-center justify-center select-none will-change-transform"
           style="transform-style: preserve-3d;"
         >
-          <!-- Layer 1: Tight Masked Cast Shadow (top ~11.5% hook region masked out) -->
+          <!-- Layer 1: Tight Masked Cast Shadow on Concrete Wall (top ~11.5% hook region masked out) -->
           <img
             id="catalog-modal-shadow-tight"
             src=""
             alt=""
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-60 blur-[8px] will-change-transform"
+            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-68 blur-[8px] will-change-transform"
             style="transform: translate3d(0, 10px, 6px) scale(0.99); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
           />
 
@@ -124,11 +117,11 @@ const catalogProducts = products as Product[];
             src=""
             alt=""
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-50 blur-[22px] will-change-transform"
+            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-55 blur-[22px] will-change-transform"
             style="transform: translate3d(0, 22px, 2px) scale(0.98); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
           />
 
-          <!-- Raw SRGB Garment Cutout Floating Forward -->
+          <!-- Raw Garment Cutout Hanging Beneath Overhead Tube -->
           <div
             id="catalog-modal-garment"
             class="relative z-10 w-full h-full flex items-center justify-center will-change-transform"
@@ -139,21 +132,22 @@ const catalogProducts = products as Product[];
               src=""
               alt=""
               class="w-full h-full object-contain pointer-events-none select-none"
+              style="filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.72));"
             />
           </div>
 
-          <!-- Radial Light Sheen -->
+          <!-- Radial Studio Light Sheen -->
           <div
             id="catalog-modal-sheen"
             aria-hidden="true"
             class="pointer-events-none absolute -inset-1/3 z-20 opacity-0 will-change-[transform,opacity]"
-            style="background: radial-gradient(circle 220px at 50% 50%, rgba(255, 255, 255, 0.1) 0%, color-mix(in srgb, var(--modal-accent) 12%, transparent) 38%, transparent 72%); mix-blend-mode: screen;"
+            style="background: radial-gradient(circle 220px at 50% 50%, rgba(255, 255, 255, 0.12) 0%, color-mix(in srgb, var(--modal-accent) 16%, transparent) 38%, transparent 72%); mix-blend-mode: screen;"
           />
         </div>
       </div>
 
       <!-- Right Editorial Panel -->
-      <div class="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center gap-5">
+      <div id="catalog-modal-details" class="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center gap-5">
       <p
         id="catalog-modal-tagline"
         data-modal-stagger
@@ -196,12 +190,13 @@ const catalogProducts = products as Product[];
           <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
             Select Size
           </span>
-          <a
-            href="/size-chart"
-            class="min-h-11 inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors"
+          <button
+            type="button"
+            id="catalog-modal-size-chart"
+            class="min-h-11 px-2 inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors cursor-pointer"
           >
             <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
-          </a>
+          </button>
         </div>
 
         <div
@@ -343,6 +338,8 @@ const catalogProducts = products as Product[];
 
     const modal = document.getElementById('catalog-inspect-modal');
     const panel = document.getElementById('catalog-modal-panel');
+    const previewEl = document.getElementById('catalog-modal-preview');
+    const detailsEl = document.getElementById('catalog-modal-details');
     const closeBtn = document.getElementById('catalog-modal-close');
     const tiltStage = document.getElementById('catalog-modal-tilt-stage');
     const garmentWrap = document.getElementById('catalog-modal-garment');
@@ -357,6 +354,7 @@ const catalogProducts = products as Product[];
     const priceEl = document.getElementById('catalog-modal-price');
     const compareEl = document.getElementById('catalog-modal-compare');
     const sizesContainer = document.getElementById('catalog-modal-sizes');
+    const sizeChartBtn = document.getElementById('catalog-modal-size-chart') as HTMLButtonElement | null;
     const qtyDecBtn = document.getElementById('catalog-modal-qty-dec') as HTMLButtonElement | null;
     const qtyIncBtn = document.getElementById('catalog-modal-qty-inc') as HTMLButtonElement | null;
     const qtyValEl = document.getElementById('catalog-modal-qty-val');
@@ -576,7 +574,11 @@ const catalogProducts = products as Product[];
       modal.setAttribute('aria-hidden', 'false');
       (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
 
-      gsap.killTweensOf([modal, panel, garmentWrap, ...staggerEls]);
+      gsap.killTweensOf([modal, panel, previewEl, detailsEl, closeBtn, garmentWrap, ...staggerEls]);
+      gsap.set(panel, { clearProps: 'overflow,backgroundColor,borderColor,boxShadow' });
+      if (previewEl) gsap.set(previewEl, { clearProps: 'transform,opacity,zIndex' });
+      if (detailsEl) gsap.set(detailsEl, { opacity: 1 });
+      if (closeBtn) gsap.set(closeBtn, { opacity: 1 });
       gsap.set(modal, { opacity: 0 });
       gsap.set(panel, { opacity: 0, y: 10, scale: 0.96 });
       if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
@@ -713,13 +715,91 @@ const catalogProducts = products as Product[];
     inspectBtn?.addEventListener(
       'click',
       () => {
-        if (!activeProduct) return;
+        if (!activeProduct || !modal || !panel) return;
         const targetId = activeProduct.id;
         const targetSize = selectedSize;
-        closeModal(true);
+
+        if (!previewEl || !detailsEl) {
+          closeModal(true);
+          window.dispatchEvent(
+            new CustomEvent('vten:catalog-3d-open', {
+              detail: { id: targetId, size: targetSize, seamlessHandoff: true },
+            })
+          );
+          return;
+        }
+
+        // Seamless GPU zoom handoff from framed mini studio pane directly into fullscreen Catalog3DInspect
+        isOpen = false;
+        const handoffSessionId = ++modalSessionId;
+        activeProduct = null;
+        modal.classList.add('pointer-events-none');
+        modal.classList.remove('pointer-events-auto');
+
+        const rect = previewEl.getBoundingClientRect();
+        const dx = window.innerWidth * 0.5 - (rect.left + rect.width * 0.5);
+        const dy = window.innerHeight * 0.5 - (rect.top + rect.height * 0.5);
+        const zoomScale = Math.max(
+          window.innerWidth / Math.max(rect.width, 1),
+          window.innerHeight / Math.max(rect.height, 1)
+        ) * 1.02;
+
+        gsap.killTweensOf([modal, panel, previewEl, detailsEl, closeBtn, garmentWrap, tiltStage, shadowTight, shadowWide, sheenEl, ...staggerEls]);
+        if (tiltStage) gsap.set(tiltStage, { rotationX: 0, rotationY: 0 });
+        panel.style.overflow = 'visible';
+        panel.style.backgroundColor = 'transparent';
+        panel.style.borderColor = 'transparent';
+        panel.style.boxShadow = 'none';
+        previewEl.style.zIndex = '50';
+
+        // Trigger fullscreen 3D open immediately so textures & WebGL warm up behind the zoom
         window.dispatchEvent(
           new CustomEvent('vten:catalog-3d-open', {
-            detail: { id: targetId, size: targetSize },
+            detail: { id: targetId, size: targetSize, seamlessHandoff: true },
+          })
+        );
+
+        gsap.to([detailsEl, closeBtn], {
+          opacity: 0,
+          duration: 0.18,
+          ease: 'power2.out',
+        });
+
+        gsap.to(previewEl, {
+          x: dx,
+          y: dy,
+          scale: zoomScale,
+          opacity: 0,
+          duration: 0.32,
+          ease: 'power3.out',
+          onComplete: () => {
+            if (isOpen || modalSessionId !== handoffSessionId) return;
+            gsap.set(panel, { clearProps: 'overflow,backgroundColor,borderColor,boxShadow' });
+            gsap.set(previewEl, { clearProps: 'transform,opacity,zIndex' });
+            gsap.set([detailsEl, closeBtn], { clearProps: 'opacity' });
+            if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
+            if (shadowTight) gsap.set(shadowTight, { x: 0, y: 10, z: 6, scale: 0.99 });
+            if (shadowWide) gsap.set(shadowWide, { x: 0, y: 22, z: 2, scale: 0.98 });
+            if (sheenEl) gsap.set(sheenEl, { xPercent: 0, yPercent: 0, opacity: 0 });
+            modal.setAttribute('aria-hidden', 'true');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+            if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
+          },
+        });
+      },
+      { signal }
+    );
+
+    sizeChartBtn?.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.dispatchEvent(
+          new CustomEvent('vten:open-size-chart', {
+            detail: activeProduct?.category ? { category: activeProduct.category } : {},
           })
         );
       },
