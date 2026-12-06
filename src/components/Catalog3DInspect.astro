@@ -1743,6 +1743,8 @@ const catalogProducts = products as Product[];
       isClosing = true;
       const closeSessionId = ++openSessionId;
       const closingSource = activeInspectSource;
+      const closingProductId = activeProduct?.id;
+      const closingSize = selectedSize;
 
       const navbarWrap = document.getElementById('vten-global-navbar');
       if (navbarWrap) {
@@ -1806,7 +1808,11 @@ const catalogProducts = products as Product[];
           },
         });
       } else {
-        window.dispatchEvent(new CustomEvent('vten:close-inspect', { detail: { source: 'catalog' } }));
+        window.dispatchEvent(
+          new CustomEvent('vten:close-inspect', {
+            detail: { source: 'catalog', productId: closingProductId, size: closingSize },
+          })
+        );
         gsap.to(camRig, { z: camRig.z + 1.1, focus: 0, duration: 0.2, ease: 'power2.in' });
         gsap.to(overlay, {
           opacity: 0,
@@ -1822,7 +1828,11 @@ const catalogProducts = products as Product[];
             overlay.classList.remove('flex');
             (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
             (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(-1);
-            window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+            const modalStillOpen =
+              document.getElementById('catalog-inspect-modal')?.getAttribute('aria-hidden') === 'false';
+            if (!modalStillOpen) {
+              window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+            }
           },
         });
       }
@@ -1970,6 +1980,8 @@ const catalogProducts = products as Product[];
       const sizeOpen = document.querySelector('[data-size-modal]')?.getAttribute('aria-hidden') === 'false';
       const checkoutOpen = document.getElementById('checkout-modal')?.getAttribute('aria-hidden') === 'false';
       if (!cartOpen && !wishOpen && !sizeOpen && !checkoutOpen) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
         close3DInspect();
       }
     };
@@ -2007,7 +2019,7 @@ const catalogProducts = products as Product[];
     window.addEventListener('resize', onResize, { passive: true, signal });
     document.addEventListener('visibilitychange', onVisibilityChange, { signal });
     bindCanvasListeners();
-    document.addEventListener('keydown', onKeyDown, { signal });
+    document.addEventListener('keydown', onKeyDown, { capture: true, signal });
 
     const cleanupCatalog3DInspect = () => {
       if (isDisposed) return;

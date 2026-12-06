@@ -478,12 +478,16 @@ const catalogProducts = products as Product[];
         .filter((opt) => opt.size !== 'XXL');
     }
 
-    function renderSizes(product: ModalProduct) {
+    function renderSizes(product: ModalProduct, preferredSize?: string) {
       if (!sizesContainer) return;
       sizesContainer.replaceChildren();
 
       const options = normalizeSizes(product);
+      const preferredOpt = preferredSize
+        ? options.find((o) => o.size === preferredSize && o.available)
+        : undefined;
       const defaultOpt =
+        preferredOpt ??
         options.find((o) => o.size === 'L' && o.available) ??
         options.find((o) => o.available);
       selectedSize = defaultOpt?.size || '';
@@ -536,7 +540,7 @@ const catalogProducts = products as Product[];
       updateQtyUI();
     }
 
-    function openModal(productId: string) {
+    function openModal(productId: string, options?: { size?: string; instant?: boolean }) {
       const product = productMap.get(productId);
       if (!product || !modal || !panel) return;
 
@@ -589,7 +593,7 @@ const catalogProducts = products as Product[];
         }
       }
 
-      renderSizes(product);
+      renderSizes(product, options?.size);
       applyModalWishlistState(product.id);
 
       isOpen = true;
@@ -605,6 +609,15 @@ const catalogProducts = products as Product[];
       if (previewEl) gsap.set(previewEl, { clearProps: 'transform,opacity,zIndex,willChange' });
       if (detailsEl) gsap.set(detailsEl, { opacity: 1 });
       if (closeBtn) gsap.set(closeBtn, { opacity: 1 });
+
+      if (options?.instant) {
+        gsap.set(modal, { opacity: 1, clearProps: 'opacity' });
+        gsap.set(panel, { opacity: 1, y: 0, clearProps: 'transform,willChange' });
+        if (garmentWrap) gsap.set(garmentWrap, { opacity: 1, clearProps: 'transform,willChange' });
+        gsap.set(staggerEls, { opacity: 1, y: 0, clearProps: 'transform' });
+        return;
+      }
+
       gsap.set(modal, { opacity: 0 });
       gsap.set(panel, { opacity: 0, y: 12 });
       if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, clearProps: 'transform,willChange' });
@@ -761,6 +774,7 @@ const catalogProducts = products as Product[];
 
     let handoffTimer: number | undefined;
     let handoffCleanup: (() => void) | null = null;
+    let lastInspectedProductId = '';
 
     const finalizeHandoffHide = () => {
       if (handoffTimer) {
@@ -783,12 +797,31 @@ const catalogProducts = products as Product[];
       (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
     };
 
+    window.addEventListener(
+      'vten:close-inspect',
+      (ev: Event) => {
+        const detail = (ev as CustomEvent<{ source?: string; productId?: string; size?: string }>).detail;
+        if (detail?.source !== 'catalog') return;
+        const restoreId = detail.productId || lastInspectedProductId;
+        if (!restoreId) return;
+        if (handoffTimer) {
+          window.clearTimeout(handoffTimer);
+          handoffTimer = undefined;
+        }
+        handoffCleanup?.();
+        handoffCleanup = null;
+        openModal(restoreId, { size: detail.size, instant: true });
+      },
+      { signal }
+    );
+
     inspectBtn?.addEventListener(
       'click',
       () => {
         if (!activeProduct || !modal || !panel) return;
         const targetProduct = activeProduct;
         const targetSize = selectedSize;
+        lastInspectedProductId = targetProduct.id;
 
         // Lock modal state cleanly while keeping it visible underneath until Catalog3DInspect paints its first frame
         isOpen = false;
@@ -806,7 +839,7 @@ const catalogProducts = products as Product[];
 
         window.dispatchEvent(
           new CustomEvent('vten:open-inspect', {
-            detail: { product: targetProduct, size: targetSize, source: 'catalog' },
+            detail: { product: targetProduct, productId: targetProduct.id, size: targetSize, source: 'catalog' },
           })
         );
       },
