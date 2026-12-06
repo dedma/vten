@@ -7,7 +7,7 @@ import products from '../data/products.json';
   id="cart-backdrop"
   aria-hidden="true"
   style="transition: opacity 240ms ease-out;"
-  class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none"
+  class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-md opacity-0 pointer-events-none"
 ></div>
 
 <aside
@@ -19,7 +19,7 @@ import products from '../data/products.json';
   aria-label="Shopping Cart"
   aria-hidden="true"
   style="transform: translate3d(100%, 0, 0); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);"
-  class="hidden fixed inset-y-0 right-0 z-[60] w-full sm:max-w-md bg-[#07070A] border-l border-white/[0.08] flex-col justify-between pointer-events-none"
+  class="hidden fixed inset-y-0 right-0 z-[120] w-[94vw] sm:w-full sm:max-w-md bg-[#07070A] border-l border-white/[0.08] flex-col justify-between pointer-events-none"
 >
   <!-- Drawer Header -->
   <div class="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-white/[0.08]">
@@ -32,7 +32,7 @@ import products from '../data/products.json';
       type="button"
       id="cart-close-btn"
       aria-label="Close shopping cart"
-      class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/[0.12] bg-white/[0.03] hover:bg-white/[0.1] hover:border-white/30 flex items-center justify-center text-white transition-colors cursor-pointer"
+      class="vten-glass-btn min-h-11 min-w-11 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer"
     >
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18" />
@@ -71,7 +71,7 @@ import products from '../data/products.json';
       id="cart-checkout-btn"
       disabled
       aria-disabled="true"
-      class="w-full min-h-12 py-3.5 px-6 rounded-full bg-[#F4F4F5] text-[#050507] hover:bg-white font-sans font-semibold text-sm tracking-wide flex items-center justify-center gap-2 transition-[opacity,background-color,box-shadow] opacity-40 cursor-not-allowed shadow-[0_0_24px_rgba(244,244,245,0.12)]"
+      class="vten-glass-btn-active w-full min-h-12 py-3.5 px-6 rounded-full font-sans font-semibold text-sm tracking-wide flex items-center justify-center gap-2 opacity-40 cursor-not-allowed"
     >
       <span>Proceed to Checkout</span>
       <span aria-hidden="true">&#8594;</span>
@@ -151,7 +151,12 @@ import products from '../data/products.json';
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) return [];
-        return normalizeCartList(JSON.parse(saved));
+        const raw = JSON.parse(saved);
+        const normalized = normalizeCartList(raw);
+        if (Array.isArray(raw) && normalized.length !== raw.length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        }
+        return normalized;
       } catch {
         return [];
       }
@@ -313,11 +318,11 @@ import products from '../data/products.json';
           meta.append(sizePill, priceSpan);
 
           const stepper = document.createElement('div');
-          stepper.className = 'inline-flex items-center rounded-lg border border-white/15 bg-white/[0.04] font-sans tabular-nums shrink-0';
+          stepper.className = 'inline-flex items-center rounded-full vten-glass-btn font-sans tabular-nums shrink-0 p-0.5';
 
           const decBtn = document.createElement('button');
           decBtn.type = 'button';
-          decBtn.className = 'min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 sm:w-8 sm:h-8 flex items-center justify-center text-[15px] font-medium text-zinc-100 hover:text-white hover:bg-white/10 rounded-l-lg transition cursor-pointer';
+          decBtn.className = 'min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 sm:w-8 sm:h-8 flex items-center justify-center text-[15px] font-medium text-zinc-100 hover:text-white hover:bg-white/15 rounded-full transition cursor-pointer';
           decBtn.setAttribute('aria-label', entry.quantity <= 1 ? `Remove ${prod.name}` : `Decrease quantity of ${prod.name}`);
           decBtn.textContent = '−';
           decBtn.addEventListener('click', () => {
@@ -340,7 +345,7 @@ import products from '../data/products.json';
           incBtn.disabled = atMax;
           incBtn.className = atMax
             ? 'min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 sm:w-8 sm:h-8 flex items-center justify-center text-[15px] font-medium text-zinc-500 opacity-30 cursor-not-allowed'
-            : 'min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 sm:w-8 sm:h-8 flex items-center justify-center text-[15px] font-medium text-zinc-100 hover:text-white hover:bg-white/10 rounded-r-lg transition cursor-pointer';
+            : 'min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 sm:w-8 sm:h-8 flex items-center justify-center text-[15px] font-medium text-zinc-100 hover:text-white hover:bg-white/15 rounded-full transition cursor-pointer';
           incBtn.setAttribute('aria-label', `Increase quantity of ${prod.name}`);
           incBtn.textContent = '+';
           if (!atMax) {

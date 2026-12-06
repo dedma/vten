@@ -32,7 +32,7 @@ const catalogProducts = products as Product[];
   aria-modal="true"
   aria-hidden="true"
   aria-labelledby="c3d-title"
-  class="hidden fixed inset-0 z-50 h-dvh w-full overflow-hidden bg-[#050507] opacity-0 pointer-events-none select-none flex-col justify-between pt-4 pb-5 px-6 lg:pt-18 lg:pb-8 lg:px-12"
+  class="hidden fixed inset-0 z-[90] h-dvh w-full overflow-y-auto xl:overflow-hidden bg-[#050507] opacity-0 pointer-events-none select-none flex-col justify-between pt-3 pb-3 px-4 sm:pt-4 sm:pb-4 sm:px-6 xl:pt-18 xl:pb-8 xl:px-12"
 >
   <!-- Dedicated Three.js 3D Canvas (RAF paused/stopped when closed) -->
   <canvas
@@ -47,15 +47,15 @@ const catalogProducts = products as Product[];
     class="vten-film-grain absolute inset-0 pointer-events-none z-[15] opacity-[0.04] mix-blend-overlay"
   ></div>
 
-  <!-- Mobile Top-Right Utility Row (Wishlist + Cart only; tap dark space or press Esc to close) -->
-  <div class="relative z-20 flex items-center justify-end gap-2 lg:hidden pointer-events-none">
+  <!-- Non-PC Top-Right Utility Row (< 1280px: Wishlist + Cart) -->
+  <div class="relative z-20 flex items-center justify-end gap-2 xl:hidden pointer-events-none">
     <button
       type="button"
       id="c3d-open-wishlist"
       data-c3d-stagger
       data-c3d-interactive
       aria-label="Open wishlist"
-      class="relative min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/50 backdrop-blur-md hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer opacity-0"
+      class="vten-glass-btn relative min-h-11 min-w-11 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer opacity-0"
     >
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -63,7 +63,7 @@ const catalogProducts = products as Product[];
       <span
         data-wishlist-count
         style="display: none;"
-        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black font-sans text-[10px] font-bold items-center justify-center leading-none tabular-nums"
+        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white/[0.24] border border-white/40 text-white font-sans text-[10px] font-bold items-center justify-center leading-none tabular-nums shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.45)]"
       >
         0
       </span>
@@ -75,7 +75,7 @@ const catalogProducts = products as Product[];
       data-c3d-stagger
       data-c3d-interactive
       aria-label="Open cart"
-      class="relative min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/50 backdrop-blur-md hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer opacity-0"
+      class="vten-glass-btn relative min-h-11 min-w-11 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer opacity-0"
     >
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="9" cy="21" r="1" />
@@ -84,72 +84,86 @@ const catalogProducts = products as Product[];
       </svg>
       <span
         data-cart-count
-        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black font-sans text-[10px] font-bold flex items-center justify-center leading-none tabular-nums"
+        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white/[0.24] border border-white/40 text-white font-sans text-[10px] font-bold flex items-center justify-center leading-none tabular-nums shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.45)]"
       >
         0
       </span>
     </button>
   </div>
 
-  <!-- Borderless Editorial Inspector Layout (Mirrors Hero Inspect Grid) -->
-  <div class="relative z-20 flex-1 w-full flex flex-col lg:grid lg:grid-cols-[minmax(230px,28%)_1fr_minmax(130px,24%)] lg:items-center gap-3 lg:gap-6 pointer-events-none">
-    <!-- Center / Mobile Top Clear Viewport over Live 3D Garment(s) -->
-    <div class="order-1 lg:order-2 h-[41dvh] min-h-[240px] sm:h-[44dvh] lg:h-[64dvh] pointer-events-none" aria-hidden="true"></div>
+  <!-- Responsive Inspector Layout (Desktop >= 1280px Split Left-HUD / < 1280px Vertical Stage) -->
+  <div class="relative z-20 flex-1 w-full flex flex-col justify-end xl:grid xl:grid-cols-[minmax(230px,28%)_1fr_minmax(130px,24%)] xl:items-center gap-2.5 xl:gap-6 pointer-events-none">
+    <!-- Upper Clear Viewport over Live 3D Garment(s) & Overhead LED Tube -->
+    <div class="order-1 xl:order-2 flex-1 min-h-[215px] sm:min-h-[250px] xl:h-[64dvh] pointer-events-none" aria-hidden="true"></div>
 
-    <!-- Left-Side Borderless Editorial Details (PC Left Third, Mobile Lower Half) -->
+    <!-- Editorial Details (PC Left Third, Compact Scrim Card on < 1280px) -->
     <div
       data-c3d-interactive
-      class="order-2 lg:order-1 flex flex-col gap-2.5 sm:gap-3 lg:gap-3.5 w-full max-w-md lg:max-w-[300px] xl:max-w-[360px] 2xl:max-w-[420px] mx-auto lg:mx-0"
+      class="order-2 xl:order-1 flex flex-col gap-1.5 sm:gap-2.5 xl:gap-3.5 w-full max-w-md xl:max-w-[360px] 2xl:max-w-[420px] mx-auto xl:mx-0 rounded-2xl bg-[#07080c]/78 backdrop-blur-md border border-white/[0.08] p-3.5 sm:p-4 xl:p-0 xl:rounded-none xl:bg-transparent xl:backdrop-blur-none xl:border-0 shrink-0"
     >
       <p
         id="c3d-eyebrow"
         data-c3d-stagger
-        class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300/85 tabular-nums opacity-0"
+        class="font-sans text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300/85 tabular-nums opacity-0"
       ></p>
 
       <h2
         id="c3d-title"
         data-c3d-stagger
-        class="font-display-bold text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.6rem] uppercase text-zinc-50 opacity-0"
+        class="font-display-bold text-xl sm:text-2xl xl:text-[2.6rem] uppercase text-zinc-50 opacity-0"
       ></h2>
 
-      <p
-        id="c3d-description"
+      <!-- Collapsible Description + Specs (< 1280px collapsed behind Read more) -->
+      <button
+        type="button"
+        id="c3d-read-more"
         data-c3d-stagger
-        class="font-sans text-[14px] leading-[1.65] text-zinc-300 opacity-0"
-      ></p>
+        aria-expanded="false"
+        class="xl:hidden inline-flex items-center gap-1 text-xs font-medium text-white/65 hover:text-white transition-colors w-fit cursor-pointer opacity-0 py-0.5"
+      >
+        <span>Read more</span>
+        <span aria-hidden="true">&#9662;</span>
+      </button>
 
-      <p
-        id="c3d-specs"
-        data-c3d-stagger
-        class="font-sans text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3 opacity-0"
-      ></p>
+      <div id="c3d-desc-wrap" class="hidden xl:flex flex-col gap-2">
+        <p
+          id="c3d-description"
+          data-c3d-stagger
+          class="font-sans text-[13px] xl:text-[14px] leading-[1.6] xl:leading-[1.65] text-zinc-300 opacity-0"
+        ></p>
+
+        <p
+          id="c3d-specs"
+          data-c3d-stagger
+          class="font-sans text-[11px] xl:text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3 opacity-0"
+        ></p>
+      </div>
 
       <!-- Price Row -->
-      <div data-c3d-stagger class="flex items-baseline gap-3 pt-0.5 opacity-0">
-        <span id="c3d-price" class="font-sans text-[24px] sm:text-[28px] font-semibold text-white tabular-nums tracking-tight"></span>
-        <span id="c3d-compare" class="font-sans text-[14px] font-normal text-zinc-400 line-through tabular-nums hidden"></span>
+      <div data-c3d-stagger class="flex items-baseline gap-2.5 pt-0.5 opacity-0">
+        <span id="c3d-price" class="font-sans text-[20px] sm:text-[24px] xl:text-[28px] font-semibold text-white tabular-nums tracking-tight"></span>
+        <span id="c3d-compare" class="font-sans text-[13px] xl:text-[14px] font-normal text-zinc-400 line-through tabular-nums hidden"></span>
       </div>
 
       <!-- M / L / XL Size Pills + Quiet Size Chart Overlay Trigger -->
-      <div data-c3d-stagger class="flex flex-wrap items-center gap-2.5 pt-0.5 opacity-0">
-        <div id="c3d-sizes" class="flex items-center gap-2" role="radiogroup" aria-label="Select size"></div>
+      <div data-c3d-stagger class="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5 opacity-0">
+        <div id="c3d-sizes" class="flex items-center gap-1.5 sm:gap-2" role="radiogroup" aria-label="Select size"></div>
 
         <button
           type="button"
           id="c3d-size-chart"
-          class="min-h-11 px-2 inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors cursor-pointer"
+          class="vten-glass-btn min-h-10 sm:min-h-11 px-3.5 sm:px-4 rounded-full inline-flex items-center font-sans text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.14em] sm:tracking-[0.16em] cursor-pointer"
         >
-          <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
+          Size Chart &#8599;
         </button>
       </div>
 
-      <!-- High-Contrast White Add to Cart Pill + Synced Circular Wishlist Toggle -->
-      <div data-c3d-stagger class="pt-1 flex items-center gap-3 opacity-0">
+      <!-- Liquid Glass Add to Cart Pill + Synced Circular Wishlist Toggle -->
+      <div data-c3d-stagger class="pt-0.5 flex items-center gap-2.5 sm:gap-3 opacity-0">
         <button
           type="button"
           id="c3d-add-cart"
-          class="flex-1 lg:flex-initial min-h-12 h-12 px-8 bg-white text-[#050507] hover:bg-white/90 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+          class="vten-glass-btn-active flex-1 xl:flex-initial min-h-11 h-11 sm:min-h-12 sm:h-12 px-6 sm:px-8 rounded-full font-semibold text-[13px] sm:text-sm tracking-wide inline-flex items-center justify-center gap-2.5 cursor-pointer"
         >
           <span id="c3d-add-label">Add to Cart &#8594;</span>
         </button>
@@ -160,7 +174,7 @@ const catalogProducts = products as Product[];
           data-card-wishlist=""
           aria-label="Save to wishlist"
           aria-pressed="false"
-          class="min-h-12 min-w-12 w-12 h-12 rounded-full border border-white/25 bg-black/45 backdrop-blur-md hover:border-white/70 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+          class="vten-glass-btn min-h-11 min-w-11 w-11 h-11 sm:min-h-12 sm:min-w-12 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer shrink-0"
         >
           <svg
             class="w-5 h-5 transition-colors"
@@ -179,18 +193,18 @@ const catalogProducts = products as Product[];
     </div>
 
     <!-- Right Third Negative Space (PC only) -->
-    <div class="hidden lg:block lg:order-3 pointer-events-none" aria-hidden="true"></div>
+    <div class="hidden xl:block xl:order-3 pointer-events-none" aria-hidden="true"></div>
   </div>
 
-  <!-- Minimal Icon-Only Circular Back Arrow Centered Higher Below Inspected Garment(s) -->
-  <div class="relative z-20 flex justify-center pb-5 sm:pb-6 lg:pb-8 pointer-events-none">
+  <!-- Minimal Icon-Only Circular Back Arrow Centered Cleanly Inside 100dvh -->
+  <div class="relative z-20 flex justify-center pt-2 pb-2 sm:pb-4 xl:pb-8 shrink-0 pointer-events-none">
     <button
       type="button"
       id="c3d-inspect-back"
       data-c3d-stagger
       data-c3d-interactive
       aria-label="Back"
-      class="group min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/55 backdrop-blur-md hover:border-white/40 hover:bg-black/75 text-zinc-200 hover:text-white inline-flex items-center justify-center transition-colors duration-200 cursor-pointer opacity-0 shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+      class="vten-glass-btn group min-h-11 min-w-11 w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer opacity-0"
     >
       <svg
         class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -287,6 +301,8 @@ const catalogProducts = products as Product[];
     let canvas = document.getElementById('catalog-3d-canvas') as HTMLCanvasElement;
     const eyebrowEl = document.getElementById('c3d-eyebrow');
     const titleEl = document.getElementById('c3d-title');
+    const readMoreBtn = document.getElementById('c3d-read-more') as HTMLButtonElement | null;
+    const descWrapEl = document.getElementById('c3d-desc-wrap');
     const descEl = document.getElementById('c3d-description');
     const specsEl = document.getElementById('c3d-specs');
     const priceEl = document.getElementById('c3d-price');
@@ -301,6 +317,8 @@ const catalogProducts = products as Product[];
     const openWishlistBtn = document.getElementById('c3d-open-wishlist');
 
     if (!overlay || !canvas) return;
+    if (overlay.dataset.c3dInit === '1') return;
+    overlay.dataset.c3dInit = '1';
 
     const ac = new AbortController();
     const { signal } = ac;
@@ -312,8 +330,25 @@ const catalogProducts = products as Product[];
     const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
 
     let isOpen = false;
+    let isClosing = false;
+    let activeInspectSource: 'hero' | 'catalog' = 'catalog';
     let isDualMode = false;
-    let isDesktop = window.innerWidth >= 1024;
+    let isDesktop = window.innerWidth >= 1280;
+    let isC3dDescExpanded = false;
+
+    function setC3dDescExpanded(expanded: boolean) {
+      isC3dDescExpanded = expanded;
+      if (descWrapEl) {
+        descWrapEl.classList.toggle('hidden', !expanded);
+        descWrapEl.classList.toggle('flex', expanded);
+      }
+      if (readMoreBtn) {
+        readMoreBtn.setAttribute('aria-expanded', String(expanded));
+        readMoreBtn.innerHTML = expanded
+          ? '<span>Show less</span><span aria-hidden="true">&#9652;</span>'
+          : '<span>Read more</span><span aria-hidden="true">&#9662;</span>';
+      }
+    }
     let activeProduct: Catalog3DProduct | null = null;
     let selectedSize = 'L';
     let feedbackTimer: number | undefined;
@@ -350,10 +385,15 @@ const catalogProducts = products as Product[];
     let maxAniso = 4;
 
     const slots: InspectPieceSlot[] = [];
+    const inspectTexCache = new Map<string, THREE.Texture>();
+    const inspectImgMeta = new Map<string, { w: number; h: number }>();
+    const inspectShadowCache = new Map<string, THREE.CanvasTexture>();
+    let shadersPrewarmed = false;
     const REST_LIGHT_COLOR = new THREE.Color('#F8FAFC');
     const currentTintColor = REST_LIGHT_COLOR.clone();
     const targetTintColor = REST_LIGHT_COLOR.clone();
     const garmentLightColor = REST_LIGHT_COLOR.clone();
+    const wallTintSrgb = REST_LIGHT_COLOR.clone().convertLinearToSRGB();
 
     // Global pointer/drag tilt targets
     const raycaster = new THREE.Raycaster();
@@ -447,19 +487,30 @@ const catalogProducts = products as Product[];
 
       void main() {
         if (uHasTex < 0.5 || uOpacity <= 0.01) discard;
-        vec4 tex = texture2D(uMap, vUv);
-        if (tex.a < 0.01) discard;
+        vec4 tex = texture2D(uMap, vUv, -0.55);
 
-        // Decode raw sRGB garment cutout strictly once into linear light space
-        vec3 albedo = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+        // Edge green-spill despill + fringe clamping before lighting
+        float maxRB = max(tex.r, tex.b);
+        float greenSpill = max(0.0, tex.g - maxRB);
+        float edgeFactor = 1.0 - smoothstep(0.45, 0.95, tex.a);
+        tex.g -= greenSpill * mix(0.65, 1.0, edgeFactor);
+        if (edgeFactor > 0.0) {
+          tex.rgb = mix(tex.rgb, min(tex.rgb, vec3(maxRB)), smoothstep(0.0, 0.35, edgeFactor));
+        }
 
-        // 3-tap micro-fold luminance gradient blended into 3D cloth normal
+        float cleanAlpha = smoothstep(0.15, 0.45, tex.a);
+        if (cleanAlpha < 0.01) discard;
+
+        // WebGL SRGB8_ALPHA8 texture already samples in linear space
+        vec3 albedo = max(tex.rgb, vec3(0.0));
+
+        // 3-tap micro-fold perceptual luminance gradient blended into 3D cloth normal
         vec2 texelStep = vec2(0.00084, 0.000625);
         vec4 texR = texture2D(uMap, clamp(vUv + vec2(texelStep.x, 0.0), 0.0, 1.0));
         vec4 texU = texture2D(uMap, clamp(vUv + vec2(0.0, texelStep.y), 0.0, 1.0));
-        float lC = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-        float lR = texR.a > 0.25 ? dot(texR.rgb, vec3(0.299, 0.587, 0.114)) : lC;
-        float lU = texU.a > 0.25 ? dot(texU.rgb, vec3(0.299, 0.587, 0.114)) : lC;
+        float lC = dot(sqrt(albedo), vec3(0.299, 0.587, 0.114));
+        float lR = texR.a > 0.25 ? dot(sqrt(max(texR.rgb, vec3(0.0))), vec3(0.299, 0.587, 0.114)) : lC;
+        float lU = texU.a > 0.25 ? dot(sqrt(max(texU.rgb, vec3(0.0))), vec3(0.299, 0.587, 0.114)) : lC;
         vec2 bumpGrad = clamp(vec2(lC - lR, lC - lU) * 1.4, -0.35, 0.35);
         vec3 meshN = normalize(gl_FrontFacing ? vWorldNormal : -vWorldNormal);
         vec3 N = normalize(meshN + vec3(bumpGrad * 0.16, 0.0));
@@ -486,15 +537,16 @@ const catalogProducts = products as Product[];
 
         vec3 color = albedo * (vec3(ambient) + uLightColor * dirTerm);
 
-        // Subtle overhead collar/shoulder grazing catch without lifting obsidian blacks
+        // Suppress overhead grazing highlight strictly to solid interior pixels (zero edge halo)
         float lumLin = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
-        float shoulderMask = smoothstep(0.70, 0.96, vUv.y) * smoothstep(0.10, 0.28, tex.a);
+        float rimAlphaGuard = smoothstep(0.88, 0.99, tex.a);
+        float shoulderMask = smoothstep(0.70, 0.96, vUv.y) * rimAlphaGuard;
         float topCatch = 0.008 * shoulderMask * pow(max(dot(N, L), 0.0), 2.5) * mix(horizBeam, 0.9, uInspectMix) * (1.0 - min(lumLin, 0.9) * 0.8);
         color += uLightColor * topCatch;
 
         // Soft highlight compression + manual linear -> sRGB output encoding
         color = color / (1.0 + max(color - 0.92, vec3(0.0)) * 0.45);
-        float finalAlpha = smoothstep(0.04, 0.16, tex.a) * uOpacity;
+        float finalAlpha = cleanAlpha * uOpacity;
         gl_FragColor = vec4(pow(max(color, vec3(0.0)), vec3(1.0 / 2.2)), finalAlpha);
       }
     `;
@@ -614,9 +666,9 @@ const catalogProducts = products as Product[];
         return false;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const width = window.innerWidth || 1280;
-      const height = window.innerHeight || 720;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.round(overlay?.clientWidth || window.innerWidth || 1280);
+      const height = Math.round(overlay?.clientHeight || window.innerHeight || 720);
 
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
@@ -639,7 +691,7 @@ const catalogProducts = products as Product[];
         uSmokeAdvect: { value: new THREE.Vector2(0, 0) },
         uSmokeCurl: { value: 0 },
         uShiftOffset: { value: new THREE.Vector2(0, 0) },
-        uTint: { value: currentTintColor },
+        uTint: { value: wallTintSrgb },
         uInspectAmt: { value: 1.0 },
       };
 
@@ -859,7 +911,70 @@ const catalogProducts = products as Product[];
       scene.add(tubeHaloMeshRef);
 
       textureLoader = new THREE.TextureLoader();
-      maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+      // Compile garment/shadow/halo GLSL programs once on warm-up (zero click-time shader compile stall)
+      if (!shadersPrewarmed) {
+        shadersPrewarmed = true;
+        const dummyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+        dummyTex.needsUpdate = true;
+
+        const wClothGeo = new THREE.PlaneGeometry(0.1, 0.1, 1, 1);
+        const wClothMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: { value: dummyTex },
+            uHasTex: { value: 1 },
+            uTime: { value: 0 },
+            uPhase: { value: 0 },
+            uHover: { value: 0 },
+            uInspect: { value: 1 },
+            uOpacity: { value: 0.02 },
+            uRippleBoost: { value: 0 },
+            uHoverUv: { value: new THREE.Vector2(0.5, 0.5) },
+            uTubePos: { value: SHARED_TUBE_POS },
+            uTubeHalfW: SHARED_TUBE_HALF_W,
+            uLightColor: { value: garmentLightColor },
+            uInspectMix: { value: 1 },
+          },
+          vertexShader: clothVertexShader,
+          fragmentShader: clothFragmentShader,
+          transparent: true,
+          depthWrite: false,
+        });
+        const wClothMesh = new THREE.Mesh(wClothGeo, wClothMat);
+
+        const wShadowGeo = new THREE.PlaneGeometry(0.1, 0.1, 1, 1);
+        const wShadowMat = new THREE.ShaderMaterial({
+          uniforms: { uMap: { value: dummyTex }, uHasTex: { value: 1 }, uOpacity: { value: 0.02 } },
+          vertexShader: shadowVertexShader,
+          fragmentShader: shadowFragmentShader,
+          transparent: true,
+          depthWrite: false,
+        });
+        const wShadowMesh = new THREE.Mesh(wShadowGeo, wShadowMat);
+
+        const wHaloGeo = new THREE.PlaneGeometry(0.1, 0.1, 1, 1);
+        const wHaloMat = new THREE.ShaderMaterial({
+          uniforms: { uTint: { value: wallTintSrgb }, uGlow: { value: 0.02 } },
+          vertexShader: haloVertexShader,
+          fragmentShader: haloFragmentShader,
+          transparent: true,
+          depthWrite: false,
+        });
+        const wHaloMesh = new THREE.Mesh(wHaloGeo, wHaloMat);
+
+        scene.add(wClothMesh, wShadowMesh, wHaloMesh);
+        renderer.compile(scene, camera);
+        renderer.render(scene, camera);
+        scene.remove(wClothMesh, wShadowMesh, wHaloMesh);
+        wClothGeo.dispose();
+        wClothMat.dispose();
+        wShadowGeo.dispose();
+        wShadowMat.dispose();
+        wHaloGeo.dispose();
+        wHaloMat.dispose();
+        dummyTex.dispose();
+      }
       return true;
     }
 
@@ -871,6 +986,11 @@ const catalogProducts = products as Product[];
       raycastMeshes.length = 0;
       raycastHits.length = 0;
 
+      const cachedTexSet = new Set<THREE.Texture>([
+        ...inspectTexCache.values(),
+        ...inspectShadowCache.values(),
+      ]);
+
       while (slots.length > 0) {
         const s = slots.pop()!;
         if (scene) scene.remove(s.pivot);
@@ -880,8 +1000,8 @@ const catalogProducts = products as Product[];
         s.shadowMat.dispose();
         s.haloGeo.dispose();
         s.haloMat.dispose();
-        s.garmentTex?.dispose();
-        s.shadowTex?.dispose();
+        if (s.garmentTex && !cachedTexSet.has(s.garmentTex)) s.garmentTex.dispose();
+        if (s.shadowTex && !cachedTexSet.has(s.shadowTex)) s.shadowTex.dispose();
       }
     }
 
@@ -930,6 +1050,12 @@ const catalogProducts = products as Product[];
 
       wallTexRef?.dispose();
       wallTexRef = null;
+      inspectTexCache.forEach((t) => t.dispose());
+      inspectTexCache.clear();
+      inspectShadowCache.forEach((t) => t.dispose());
+      inspectShadowCache.clear();
+      inspectImgMeta.clear();
+      shadersPrewarmed = false;
       tubeMeshRef = null;
       tubeHaloMeshRef = null;
       renderer = null;
@@ -949,18 +1075,53 @@ const catalogProducts = products as Product[];
     }
 
     function getPieceLayout(pieceIndex: number, count: number) {
-      isDesktop = window.innerWidth >= 1024;
-      if (count <= 1) {
-        return { baseX: 0, baseY: 0, baseScale: 1.0 };
-      }
+      const w = window.innerWidth || 1280;
+      isDesktop = w >= 1280;
       if (isDesktop) {
+        if (count <= 1) return { baseX: 0, baseY: 0, baseScale: 1.0 };
         return pieceIndex === 0
-          ? { baseX: -0.82, baseY: 0.02, baseScale: 1.0 }
-          : { baseX: 0.82, baseY: -0.02, baseScale: 0.94 };
+          ? { baseX: -0.68, baseY: 0.02, baseScale: 0.88 }
+          : { baseX: 0.68, baseY: -0.02, baseScale: 0.88 };
       }
+
+      const isMobile = w < 640;
+      if (count <= 1) {
+        return { baseX: 0, baseY: 0.08, baseScale: isMobile ? 0.72 : 0.76 };
+      }
+      const dx = isMobile ? 0.43 : 0.56;
+      const sc = isMobile ? 0.60 : 0.68;
       return pieceIndex === 0
-        ? { baseX: -0.58, baseY: 0.02, baseScale: 0.84 }
-        : { baseX: 0.58, baseY: -0.02, baseScale: 0.80 };
+        ? { baseX: -dx, baseY: 0.08, baseScale: sc }
+        : { baseX: dx, baseY: 0.04, baseScale: sc };
+    }
+
+    function syncOverheadTubeToPose(pose: { z: number; x: number; y: number; lookX: number; lookY: number }) {
+      const w = window.innerWidth || 1280;
+      isDesktop = w >= 1280;
+      const dist = Math.max(1.5, pose.z - 0.14);
+
+      let tubeY: number;
+      let tubeScale: number;
+      if (isDesktop) {
+        tubeY = pose.lookY + dist * 0.30657;
+        tubeScale = dist / 4.11;
+      } else {
+        // Keep overhead tube strictly above hanger hook (hook ~0.92..0.96) & comfortably inside top edge across < 1280px
+        tubeY = isDualMode ? 1.18 : 1.32;
+        tubeScale = isDualMode ? 0.86 : (w < 640 ? 0.78 : 0.90);
+      }
+
+      SHARED_TUBE_POS.set(0, tubeY, 0.45);
+      SHARED_TUBE_HALF_W.value = isDualMode ? 1.15 : 1.0;
+
+      if (tubeMeshRef) {
+        tubeMeshRef.position.set(0, tubeY, 0.14);
+        tubeMeshRef.scale.set(tubeScale, tubeScale, 1);
+      }
+      if (tubeHaloMeshRef) {
+        tubeHaloMeshRef.position.set(0, tubeY - 0.20 * tubeScale, 0.12);
+        tubeHaloMeshRef.scale.set(tubeScale, tubeScale, 1);
+      }
     }
 
     function buildProductSlots(product: Catalog3DProduct, sessionId: number) {
@@ -975,9 +1136,7 @@ const catalogProducts = products as Product[];
 
       isDualMode = pieceUrls.length === 2;
       focusedSlotIdx = 0;
-      SHARED_TUBE_HALF_W.value = isDualMode ? 1.55 : 1.0;
-      if (tubeMeshRef) tubeMeshRef.scale.x = isDualMode ? 1.55 : 1.0;
-      if (tubeHaloMeshRef) tubeHaloMeshRef.scale.x = isDualMode ? 1.45 : 1.0;
+      syncOverheadTubeToPose(getInspectPose());
 
       const maskHangerHook =
         product.category !== 'sweatpants' &&
@@ -1030,7 +1189,7 @@ const catalogProducts = products as Product[];
         const shadowUniforms = {
           uMap: { value: null as THREE.Texture | null },
           uHasTex: { value: 0 },
-          uOpacity: { value: 0.56 },
+          uOpacity: { value: 0.52 },
         };
         const shadowGeo = new THREE.PlaneGeometry(SHADOW_PLANE_SIZE, SHADOW_PLANE_SIZE, 1, 1);
         const shadowMat = new THREE.ShaderMaterial({
@@ -1043,13 +1202,13 @@ const catalogProducts = products as Product[];
         });
 
         const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
-        shadowMesh.position.set(0, MESH_OFFSET_Y - 0.1, -0.22);
+        shadowMesh.position.set(0, MESH_OFFSET_Y - 0.1, -0.35);
         shadowMesh.scale.setScalar(1.07);
         shadowMesh.renderOrder = 2;
         pivot.add(shadowMesh);
 
         const haloUniforms = {
-          uTint: { value: currentTintColor },
+          uTint: { value: wallTintSrgb },
           uGlow: { value: 0.14 },
         };
         const haloGeo = new THREE.PlaneGeometry(GARMENT_H * BASE_ASPECT * 3.1, GARMENT_H * 2.3, 1, 1);
@@ -1062,7 +1221,7 @@ const catalogProducts = products as Product[];
           blending: THREE.NormalBlending,
         });
         const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-        haloMesh.position.set(0, MESH_OFFSET_Y, -0.35);
+        haloMesh.position.set(0, MESH_OFFSET_Y, -0.45);
         haloMesh.renderOrder = 1;
         pivot.add(haloMesh);
 
@@ -1093,10 +1252,8 @@ const catalogProducts = products as Product[];
         };
         slots.push(slot);
 
-        const applySlotTexture = (tex: THREE.Texture, img: HTMLImageElement) => {
-          const aspect = img && img.height > 0 ? img.width / img.height : BASE_ASPECT;
-          const shadowTex = img ? createBlurredShadowTexture(img, maskHangerHook) : null;
-
+        const applySlotTexture = (tex: THREE.Texture, w: number, h: number, shadowTex: THREE.CanvasTexture | null, fadeIn = false) => {
+          const aspect = h > 0 ? w / h : BASE_ASPECT;
           slot.garmentTex = tex;
           slot.shadowTex = shadowTex;
           slot.clothMesh.scale.x = aspect / BASE_ASPECT;
@@ -1104,75 +1261,131 @@ const catalogProducts = products as Product[];
           slot.clothUniforms.uHasTex.value = 1;
           slot.shadowUniforms.uMap.value = shadowTex;
           slot.shadowUniforms.uHasTex.value = shadowTex ? 1 : 0;
+          if (fadeIn) {
+            gsap.fromTo(slot.clothUniforms.uOpacity, { value: 0 }, { value: 1, duration: 0.22, ease: 'power2.out' });
+          }
         };
 
-        const cachedImg = heroTexCache.get(url);
-        if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
-          const tex = new THREE.Texture(cachedImg);
-          tex.colorSpace = THREE.NoColorSpace;
-          tex.generateMipmaps = true;
-          tex.anisotropy = maxAniso;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.needsUpdate = true;
-          applySlotTexture(tex, cachedImg);
-        } else {
-          textureLoader!.load(url, (tex) => {
-            if (openSessionId !== sessionId || !isOpen || activeProduct?.id !== product.id) {
-              if (tex.image instanceof HTMLImageElement && tex.image.naturalWidth > 0) {
-                heroTexCache.set(url, tex.image);
+        const loadSlotUrl = (targetUrl: string, allowFallback: boolean) => {
+          const cachedGpuTex = inspectTexCache.get(targetUrl);
+          const meta = inspectImgMeta.get(targetUrl);
+          if (cachedGpuTex && meta) {
+            const shadowKey = `${targetUrl}::${maskHangerHook ? '1' : '0'}`;
+            let shadowTex = inspectShadowCache.get(shadowKey) ?? null;
+            if (!shadowTex && cachedGpuTex.image instanceof HTMLImageElement) {
+              shadowTex = createBlurredShadowTexture(cachedGpuTex.image, maskHangerHook);
+              if (shadowTex) {
+                renderer?.initTexture(shadowTex);
+                inspectShadowCache.set(shadowKey, shadowTex);
               }
-              tex.dispose();
-              return;
             }
+            applySlotTexture(cachedGpuTex, meta.w, meta.h, shadowTex, false);
+            return;
+          }
 
-            tex.colorSpace = THREE.NoColorSpace;
+          const cachedImg = heroTexCache.get(targetUrl);
+          if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
+            const tex = new THREE.Texture(cachedImg);
+            tex.premultiplyAlpha = false;
+            tex.colorSpace = THREE.SRGBColorSpace;
             tex.generateMipmaps = true;
             tex.anisotropy = maxAniso;
             tex.minFilter = THREE.LinearMipmapLinearFilter;
             tex.magFilter = THREE.LinearFilter;
             tex.needsUpdate = true;
-
-            const img = tex.image as HTMLImageElement;
-            if (img instanceof HTMLImageElement) {
-              heroTexCache.set(url, img);
-              img.decode?.().catch(() => {});
+            renderer?.initTexture(tex);
+            inspectTexCache.set(targetUrl, tex);
+            inspectImgMeta.set(targetUrl, { w: cachedImg.naturalWidth, h: cachedImg.naturalHeight });
+            const shadowKey = `${targetUrl}::${maskHangerHook ? '1' : '0'}`;
+            const shadowTex = createBlurredShadowTexture(cachedImg, maskHangerHook);
+            if (shadowTex) {
+              renderer?.initTexture(shadowTex);
+              inspectShadowCache.set(shadowKey, shadowTex);
             }
-            applySlotTexture(tex, img);
-          });
-        }
+            applySlotTexture(tex, cachedImg.naturalWidth, cachedImg.naturalHeight, shadowTex, false);
+            return;
+          }
+
+          // Async non-blocking decode + fade in (keeps zoom animation buttery on uncached click)
+          slot.clothUniforms.uOpacity.value = 0;
+          const img = new Image();
+          img.decoding = 'async';
+          img.onload = () => {
+            const finalize = () => {
+              if (openSessionId !== sessionId || !isOpen || activeProduct?.id !== product.id) return;
+              heroTexCache.set(targetUrl, img);
+              const tex = new THREE.Texture(img);
+              tex.premultiplyAlpha = false;
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.generateMipmaps = true;
+              tex.anisotropy = maxAniso;
+              tex.minFilter = THREE.LinearMipmapLinearFilter;
+              tex.magFilter = THREE.LinearFilter;
+              tex.needsUpdate = true;
+              renderer?.initTexture(tex);
+              inspectTexCache.set(targetUrl, tex);
+              inspectImgMeta.set(targetUrl, { w: img.naturalWidth || 1000, h: img.naturalHeight || 1339 });
+              const shadowKey = `${targetUrl}::${maskHangerHook ? '1' : '0'}`;
+              const shadowTex = createBlurredShadowTexture(img, maskHangerHook);
+              if (shadowTex) {
+                renderer?.initTexture(shadowTex);
+                inspectShadowCache.set(shadowKey, shadowTex);
+              }
+              applySlotTexture(tex, img.naturalWidth || 1000, img.naturalHeight || 1339, shadowTex, true);
+            };
+            if (typeof img.decode === 'function') {
+              img.decode().then(finalize, finalize);
+            } else {
+              finalize();
+            }
+          };
+          img.onerror = () => {
+            console.error('[VTEN 3D] Texture load error:', targetUrl);
+            if (allowFallback && product.frontImage && targetUrl !== product.frontImage) {
+              loadSlotUrl(product.frontImage, false);
+            }
+          };
+          img.src = targetUrl;
+        };
+
+        loadSlotUrl(url, true);
       });
 
       slots.forEach((slot) => raycastMeshes.push(slot.clothMesh));
-      activeSlotOpacityUniforms = slots.map((slot) => slot.clothUniforms.uOpacity);
+      activeSlotOpacityUniforms = slots
+        .filter((slot) => slot.clothUniforms.uHasTex.value > 0.5)
+        .map((slot) => slot.clothUniforms.uOpacity);
     }
 
     function getInspectPose() {
       const w = window.innerWidth || 1280;
       const h = Math.max(window.innerHeight || 720, 1);
-      isDesktop = w >= 1024;
+      isDesktop = w >= 1280;
       const asp = w / h;
 
-      if (isDualMode) {
-        if (isDesktop) {
-          const zNeeded = Math.max(4.95, 5.25 / Math.max(asp / 1.35, 1));
-          return { z: zNeeded, x: 0, y: 0.18, lookX: 0, lookY: 0.16 };
+      if (isDesktop) {
+        if (isDualMode) {
+          const zNeeded = Math.max(4.75, 5.15 / Math.max(asp / 1.35, 1));
+          return { z: zNeeded, x: -0.26, y: 0.18, lookX: -0.26, lookY: 0.16 };
         }
-        return { z: asp < 0.56 ? 7.45 : 6.15, x: 0, y: -0.45, lookX: 0, lookY: -0.68 };
+        return { z: 4.25, x: 0, y: 0.18, lookX: 0, lookY: 0.18 };
       }
 
-      if (isDesktop) {
-        return { z: w < 1280 ? 4.55 : 4.25, x: 0, y: 0.18, lookX: 0, lookY: 0.18 };
+      // Vertical non-PC stage (< 1280px): keep tube at top (~8% down) & hem cleanly above lower HUD card
+      if (isDualMode) {
+        const zDual = asp < 0.56 ? 6.45 : asp < 0.9 ? 6.05 : 5.65;
+        return { z: zDual, x: 0, y: -0.66, lookX: 0, lookY: -0.66 };
       }
-      return { z: asp < 0.5 ? 5.65 : 5.05, x: 0, y: -0.42, lookX: 0, lookY: -0.42 };
+      const zSingle = asp < 0.56 ? 6.25 : asp < 0.9 ? 6.05 : 5.85;
+      return { z: zSingle, x: 0, y: -0.68, lookX: 0, lookY: -0.68 };
     }
 
     function resizeThreeStage(snapCamera = true) {
       if (!renderer || !camera || !wallUniforms) return;
-      const w = window.innerWidth || 1280;
-      const h = window.innerHeight || 720;
+      const w = Math.round(overlay?.clientWidth || window.innerWidth || 1280);
+      const h = Math.round(overlay?.clientHeight || window.innerHeight || 720);
       canvasRect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(h, 1);
@@ -1190,8 +1403,10 @@ const catalogProducts = products as Product[];
           slot.pivot.scale.setScalar(layout.baseScale);
         });
 
+        const pose = getInspectPose();
+        syncOverheadTubeToPose(pose);
+
         if (snapCamera) {
-          const pose = getInspectPose();
           camRig.z = pose.z;
           camRig.x = pose.x;
           camRig.y = pose.y;
@@ -1213,6 +1428,7 @@ const catalogProducts = products as Product[];
 
       currentTintColor.lerp(targetTintColor, 1 - Math.exp(-5.0 * dt));
       garmentLightColor.copy(REST_LIGHT_COLOR).lerp(currentTintColor, 0.28);
+      wallTintSrgb.copy(currentTintColor).convertLinearToSRGB();
 
       pointerSmooth.x += (pointerNorm.x - pointerSmooth.x) * Math.min(1, dt * 6.0);
       pointerSmooth.y += (pointerNorm.y - pointerSmooth.y) * Math.min(1, dt * 6.0);
@@ -1300,10 +1516,8 @@ const catalogProducts = products as Product[];
       const saved = list.includes(productId);
       wishlistBtn.dataset.cardWishlist = productId;
       wishlistBtn.setAttribute('aria-pressed', String(saved));
-      wishlistBtn.classList.toggle('border-[#EF4444]/60', saved);
-      wishlistBtn.classList.toggle('bg-[#EF4444]/15', saved);
-      wishlistBtn.classList.toggle('border-white/25', !saved);
-      wishlistBtn.classList.toggle('bg-black/45', !saved);
+      wishlistBtn.classList.toggle('!border-[#EF4444]/60', saved);
+      wishlistBtn.classList.toggle('!bg-[#EF4444]/15', saved);
       const svg = wishlistBtn.querySelector('svg');
       if (svg) {
         svg.setAttribute('fill', saved ? '#EF4444' : 'none');
@@ -1329,8 +1543,8 @@ const catalogProducts = products as Product[];
         btn.dataset.c3dSize = size;
         btn.textContent = size;
         btn.className = isActive
-          ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-white text-black border border-white'
-          : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-transparent text-white border border-white/30 hover:border-white/75';
+          ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-semibold tracking-wider cursor-pointer flex items-center justify-center vten-glass-btn-active'
+          : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider cursor-pointer flex items-center justify-center vten-glass-btn';
 
         btn.addEventListener('click', () => {
           selectedSize = size;
@@ -1338,8 +1552,8 @@ const catalogProducts = products as Product[];
             const active = pill === btn;
             pill.setAttribute('aria-checked', String(active));
             pill.className = active
-              ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-white text-black border border-white'
-              : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-transparent text-white border border-white/30 hover:border-white/75';
+              ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-semibold tracking-wider cursor-pointer flex items-center justify-center vten-glass-btn-active'
+              : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider cursor-pointer flex items-center justify-center vten-glass-btn';
           });
         });
 
@@ -1347,17 +1561,29 @@ const catalogProducts = products as Product[];
       });
     }
 
-    function open3DInspect(productId: string, preferredSize?: string, seamlessHandoff = false) {
-      const product = productMap.get(productId);
+    function open3DInspect(
+      productOrId: string | Catalog3DProduct,
+      preferredSize?: string,
+      seamlessHandoff = false,
+      source: 'hero' | 'catalog' = 'catalog'
+    ) {
+      const incomingObj = typeof productOrId === 'string' ? null : productOrId;
+      const product =
+        (incomingObj && productMap.get(incomingObj.id)) ||
+        incomingObj ||
+        (typeof productOrId === 'string' ? productMap.get(productOrId) : undefined);
       if (!product || !overlay) return;
       if (!ensureThreeStage()) return;
 
       openSessionId += 1;
       const sessionId = openSessionId;
+      isClosing = false;
+      activeInspectSource = source;
+      const accentHex = (product as Catalog3DProduct & { accentColor?: string }).accentColor || product.theme?.vaultColor || '#F8FAFC';
 
       activeProduct = product;
       overlay.dataset.activeCategory = product.category || 'tees';
-      targetTintColor.set(product.theme.vaultColor);
+      targetTintColor.set(accentHex);
       currentTintColor.copy(targetTintColor);
       garmentLightColor.copy(REST_LIGHT_COLOR).lerp(currentTintColor, 0.28);
 
@@ -1374,12 +1600,13 @@ const catalogProducts = products as Product[];
         titleEl.replaceChildren();
         titleEl.appendChild(document.createTextNode(`${words.join(' ')} `));
         const accentSpan = document.createElement('span');
-        accentSpan.style.color = product.theme.vaultColor;
+        accentSpan.style.color = accentHex;
         accentSpan.textContent = lastWord;
         titleEl.appendChild(accentSpan);
       }
       if (descEl) descEl.textContent = product.description;
       if (specsEl) specsEl.textContent = product.specs;
+      setC3dDescExpanded(false);
       if (priceEl) priceEl.textContent = formatBDT(product.price);
       if (compareEl) {
         if (product.comparePrice && product.comparePrice > product.price) {
@@ -1398,6 +1625,13 @@ const catalogProducts = products as Product[];
       tiltTarget.y = 0;
 
       isOpen = true;
+      isDesktop = window.innerWidth >= 1280;
+      const navbarWrap = document.getElementById('vten-global-navbar');
+      if (!isDesktop && navbarWrap) {
+        navbarWrap.style.opacity = '0';
+        navbarWrap.style.pointerEvents = 'none';
+      }
+
       overlay.classList.remove('hidden', 'pointer-events-none');
       overlay.classList.add('flex', 'pointer-events-auto');
       overlay.setAttribute('aria-hidden', 'false');
@@ -1419,55 +1653,106 @@ const catalogProducts = products as Product[];
       startRenderLoop();
 
       const slotOpacityUniforms = activeSlotOpacityUniforms;
-      gsap.killTweensOf([overlay, camRig, ...slotOpacityUniforms, ...staggerEls]);
-      gsap.set(overlay, { opacity: 0 });
+      const slotPivots = slots.map((s) => s.pivot);
+      const slotScales = slots.map((s) => s.pivot.scale);
+      const slotPositions = slots.map((s) => s.pivot.position);
+      gsap.killTweensOf([overlay, camRig, ...slotOpacityUniforms, ...staggerEls, ...slotPivots, ...slotScales, ...slotPositions]);
+
+      // Paint first WebGL frame synchronously before revealing on top of Product Modal
+      if (renderer && scene && camera) {
+        camera.position.set(camRig.x, camRig.y, camRig.z);
+        camera.lookAt(camRig.lookX, camRig.lookY, 0);
+        renderer.render(scene, camera);
+      }
+
+      gsap.set(overlay, { opacity: 0, scale: 0.985 });
       gsap.set(staggerEls, { opacity: 0, y: 14 });
 
+      // Start zoom-in on the very first requestAnimationFrame (zero nested RAF stall)
       window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          if (!isOpen || openSessionId !== sessionId) return;
-          gsap.to(overlay, {
-            opacity: 1,
-            duration: seamlessHandoff ? 0.18 : 0.24,
-            delay: seamlessHandoff ? 0.13 : 0,
-            ease: 'power2.out',
-          });
-          gsap.to(camRig, {
-            z: pose.z,
-            x: pose.x,
-            y: pose.y,
-            lookX: pose.lookX,
-            lookY: pose.lookY,
-            focus: 1,
-            duration: seamlessHandoff ? 0.42 : 0.62,
-            delay: seamlessHandoff ? 0.08 : 0,
-            ease: 'power3.out',
-          });
-          if (slotOpacityUniforms.length > 0) {
-            gsap.fromTo(
-              slotOpacityUniforms,
-              { value: seamlessHandoff ? 0.72 : 0.3 },
-              { value: 1, duration: seamlessHandoff ? 0.28 : 0.45, stagger: 0.05, ease: 'power2.out' }
-            );
-          }
-          gsap.to(staggerEls, {
-            opacity: 1,
-            y: 0,
-            duration: 0.32,
-            stagger: 0.04,
-            ease: 'power3.out',
-            delay: seamlessHandoff ? 0.18 : 0.12,
-          });
+        if (!isOpen || isClosing || openSessionId !== sessionId) return;
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+        gsap.to(overlay, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.22,
+          ease: 'power2.out',
+          clearProps: 'transform',
+          onComplete: () => {
+            if (!isOpen || openSessionId !== sessionId) return;
+            window.dispatchEvent(new CustomEvent('vten:inspect-painted'));
+          },
+        });
+        gsap.to(camRig, {
+          z: pose.z,
+          x: pose.x,
+          y: pose.y,
+          lookX: pose.lookX,
+          lookY: pose.lookY,
+          focus: 1,
+          duration: seamlessHandoff ? 0.36 : 0.48,
+          ease: 'power3.out',
+        });
+        if (slotOpacityUniforms.length > 0) {
+          gsap.fromTo(
+            slotOpacityUniforms,
+            { value: 0.5 },
+            { value: 1, duration: 0.26, stagger: 0.04, ease: 'power2.out' }
+          );
+        }
+        gsap.to(staggerEls, {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          stagger: 0.035,
+          ease: 'power3.out',
+          delay: 0.05,
         });
       });
     }
 
-    function close3DInspect() {
-      if (!isOpen || !overlay) return;
+    function hideInspectImmediately() {
       isOpen = false;
+      isClosing = false;
       openSessionId += 1;
+      stopRenderLoop();
+      const slotPivots = slots.map((s) => s.pivot);
+      const slotScales = slots.map((s) => s.pivot.scale);
+      const slotPositions = slots.map((s) => s.pivot.position);
+      gsap.killTweensOf([overlay, camRig, ...staggerEls, ...activeSlotOpacityUniforms, ...slotPivots, ...slotScales, ...slotPositions]);
+      disposeSlots();
+      activeProduct = null;
+      if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.classList.add('hidden', 'pointer-events-none');
+      overlay.classList.remove('flex', 'pointer-events-auto');
+      const navbarWrap = document.getElementById('vten-global-navbar');
+      if (navbarWrap) {
+        navbarWrap.style.opacity = '';
+        navbarWrap.style.pointerEvents = '';
+      }
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+    }
 
-      gsap.killTweensOf([overlay, camRig, ...staggerEls, ...activeSlotOpacityUniforms]);
+    function close3DInspect() {
+      if (!isOpen || isClosing || !overlay) return;
+      isOpen = false;
+      isClosing = true;
+      const closeSessionId = ++openSessionId;
+      const closingSource = activeInspectSource;
+
+      const navbarWrap = document.getElementById('vten-global-navbar');
+      if (navbarWrap) {
+        navbarWrap.style.opacity = '';
+        navbarWrap.style.pointerEvents = '';
+      }
+
+      const slotPivots = slots.map((s) => s.pivot);
+      const slotScales = slots.map((s) => s.pivot.scale);
+      const slotPositions = slots.map((s) => s.pivot.position);
+      gsap.killTweensOf([overlay, camRig, ...staggerEls, ...activeSlotOpacityUniforms, ...slotPivots, ...slotScales, ...slotPositions]);
       activeProduct = null;
       if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
       if (feedbackTimer) {
@@ -1478,31 +1763,86 @@ const catalogProducts = products as Product[];
       overlay.classList.add('pointer-events-none');
       overlay.classList.remove('pointer-events-auto');
 
-      gsap.to(staggerEls, { opacity: 0, y: 10, duration: 0.16, ease: 'power2.in' });
-      gsap.to(camRig, { z: camRig.z + 1.1, focus: 0, duration: 0.2, ease: 'power2.in' });
-      gsap.to(overlay, {
-        opacity: 0,
-        duration: 0.2,
-        ease: 'power2.in',
-        onComplete: () => {
-          if (isOpen) return;
-          stopRenderLoop();
-          disposeThreeStage();
-          replaceCatalogCanvas();
-          overlay.setAttribute('aria-hidden', 'true');
-          overlay.classList.add('hidden');
-          overlay.classList.remove('flex');
-          (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
-          (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(-1);
-          window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
-        },
-      });
+      // Fade HUD out immediately (160ms ease-out)
+      gsap.to(staggerEls, { opacity: 0, y: 10, duration: 0.16, ease: 'power2.out' });
+
+      if (closingSource === 'hero') {
+        // Wake Hero rack cleanly underneath before crossfade begins
+        window.dispatchEvent(new CustomEvent('vten:close-inspect', { detail: { source: 'hero' } }));
+
+        // Smoothly zoom 3D garment group back down onto rack vertical alignment over 280ms
+        slots.forEach((slot) => {
+          gsap.to(slot.pivot.scale, {
+            x: slot.baseScale * 0.72,
+            y: slot.baseScale * 0.72,
+            z: slot.baseScale * 0.72,
+            duration: 0.28,
+            ease: 'power3.out',
+          });
+          gsap.to(slot.pivot.position, {
+            y: slot.baseY - 0.04,
+            duration: 0.28,
+            ease: 'power3.out',
+          });
+        });
+
+        gsap.to(overlay, {
+          opacity: 0,
+          duration: 0.18,
+          delay: 0.08,
+          ease: 'power2.out',
+          onComplete: () => {
+            if (isOpen || openSessionId !== closeSessionId) return;
+            isClosing = false;
+            stopRenderLoop();
+            disposeSlots(); // Keep single warm WebGL renderer alive!
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+            (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(-1);
+            window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+          },
+        });
+      } else {
+        window.dispatchEvent(new CustomEvent('vten:close-inspect', { detail: { source: 'catalog' } }));
+        gsap.to(camRig, { z: camRig.z + 1.1, focus: 0, duration: 0.2, ease: 'power2.in' });
+        gsap.to(overlay, {
+          opacity: 0,
+          duration: 0.18,
+          ease: 'power2.in',
+          onComplete: () => {
+            if (isOpen || openSessionId !== closeSessionId) return;
+            isClosing = false;
+            stopRenderLoop();
+            disposeSlots(); // Keep single warm WebGL renderer alive!
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+            (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(-1);
+            window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+          },
+        });
+      }
     }
 
-    // Global open listener (stays on /catalog)
-    const onCatalog3DOpen = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ id?: string; size?: string; seamlessHandoff?: boolean }>).detail;
-      if (detail?.id) open3DInspect(detail.id, detail.size, Boolean(detail.seamlessHandoff));
+    // Unified global open listener (triggered by Hero rack clicks AND Catalog modal Inspect button)
+    const onOpenInspect = (ev: Event) => {
+      const detail = (ev as CustomEvent<{
+        product?: Catalog3DProduct;
+        id?: string;
+        size?: string;
+        seamlessHandoff?: boolean;
+        source?: 'hero' | 'catalog';
+      }>).detail;
+      if (!detail) return;
+      const src = detail.source === 'hero' ? 'hero' : 'catalog';
+      if (detail.product) {
+        open3DInspect(detail.product, detail.size, Boolean(detail.seamlessHandoff), src);
+      } else if (detail.id) {
+        open3DInspect(detail.id, detail.size, Boolean(detail.seamlessHandoff), src);
+      }
     };
 
     const onWishlistUpdated = (ev: Event) => {
@@ -1543,15 +1883,15 @@ const catalogProducts = products as Product[];
       pointerNorm.y = ((e.clientY - canvasRect.top) / canvasRect.height) * 2 - 1;
       pointerNdc.set(pointerNorm.x, -pointerNorm.y);
 
-      if (isDesktop) {
+      if (pointerDownActive) {
+        const dx = e.clientX - downX;
+        const maxY = THREE.MathUtils.degToRad(26);
+        tiltTarget.y = THREE.MathUtils.clamp(dragStartTiltY + (dx / 150) * maxY, -maxY, maxY);
+      } else if (isDesktop) {
         const maxY = THREE.MathUtils.degToRad(20);
         const maxX = THREE.MathUtils.degToRad(8);
         tiltTarget.y = pointerNorm.x * maxY;
         tiltTarget.x = -pointerNorm.y * maxX;
-      } else if (pointerDownActive) {
-        const dx = e.clientX - downX;
-        const maxY = THREE.MathUtils.degToRad(20);
-        tiltTarget.y = THREE.MathUtils.clamp(dragStartTiltY + (dx / 150) * maxY, -maxY, maxY);
       }
 
       if (camera && slots.length > 0) {
@@ -1660,7 +2000,8 @@ const catalogProducts = products as Product[];
       canvas.removeEventListener('pointerleave', onCanvasPointerLeave);
     };
 
-    window.addEventListener('vten:catalog-3d-open', onCatalog3DOpen, { signal });
+    window.addEventListener('vten:open-inspect', onOpenInspect, { signal });
+    window.addEventListener('vten:catalog-3d-open', onOpenInspect, { signal });
     window.addEventListener('vten:wishlist-updated', onWishlistUpdated, { signal });
     window.addEventListener('resize', onResize, { passive: true, signal });
     document.addEventListener('visibilitychange', onVisibilityChange, { signal });
@@ -1689,11 +2030,106 @@ const catalogProducts = products as Product[];
       overlay.setAttribute('aria-hidden', 'true');
       overlay.classList.add('hidden', 'pointer-events-none');
       overlay.classList.remove('flex', 'pointer-events-auto');
+      const navbarWrap = document.getElementById('vten-global-navbar');
+      if (navbarWrap) {
+        navbarWrap.style.opacity = '';
+        navbarWrap.style.pointerEvents = '';
+      }
       (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
     };
 
-    cleanupCatalog3DGlobal = cleanupCatalog3DInspect;
+    cleanupCatalog3DGlobal = hideInspectImmediately;
     window.addEventListener('pagehide', cleanupCatalog3DInspect, { signal });
+
+    // Pre-warm WebGL renderer + shaders + decoded garment textures staggered during idle frames (instant 0ms Inspect open)
+    const queueIdleWarmup = () => {
+      if (isDisposed || !ensureThreeStage() || !renderer) return;
+
+      const heroTexCache = (
+        (window as unknown as { __vtenHeroTextures?: Map<string, HTMLImageElement> }).__vtenHeroTextures ??= new Map()
+      );
+
+      const preloadList: Array<{ url: string; maskHanger: boolean }> = [];
+      const seen = new Set<string>();
+      products.forEach((p) => {
+        const urls = p.inspectImages && p.inspectImages.length >= 2 ? p.inspectImages : [p.frontImage];
+        const maskHanger = p.category !== 'sweatpants' && p.category !== 'outfits' && p.hasHanger !== false;
+        urls.forEach((u) => {
+          if (u && !seen.has(u)) {
+            seen.add(u);
+            preloadList.push({ url: u, maskHanger });
+          }
+        });
+      });
+
+      let queueIdx = 0;
+      const uploadDecodedImage = (item: { url: string; maskHanger: boolean }, img: HTMLImageElement) => {
+        if (isDisposed || !renderer) return;
+        heroTexCache.set(item.url, img);
+        if (!inspectTexCache.has(item.url)) {
+          const tex = new THREE.Texture(img);
+          tex.premultiplyAlpha = false;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.generateMipmaps = true;
+          tex.anisotropy = maxAniso;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.needsUpdate = true;
+          renderer.initTexture(tex);
+          inspectTexCache.set(item.url, tex);
+          inspectImgMeta.set(item.url, { w: img.naturalWidth || 1000, h: img.naturalHeight || 1339 });
+        }
+        const shadowKey = `${item.url}::${item.maskHanger ? '1' : '0'}`;
+        if (!inspectShadowCache.has(shadowKey)) {
+          const sTex = createBlurredShadowTexture(img, item.maskHanger);
+          if (sTex) {
+            renderer.initTexture(sTex);
+            inspectShadowCache.set(shadowKey, sTex);
+          }
+        }
+      };
+
+      const stepPreload = () => {
+        if (isDisposed || queueIdx >= preloadList.length) return;
+        const item = preloadList[queueIdx++];
+        if (inspectTexCache.has(item.url)) {
+          window.requestAnimationFrame(stepPreload);
+          return;
+        }
+
+        const existing = heroTexCache.get(item.url);
+        if (existing && existing.complete && existing.naturalWidth > 0) {
+          uploadDecodedImage(item, existing);
+          window.requestAnimationFrame(stepPreload);
+          return;
+        }
+
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          const commit = () => {
+            uploadDecodedImage(item, img);
+            window.requestAnimationFrame(stepPreload);
+          };
+          if (typeof img.decode === 'function') {
+            img.decode().then(commit, commit);
+          } else {
+            commit();
+          }
+        };
+        img.onerror = () => window.requestAnimationFrame(stepPreload);
+        img.src = item.url;
+      };
+
+      window.requestAnimationFrame(stepPreload);
+    };
+
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    if (typeof ric === 'function') {
+      ric(() => queueIdleWarmup(), { timeout: 700 });
+    } else {
+      window.setTimeout(queueIdleWarmup, 400);
+    }
 
     sizeChartBtn?.addEventListener(
       'click',
@@ -1750,6 +2186,14 @@ const catalogProducts = products as Product[];
       { signal }
     );
 
+    readMoreBtn?.addEventListener(
+      'click',
+      () => {
+        setC3dDescExpanded(!isC3dDescExpanded);
+      },
+      { signal }
+    );
+
     openCartBtn?.addEventListener(
       'click',
       () => {
@@ -1769,7 +2213,7 @@ const catalogProducts = products as Product[];
 
   document.addEventListener('astro:page-load', initCatalog3DInspect);
   document.addEventListener('astro:before-swap', () => {
+    // Reset any open Inspect overlay across page swap while keeping the warm WebGL renderer alive
     cleanupCatalog3DGlobal?.();
-    cleanupCatalog3DGlobal = null;
   });
 </script>

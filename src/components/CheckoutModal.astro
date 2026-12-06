@@ -11,7 +11,7 @@ import products from '../data/products.json';
   aria-modal="true"
   aria-labelledby="checkout-modal-title"
   aria-hidden="true"
-  class="hidden fixed inset-0 z-[95] bg-[#030306]/70 backdrop-blur-md items-center justify-center p-3 sm:p-6 overflow-y-auto opacity-0 pointer-events-none"
+  class="hidden fixed inset-0 z-[140] bg-[#030306]/70 backdrop-blur-md items-center justify-center p-3 sm:p-6 overflow-y-auto opacity-0 pointer-events-none"
 >
   <!-- Ambient Reactive Liquid Canvas Directly Behind Frosted Checkout Sheet -->
   <div
@@ -27,11 +27,11 @@ import products from '../data/products.json';
   <!-- Translucent iOS 26 Obsidian Liquid Glass Modal Sheet -->
   <div
     id="checkout-card"
-    class="co-glass-shell relative z-10 w-[95vw] max-w-[1060px] xl:max-w-[1120px] max-h-[90vh] overflow-y-auto rounded-[22px] md:rounded-[28px] my-auto"
+    class="co-glass-shell relative z-10 w-[94vw] max-w-[1060px] xl:max-w-[1120px] max-h-[90dvh] overflow-y-auto rounded-[22px] md:rounded-[28px] my-auto"
     style="--mx: 50%; --my: 0%;"
   >
     <!-- Clean Top Header Bar -->
-    <div class="sticky top-0 z-20 flex items-center justify-between gap-4 px-6 md:px-8 lg:px-9 py-4 sm:py-5 border-b border-white/[0.1] bg-black/30 backdrop-blur-xl">
+    <div class="sticky top-0 z-20 flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 md:px-8 lg:px-9 py-3.5 sm:py-5 border-b border-white/[0.1] bg-black/30 backdrop-blur-xl">
       <div class="flex items-center gap-3.5 min-w-0">
         <img
           src="/images/vten-logo.png"
@@ -58,7 +58,7 @@ import products from '../data/products.json';
         type="button"
         id="checkout-close-btn"
         aria-label="Close checkout"
-        class="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 w-10 h-10 rounded-full bg-white/[0.06] border border-white/15 hover:bg-white/[0.14] hover:border-white/30 flex items-center justify-center text-zinc-100 hover:text-white transition-colors cursor-pointer shrink-0"
+        class="vten-glass-btn min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" />
@@ -68,7 +68,7 @@ import products from '../data/products.json';
     </div>
 
     <!-- Active Checkout Form View -->
-    <form id="checkout-form" novalidate class="relative z-10 p-6 md:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-[1.3fr_0.9fr] gap-6 lg:gap-8">
+    <form id="checkout-form" novalidate class="relative z-10 p-4 sm:p-6 md:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-[1.3fr_0.9fr] gap-5 sm:gap-6 lg:gap-8">
       <!-- Left Column: Delivery Details, Sliding Segmented Controls & Liquid Glass Payment Pass -->
       <div class="flex flex-col gap-6">
         <!-- 01 // DELIVERY -->
@@ -224,7 +224,7 @@ import products from '../data/products.json';
               <button
                 type="button"
                 id="co-copy-number-btn"
-                class="min-h-11 sm:min-h-9 bg-white/12 hover:bg-white/20 border border-white/25 rounded-full px-3.5 py-1.5 text-[11px] font-sans font-medium uppercase tracking-[0.14em] text-white transition-colors cursor-pointer"
+                class="vten-glass-btn min-h-11 sm:min-h-9 rounded-full px-3.5 py-1.5 text-[11px] font-sans font-medium uppercase tracking-[0.14em] cursor-pointer"
               >
                 COPY
               </button>
@@ -309,11 +309,11 @@ import products from '../data/products.json';
               class="hidden rounded-xl border border-[#EF4444]/45 bg-[#EF4444]/10 px-3.5 py-2.5 font-sans text-xs font-medium text-[#EF4444] leading-relaxed"
             ></p>
 
-            <!-- Liquid Pearl/Chrome Primary CTA -->
+            <!-- Liquid Glass Primary CTA -->
             <button
               type="submit"
               id="co-submit-btn"
-              class="co-liquid-cta w-full min-h-[52px] h-[52px] mt-1 rounded-full bg-white text-black font-sans font-semibold text-[14px] tracking-[0.04em] flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.18)] hover:bg-zinc-100 active:scale-[0.99] transition relative overflow-hidden cursor-pointer"
+              class="vten-glass-btn-active co-liquid-cta w-full min-h-[52px] h-[52px] mt-1 rounded-full font-sans font-semibold text-[14px] tracking-[0.04em] flex items-center justify-center gap-2 relative overflow-hidden cursor-pointer"
             >
               <span>Confirm Order</span>
               <span>&middot;</span>
@@ -374,7 +374,7 @@ import products from '../data/products.json';
         <button
           type="button"
           id="co-rec-copy-btn"
-          class="min-h-11 px-5 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.14] font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-100 hover:text-white transition-colors cursor-pointer"
+          class="vten-glass-btn min-h-11 px-5 rounded-full font-sans text-[11px] font-medium uppercase tracking-[0.16em] cursor-pointer"
         >
           Copy Order Summary
         </button>
@@ -382,7 +382,7 @@ import products from '../data/products.json';
         <button
           type="button"
           id="co-rec-done-btn"
-          class="min-h-11 px-7 rounded-full bg-white text-black hover:bg-zinc-100 font-sans font-semibold text-sm tracking-[0.03em] shadow-[0_0_24px_rgba(255,255,255,0.16)] transition-colors cursor-pointer"
+          class="vten-glass-btn-active min-h-11 px-7 rounded-full font-sans font-semibold text-sm tracking-[0.03em] cursor-pointer"
         >
           Continue Exploring
         </button>
@@ -1121,12 +1121,12 @@ import products from '../data/products.json';
 
       gsap.killTweensOf([modal, card]);
       gsap.set(modal, { opacity: 0 });
-      gsap.set(card, { opacity: 0, scale: 0.96, y: 10 });
+      gsap.set(card, { opacity: 0, y: 12, clearProps: 'transform,willChange' });
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           if (!isOpen || modalSessionId !== sessionId) return;
           gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out' });
-          gsap.to(card, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' });
+          gsap.to(card, { opacity: 1, y: 0, duration: 0.26, ease: 'power3.out', clearProps: 'transform,willChange' });
         });
       });
 
@@ -1142,7 +1142,7 @@ import products from '../data/products.json';
       modal.classList.remove('pointer-events-auto');
 
       gsap.killTweensOf([modal, card]);
-      gsap.to(card, { opacity: 0, scale: 0.96, y: 10, duration: 0.18, ease: 'power2.in' });
+      gsap.to(card, { opacity: 0, y: 12, duration: 0.18, ease: 'power2.in' });
       gsap.to(modal, {
         opacity: 0,
         duration: 0.18,

@@ -7,7 +7,7 @@ import products from '../data/products.json';
   id="wishlist-backdrop"
   aria-hidden="true"
   style="transition: opacity 240ms ease-out;"
-  class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none"
+  class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-md opacity-0 pointer-events-none"
 ></div>
 
 <aside
@@ -19,7 +19,7 @@ import products from '../data/products.json';
   aria-label="Wishlist"
   aria-hidden="true"
   style="transform: translate3d(100%, 0, 0); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);"
-  class="hidden fixed inset-y-0 right-0 z-[60] w-full sm:max-w-md bg-[#0a0b0e] border-l border-white/15 flex-col justify-between pointer-events-none"
+  class="hidden fixed inset-y-0 right-0 z-[120] w-[94vw] sm:w-full sm:max-w-md bg-[#0a0b0e] border-l border-white/15 flex-col justify-between pointer-events-none"
 >
   <!-- Drawer Header -->
   <div class="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-white/10">
@@ -32,7 +32,7 @@ import products from '../data/products.json';
       type="button"
       id="wishlist-close-btn"
       aria-label="Close wishlist"
-      class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer"
+      class="vten-glass-btn min-h-11 min-w-11 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer"
     >
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18" />
@@ -87,6 +87,9 @@ import products from '../data/products.json';
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
           wishlist = parsed.filter((id) => typeof id === 'string' && productMap.has(id));
+          if (wishlist.length !== parsed.length) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(wishlist));
+          }
         }
       }
     } catch {
@@ -232,7 +235,7 @@ import products from '../data/products.json';
 
           const moveBtn = document.createElement('button');
           moveBtn.type = 'button';
-          moveBtn.className = 'min-h-11 sm:min-h-9 px-3.5 rounded-full bg-white text-black hover:bg-white/90 text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer';
+          moveBtn.className = 'vten-glass-btn-active min-h-11 sm:min-h-9 px-3.5 rounded-full text-[11px] font-semibold uppercase tracking-wider cursor-pointer';
           moveBtn.textContent = 'Move to Cart';
           moveBtn.addEventListener('click', () => {
             wishlist = wishlist.filter((wId) => wId !== id);
@@ -245,7 +248,7 @@ import products from '../data/products.json';
           const removeBtn = document.createElement('button');
           removeBtn.type = 'button';
           removeBtn.ariaLabel = `Remove ${prod.name} from wishlist`;
-          removeBtn.className = 'min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full border border-white/10 text-white/50 hover:text-white hover:border-white/30 transition-colors cursor-pointer text-base leading-none';
+          removeBtn.className = 'vten-glass-btn min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full cursor-pointer text-base leading-none';
           removeBtn.textContent = '×';
           removeBtn.addEventListener('click', () => {
             wishlist = wishlist.filter((wId) => wId !== id);

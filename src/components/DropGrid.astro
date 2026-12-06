@@ -67,24 +67,36 @@ const filterTabs = [
   aria-label="The Fear Archive Catalog"
   class="relative pt-28 pb-24 px-5 sm:px-8 lg:px-10 xl:px-12 overflow-x-hidden"
 >
+  <!-- Seamless edge-to-edge top fade for concrete wall readability (zero borders/corners) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 h-72 sm:h-80 z-0"
+    style="background: linear-gradient(to bottom, rgba(7, 9, 13, 0.72) 0%, rgba(7, 9, 13, 0.35) 55%, transparent 100%);"
+  />
   <div class="relative z-10 max-w-[1440px] mx-auto">
-    <!-- Editorial Header matching Hero blackletter/condensed typography -->
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-7 mb-12 sm:mb-16 pb-7 border-b border-white/[0.07]">
+    <!-- Editorial Header floating cleanly over the studio wall -->
+    <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-6 sm:gap-7 mb-10 sm:mb-14 xl:mb-16 pb-7 border-b border-white/[0.07]">
       <div>
-        <p class="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400 tabular-nums mb-2.5">
+        <p
+          class="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-white/75 tabular-nums mb-2.5"
+          style="text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 4px 28px rgba(0, 0, 0, 0.75);"
+        >
           260–400 GSM &middot; DHAKA ARCHIVE
         </p>
-        <h1 class="font-display-bold text-3xl sm:text-5xl lg:text-[3.35rem] uppercase text-zinc-100">
+        <h1
+          class="font-display-bold text-3xl sm:text-5xl lg:text-[3.35rem] uppercase text-zinc-100"
+          style="text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 4px 28px rgba(0, 0, 0, 0.75);"
+        >
           The Fear Archive
         </h1>
       </div>
 
-      <!-- Sculpted Recessed Capsule Filter Bar (Inter Title Case, Zero Dot, GPU Sliding Pill) -->
+      <!-- Sculpted Recessed Capsule Filter Bar (Horizontally scrollable on narrow mobile, GPU Sliding Pill) -->
       <div
         id="catalog-filter-track"
         role="tablist"
         aria-label="Filter archive by category"
-        class="relative inline-flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full bg-[#09090D]/95 border border-white/[0.08] p-1.5 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)] sm:self-start lg:self-end"
+        class="no-scrollbar relative inline-flex max-w-full overflow-x-auto flex-nowrap items-center gap-1 rounded-full bg-[#09090D]/95 border border-white/[0.08] p-1 sm:p-1.5 shadow-[inset_0_2px_10px_rgba(0,0,0,0.85)] self-start lg:self-end"
       >
         <div id="catalog-filter-thumb" class="vten-filter-thumb opacity-0" aria-hidden="true"></div>
         {
@@ -97,7 +109,7 @@ const filterTabs = [
                 aria-selected={isActive ? 'true' : 'false'}
                 data-catalog-filter={tab.key}
                 class:list={[
-                  'relative z-10 min-h-11 lg:min-h-0 px-5 py-2 rounded-full font-sans font-medium text-[13px] tracking-[-0.01em] transition-colors duration-200 cursor-pointer whitespace-nowrap',
+                  'relative z-10 min-h-10 sm:min-h-11 lg:min-h-0 px-3.5 sm:px-5 py-2 rounded-full font-sans font-medium text-[12px] sm:text-[13px] tracking-[-0.01em] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0',
                   isActive
                     ? 'text-zinc-100'
                     : 'text-zinc-400 hover:text-zinc-100',
@@ -111,10 +123,10 @@ const filterTabs = [
       </div>
     </div>
 
-    <!-- Minimal Floating 3D Garment Pedestals Grid (4-up desktop) -->
+    <!-- Crisp Responsive Garment Grid (2-col on Mobile, 3-col Tablet/Split-screen, 4-col PC >= 1280px) -->
     <div
       id="catalog-grid"
-      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10 sm:gap-x-6 sm:gap-y-12"
+      class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 gap-y-6 sm:gap-y-10 lg:gap-y-12"
     >
       {
         sortedProducts.map((product, productIndex) => {
@@ -132,16 +144,15 @@ const filterTabs = [
             data-product-id={product.id}
             data-category={product.category}
             data-vault-color={product.theme.vaultColor}
-            style={`--vault-color: ${product.theme.vaultColor};`}
+            style={`--vault-color: ${product.theme.vaultColor}; --card-accent: ${product.theme.vaultColor};`}
             class="catalog-card group flex flex-col cursor-pointer"
           >
             <!-- Layer 1: Permanently Stationary Outer Hit-Box Wrapper (never tilts or shrinks) -->
             <div
               data-card-hitbox
               class="card-stage-hitbox relative aspect-[4/5] w-full rounded-xl select-none"
-              style="perspective: 1100px; --mx: 50%; --my: 50%;"
             >
-              <!-- Accessible Stationary Click Trigger (matches footprint 1:1) -->
+              <!-- Accessible Click Trigger (matches footprint 1:1) -->
               <button
                 type="button"
                 data-card-open={product.id}
@@ -149,73 +160,37 @@ const filterTabs = [
                 class="absolute inset-0 z-10 rounded-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-white/75 focus-visible:outline-offset-2"
               />
 
-              <!-- Layer 2: Entire 3D-Tilting Glass Box (no backdrop-filter; preserve-3d for real garment depth pop) -->
+              <!-- Single Unified Frosted Glass Card (glass, shadows, sharp garment PNG & wishlist heart move as one unit on 2D hover) -->
               <div
-                data-card-glass-box
-                class="card-glass-box pointer-events-none relative z-20 w-full h-full rounded-xl"
-                style="transform-style: preserve-3d;"
+                data-unified-card
+                class="vten-unified-card pointer-events-none relative z-20 w-full h-full rounded-xl"
               >
-                <!-- Top-Right Crystal Glass Wishlist Toggle (locked inside 3D-tilting card, ZERO backdrop-filter) -->
-                <button
-                  type="button"
-                  data-card-wishlist={product.id}
-                  aria-label={`Save ${product.name} to wishlist`}
-                  aria-pressed="false"
-                  style="transform: translate3d(0, 0, 14px);"
-                  class="pointer-events-auto absolute top-3.5 right-3.5 z-30 min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 w-11 h-11 lg:w-9 lg:h-9 rounded-full flex items-center justify-center bg-gradient-to-b from-white/[0.14] via-[#121218]/80 to-white/[0.04] border border-white/[0.22] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_1px_rgba(255,255,255,0.12),0_6px_16px_rgba(0,0,0,0.55)] text-zinc-200 hover:border-white/[0.38] hover:from-white/[0.20] hover:scale-105 transition-all duration-200 cursor-pointer"
-                >
-                  <svg
-                    class="w-4 h-4 pointer-events-none"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                  </svg>
-                </button>
-                <!-- Clipped Dark Glass Surface, Backlights & Cursor-Tracked Border Plane (Z = 0) -->
+                <!-- Clipped Dark Frosted Surface & Ambient Vault Backlights -->
                 <div
                   aria-hidden="true"
                   class="pointer-events-none absolute inset-0 rounded-xl bg-white/[0.018] overflow-hidden"
-                  style="transform: translate3d(0, 0, 0px);"
                 >
-                  <!-- Uniform 1px Rest Perimeter Border -->
-                  <div class="pointer-events-none absolute inset-0 rounded-xl border border-white/[0.07]" />
-
                   <!-- Exponential Accent Torso Glow Behind Garment -->
                   <div
-                    class="pointer-events-none absolute inset-0 opacity-30 group-hover:opacity-100 transition-opacity duration-300"
+                    class="pointer-events-none absolute inset-0 opacity-30 group-[.is-hovered]:opacity-100 transition-opacity duration-300"
                     style="background: radial-gradient(ellipse 68% 58% at 50% 42%, color-mix(in srgb, var(--vault-color) 16%, transparent) 0%, color-mix(in srgb, var(--vault-color) 5%, transparent) 42%, transparent 76%);"
                   />
 
                   <!-- Subtle Cool-Silver Rim Halo Separating Dark Cotton from Obsidian -->
                   <div
-                    class="pointer-events-none absolute inset-0 opacity-45 group-hover:opacity-90 transition-opacity duration-300"
+                    class="pointer-events-none absolute inset-0 opacity-45 group-[.is-hovered]:opacity-90 transition-opacity duration-300"
                     style="background: radial-gradient(circle 190px at 50% 44%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 32%, transparent 62%);"
                   />
 
-                  <!-- Restrained Inner Glass Specular Surface Sheen (driven by lerped --mx/--my) -->
+                  <!-- Mouse-Tracked Accent Glass Glow (strictly behind garment PNG) -->
                   <div
-                    data-surface-sheen
-                    class="catalog-surface-sheen pointer-events-none absolute inset-0 opacity-0"
-                  />
-
-                  <!-- GPU-Composited 1px Perimeter Border Glow Across All 4 Edges & Corners -->
-                  <div
-                    data-border-glow
-                    class="catalog-border-glow opacity-0"
+                    data-card-light-sheen
+                    class="vten-card-light-sheen pointer-events-none absolute inset-0 rounded-[inherit] z-0"
                   />
                 </div>
 
-                <!-- Recessed Masked Cast Shadows (Z = 6px, Opposing Parallax) -->
-                <div
-                  class="pointer-events-none absolute inset-0 flex items-center justify-center p-4 sm:p-5 lg:p-6"
-                  style="transform: translate3d(0, 0, 6px);"
-                >
-                  <!-- Tight Contact Shadow (top ~11.5% hook region masked out) -->
+                <!-- Recessed Masked Cast Shadows Behind Garment -->
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4 sm:p-5 lg:p-6">
                   <img
                     src={product.frontImage}
                     alt=""
@@ -224,11 +199,10 @@ const filterTabs = [
                     fetchpriority={productIndex < 4 ? 'high' : 'auto'}
                     decoding="async"
                     data-pedestal-shadow
-                    style={`transform: translate3d(0px, 10px, 0px) scale(0.99);${shadowMaskCss}`}
-                    class="pointer-events-none absolute inset-0 m-auto w-[78%] h-[78%] object-contain brightness-0 opacity-55 blur-[8px] transition-opacity duration-300 group-hover:opacity-70"
+                    style={`transform: translate3d(0px, 10px, 0px);${shadowMaskCss}`}
+                    class="pointer-events-none absolute inset-0 m-auto w-[78%] h-[78%] object-contain brightness-0 opacity-55 blur-[8px] transition-opacity duration-300 group-[.is-hovered]:opacity-70"
                   />
 
-                  <!-- Wide Soft Diffused Cast Shadow (top ~11.5% hook region masked out) -->
                   <img
                     src={product.frontImage}
                     alt=""
@@ -237,15 +211,15 @@ const filterTabs = [
                     fetchpriority={productIndex < 4 ? 'high' : 'auto'}
                     decoding="async"
                     data-pedestal-shadow-wide
-                    style={`transform: translate3d(0px, 20px, 0px) scale(0.98);${shadowMaskCss}`}
-                    class="pointer-events-none absolute inset-0 m-auto w-[78%] h-[78%] object-contain brightness-0 opacity-45 blur-[20px] transition-opacity duration-300 group-hover:opacity-65"
+                    style={`transform: translate3d(0px, 20px, 0px);${shadowMaskCss}`}
+                    class="pointer-events-none absolute inset-0 m-auto w-[78%] h-[78%] object-contain brightness-0 opacity-45 blur-[20px] transition-opacity duration-300 group-[.is-hovered]:opacity-65"
                   />
                 </div>
 
-                <!-- Forward Floating Raw SRGB Garment Cutout (Z = 28px Depth Pop) -->
+                <!-- Sharp Native-Resolution Garment Cutout Inside Unified Card -->
                 <div
-                  class="pointer-events-none relative z-10 w-full h-full flex items-center justify-center p-4 sm:p-5 lg:p-6"
-                  style="transform: translate3d(0, 0, 28px);"
+                  data-card-garment-layer
+                  class="pointer-events-none relative z-10 w-full h-full flex items-center justify-center p-2.5 sm:p-5 lg:p-6"
                 >
                   <img
                     src={product.frontImage}
@@ -256,21 +230,42 @@ const filterTabs = [
                     class="w-full h-full object-contain pointer-events-none select-none"
                   />
                 </div>
+
+                <!-- Top-Right Compact Crystal Glass Wishlist Toggle (28px mobile circle -> 36px sm+) -->
+                <button
+                  type="button"
+                  data-card-wishlist={product.id}
+                  aria-label={`Save ${product.name} to wishlist`}
+                  aria-pressed="false"
+                  class="pointer-events-auto absolute top-2 right-2 sm:top-3.5 sm:right-3.5 z-30 w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-gradient-to-b from-white/[0.14] via-[#121218]/80 to-white/[0.04] border border-white/[0.22] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_1px_rgba(255,255,255,0.12),0_6px_16px_rgba(0,0,0,0.55)] text-zinc-200 hover:border-white/[0.38] hover:from-white/[0.20] transition-colors duration-200 cursor-pointer"
+                >
+                  <svg
+                    class="w-3.5 h-3.5 sm:w-4 sm:h-4 pointer-events-none"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                </button>
               </div>
             </div>
 
             <!-- Minimalist Editorial Caption Only: Title, Price & Single Spec Line -->
-            <div class="pt-3.5 sm:pt-4 flex flex-col gap-1">
-              <div class="flex items-baseline justify-between gap-3">
-                <h2 class="font-sans text-sm xl:text-[15px] font-medium tracking-[-0.01em] text-zinc-100 group-hover:text-white leading-snug transition-colors duration-200">
+            <div class="pt-2.5 sm:pt-4 flex flex-col gap-0.5 sm:gap-1 min-w-0">
+              <div class="flex items-baseline justify-between gap-2 sm:gap-3">
+                <h2 class="font-sans text-[12.5px] sm:text-sm xl:text-[15px] font-medium tracking-[-0.01em] text-zinc-100 group-hover:text-white leading-snug transition-colors duration-200 truncate">
                   {product.name}
                 </h2>
-                <span class="shrink-0 font-sans text-[13px] font-medium tabular-nums tracking-tight text-zinc-100">
+                <span class="shrink-0 font-sans text-[12px] sm:text-[13px] font-medium tabular-nums tracking-tight text-zinc-100">
                   &#2547;{product.price.toLocaleString('en-US')}
                 </span>
               </div>
 
-              <p class="font-sans text-[12px] leading-snug text-zinc-400 tabular-nums truncate">
+              <p class="font-sans text-[11px] sm:text-[12px] leading-snug text-zinc-400 tabular-nums truncate">
                 {product.specs}
               </p>
             </div>
@@ -322,7 +317,7 @@ const filterTabs = [
         <button
           type="button"
           data-empty-reset
-          class="mt-2 min-h-11 px-6 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/35 font-sans text-[11px] uppercase tracking-[0.22em] text-white/80 hover:text-white inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer"
+          class="vten-glass-btn mt-2 min-h-11 px-6 rounded-full font-sans text-[11px] uppercase tracking-[0.22em] inline-flex items-center gap-2 cursor-pointer"
         >
           <span>Return to All Drops</span>
           <span aria-hidden="true">&#8594;</span>
@@ -332,65 +327,8 @@ const filterTabs = [
   </div>
 </section>
 
-<style>
-  .catalog-border-glow {
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      215px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.72) 0%,
-      color-mix(in srgb, var(--vault-color, #e2e8f0) 64%, transparent) 38%,
-      transparent 78%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
-
-  .catalog-surface-sheen {
-    background: radial-gradient(
-      310px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.1) 0%,
-      color-mix(in srgb, var(--vault-color, #e2e8f0) 8%, transparent) 36%,
-      transparent 72%
-    );
-  }
-</style>
-
 <script>
   import gsap from 'gsap';
-
-  interface CardPhysicsState {
-    hitbox: HTMLElement;
-    glassBox: HTMLElement;
-    shadowTight: HTMLElement;
-    shadowWide: HTMLElement;
-    borderGlow: HTMLElement;
-    surfaceSheen: HTMLElement;
-    hovered: boolean;
-    rect: DOMRect | null;
-    rectDirty: boolean;
-    curMx: number;
-    tgtMx: number;
-    curMy: number;
-    tgtMy: number;
-    curGlow: number;
-    tgtGlow: number;
-    curRx: number;
-    tgtRx: number;
-    curRy: number;
-    tgtRy: number;
-    curScale: number;
-    tgtScale: number;
-  }
 
   let catalogPedestalCleanup: (() => void) | null = null;
 
@@ -528,6 +466,15 @@ const filterTabs = [
           'click',
           (e) => {
             e.stopPropagation();
+            card.classList.remove('is-hovered');
+            card.style.removeProperty('--mx');
+            card.style.removeProperty('--my');
+            const sheen = card.querySelector<HTMLElement>('[data-card-light-sheen]');
+            if (sheen) sheen.style.opacity = '0';
+            (e.currentTarget as HTMLElement | null)?.blur?.();
+            if (window.matchMedia('(hover: none)').matches) {
+              window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+            }
             window.dispatchEvent(
               new CustomEvent('vten:toggle-wishlist', {
                 detail: { id: productId },
@@ -551,250 +498,82 @@ const filterTabs = [
         },
         { signal }
       );
+      card.addEventListener(
+        'pointerenter',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          const vaultColor = card.dataset.vaultColor || '#F8FAFC';
+          window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor } }));
+        },
+        { passive: true, signal }
+      );
+
+      card.addEventListener(
+        'pointerleave',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+        },
+        { passive: true, signal }
+      );
     });
 
-    // Desktop-only (PC >= 1024px + hover pointer) 60fps RAF Lerp Loop on Stationary Outer Hit-Box
-    const mm = gsap.matchMedia();
+    // Pointer-hover cursor-tracked accent glass glow (--mx / --my; strictly ignores touch taps)
+    cards.forEach((card) => {
+      const hitbox = card.querySelector<HTMLElement>('[data-card-hitbox]');
+      const sheen = card.querySelector<HTMLElement>('[data-card-light-sheen]');
+      if (!hitbox) return;
+      let rect: DOMRect | null = null;
+      let rafPending = false;
+      let lastX = 0;
+      let lastY = 0;
 
-    mm.add('(min-width: 1024px) and (hover: hover)', () => {
-      const activeCards = new Set<CardPhysicsState>();
-      const cardStates: CardPhysicsState[] = [];
-      const cleanups: Array<() => void> = [];
-      let rafId = 0;
-      let lastTime = 0;
-
-      function renderCard(s: CardPhysicsState) {
-        s.hitbox.style.setProperty('--mx', `${s.curMx.toFixed(1)}px`);
-        s.hitbox.style.setProperty('--my', `${s.curMy.toFixed(1)}px`);
-        const glowVal = s.curGlow.toFixed(3);
-        s.borderGlow.style.opacity = glowVal;
-        s.surfaceSheen.style.opacity = glowVal;
-
-        // Tilt the ENTIRE glass box smoothly inside stationary perspective hit-box
-        s.glassBox.style.transform =
-          `rotateX(${s.curRx.toFixed(3)}deg) rotateY(${s.curRy.toFixed(3)}deg) scale3d(${s.curScale.toFixed(4)}, ${s.curScale.toFixed(4)}, 1) translateZ(0)`;
-
-        const nx = s.curRy / 8.0;
-        const ny = -s.curRx / 8.0;
-        s.shadowTight.style.transform =
-          `translate3d(${(-nx * 8).toFixed(2)}px, ${(10 - ny * 6).toFixed(2)}px, 0px) scale(0.99)`;
-        s.shadowWide.style.transform =
-          `translate3d(${(-nx * 14).toFixed(2)}px, ${(20 - ny * 11).toFixed(2)}px, 0px) scale(0.98)`;
-      }
-
-      function step(now: number) {
-        if (activeCards.size === 0) {
-          rafId = 0;
-          return;
-        }
-
-        const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) * 0.001));
-        lastTime = now;
-
-        // Smooth frame-rate-independent lerp (~0.12 at 60fps)
-        const alpha = 1 - Math.exp(-7.5 * dt);
-
-        activeCards.forEach((s) => {
-          s.curMx += (s.tgtMx - s.curMx) * alpha;
-          s.curMy += (s.tgtMy - s.curMy) * alpha;
-          s.curGlow += (s.tgtGlow - s.curGlow) * alpha;
-          s.curRx += (s.tgtRx - s.curRx) * alpha;
-          s.curRy += (s.tgtRy - s.curRy) * alpha;
-          s.curScale += (s.tgtScale - s.curScale) * alpha;
-
-          renderCard(s);
-
-          // Stop ticking settled idle cards automatically
-          if (
-            !s.hovered &&
-            s.curGlow < 0.004 &&
-            Math.abs(s.curRx) < 0.02 &&
-            Math.abs(s.curRy) < 0.02 &&
-            Math.abs(s.curScale - 1) < 0.0006
-          ) {
-            s.curGlow = 0;
-            s.curRx = 0;
-            s.curRy = 0;
-            s.curScale = 1;
-            renderCard(s);
-            s.glassBox.style.willChange = 'auto';
-            activeCards.delete(s);
-          }
-        });
-
-        if (activeCards.size > 0) {
-          rafId = requestAnimationFrame(step);
-        } else {
-          rafId = 0;
-        }
-      }
-
-      function ensureTicking() {
-        if (rafId !== 0) return;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(step);
-      }
-
-      cards.forEach((card) => {
-        const hitbox = card.querySelector<HTMLElement>('[data-card-hitbox]');
-        const glassBox = card.querySelector<HTMLElement>('[data-card-glass-box]');
-        const shadowTight = card.querySelector<HTMLElement>('[data-pedestal-shadow]');
-        const shadowWide = card.querySelector<HTMLElement>('[data-pedestal-shadow-wide]');
-        const borderGlow = card.querySelector<HTMLElement>('[data-border-glow]');
-        const surfaceSheen = card.querySelector<HTMLElement>('[data-surface-sheen]');
-        const vaultColor = card.dataset.vaultColor || '#F8FAFC';
-
-        if (!hitbox || !glassBox || !shadowTight || !shadowWide || !borderGlow || !surfaceSheen) {
-          return;
-        }
-
-        const state: CardPhysicsState = {
-          hitbox,
-          glassBox,
-          shadowTight,
-          shadowWide,
-          borderGlow,
-          surfaceSheen,
-          hovered: false,
-          rect: null,
-          rectDirty: true,
-          curMx: 0,
-          tgtMx: 0,
-          curMy: 0,
-          tgtMy: 0,
-          curGlow: 0,
-          tgtGlow: 0,
-          curRx: 0,
-          tgtRx: 0,
-          curRy: 0,
-          tgtRy: 0,
-          curScale: 1,
-          tgtScale: 1,
-        };
-
-        const updateCursorTargets = (e: PointerEvent) => {
-          if (state.rectDirty || !state.rect) {
-            state.rect = hitbox.getBoundingClientRect();
-            state.rectDirty = false;
-          }
-          const rect = state.rect;
-          if (!rect || rect.width <= 0 || rect.height <= 0) return;
-
-          const px = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-          const py = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-          const nx = (px / rect.width) * 2 - 1;
-          const ny = (py / rect.height) * 2 - 1;
-
-          state.tgtMx = px;
-          state.tgtMy = py;
-          state.tgtRx = -ny * 8.0;
-          state.tgtRy = nx * 8.0;
-          state.tgtScale = 1.015;
-          state.tgtGlow = 1;
-        };
-
-        const onPointerEnter = (e: PointerEvent) => {
-          state.hovered = true;
-          glassBox.style.willChange = 'transform';
-
-          // Cache the hit-box once on entry; pointermove never forces layout.
-          state.rect = hitbox.getBoundingClientRect();
-          state.rectDirty = false;
-          const rect = state.rect;
-          if (rect.width > 0 && rect.height > 0 && state.curGlow < 0.02) {
-            state.curMx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-            state.curMy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-          }
-
-          updateCursorTargets(e);
-          activeCards.add(state);
-          ensureTicking();
-
-          window.dispatchEvent(
-            new CustomEvent('vten:theme-change', {
-              detail: { vaultColor },
-            })
-          );
-        };
-
-        const onPointerMove = (e: PointerEvent) => {
-          state.hovered = true;
-          updateCursorTargets(e);
-          activeCards.add(state);
-          ensureTicking();
-        };
-
-        const onPointerLeave = () => {
-          state.hovered = false;
-          state.tgtGlow = 0;
-          state.tgtRx = 0;
-          state.tgtRy = 0;
-          state.tgtScale = 1;
-          activeCards.add(state);
-          ensureTicking();
-
-          window.dispatchEvent(
-            new CustomEvent('vten:theme-change', {
-              detail: { vaultColor: '#F8FAFC' },
-            })
-          );
-        };
-
-        cardStates.push(state);
-
-        hitbox.addEventListener('pointerenter', onPointerEnter);
-        hitbox.addEventListener('pointermove', onPointerMove);
-        hitbox.addEventListener('pointerleave', onPointerLeave);
-
-        cleanups.push(() => {
-          hitbox.removeEventListener('pointerenter', onPointerEnter);
-          hitbox.removeEventListener('pointermove', onPointerMove);
-          hitbox.removeEventListener('pointerleave', onPointerLeave);
-          glassBox.style.willChange = 'auto';
-          glassBox.style.transform = '';
-          shadowTight.style.transform = 'translate3d(0px, 10px, 0px) scale(0.99)';
-          shadowWide.style.transform = 'translate3d(0px, 20px, 0px) scale(0.98)';
-          borderGlow.style.opacity = '0';
-          surfaceSheen.style.opacity = '0';
-        });
-      });
-
-      const invalidateCardRects = () => {
-        for (const state of cardStates) state.rectDirty = true;
+      const commitPos = () => {
+        rafPending = false;
+        card.style.setProperty('--mx', `${lastX.toFixed(1)}px`);
+        card.style.setProperty('--my', `${lastY.toFixed(1)}px`);
       };
 
-      let resizeTimer: number | null = null;
-      const onResize = () => {
-        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-          resizeTimer = null;
-          invalidateCardRects();
-        }, 150);
+      const syncFromEvent = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
+        if (!rect) rect = hitbox.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        lastX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        lastY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        card.classList.add('is-hovered');
+        if (sheen) sheen.style.opacity = '1';
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(commitPos);
+        }
       };
 
-      window.addEventListener('scroll', invalidateCardRects, { passive: true });
-      window.addEventListener('resize', onResize, { passive: true });
+      hitbox.addEventListener(
+        'pointerenter',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          rect = hitbox.getBoundingClientRect();
+          syncFromEvent(e);
+        },
+        { passive: true, signal }
+      );
 
-      return () => {
-        if (rafId !== 0) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        if (resizeTimer !== null) {
-          window.clearTimeout(resizeTimer);
-          resizeTimer = null;
-        }
-        window.removeEventListener('scroll', invalidateCardRects);
-        window.removeEventListener('resize', onResize);
-        activeCards.clear();
-        cardStates.length = 0;
-        cleanups.forEach((fn) => fn());
-      };
+      hitbox.addEventListener('pointermove', syncFromEvent, { passive: true, signal });
+
+      hitbox.addEventListener(
+        'pointerleave',
+        (e) => {
+          if (e.pointerType === 'touch') return;
+          rect = null;
+          card.classList.remove('is-hovered');
+          if (sheen) sheen.style.opacity = '0';
+        },
+        { passive: true, signal }
+      );
     });
 
     catalogPedestalCleanup = () => {
       ac.abort();
-      mm.revert();
       gsap.killTweensOf(cards);
       if (emptyEl) gsap.killTweensOf(emptyEl);
     };

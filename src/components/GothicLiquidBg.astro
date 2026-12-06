@@ -298,12 +298,12 @@ const { initialTint = '#F8FAFC', canvasOpacity = 1 } = Astro.props;
           let inspectTarget = 0;
           let inspectSweepVel = 0;
 
-          let dpr = Math.min(window.devicePixelRatio || 1, 0.85);
+          let dpr = Math.min(window.devicePixelRatio || 1, 1);
           let width = 1;
           let height = 1;
 
           const applyResize = () => {
-            dpr = Math.min(window.devicePixelRatio || 1, 0.85);
+            dpr = Math.min(window.devicePixelRatio || 1, 1);
             const w = bgContainer.clientWidth || window.innerWidth;
             const h = bgContainer.clientHeight || window.innerHeight;
             width = Math.max(1, Math.floor(w * dpr));

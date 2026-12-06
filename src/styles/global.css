@@ -34,6 +34,19 @@
     letter-spacing: -0.03em;
     line-height: 1.05;
   }
+
+  button:focus,
+  a:focus,
+  [tabindex]:focus {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45) !important;
+  }
 }
 
 /* Real weathered dark gothic stone-brick wall interior with deep recessed shadows */
@@ -120,6 +133,15 @@
   .vten-marquee-track {
     animation: none;
   }
+}
+
+/* Hide scrollbars cleanly on horizontal mobile category pill bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Gate inspector & modal interactivity strictly to open state so closed layers never block cards */
@@ -223,17 +245,77 @@
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Catalog sliding obsidian glass filter pill */
+/* True Liquid Glass Interactive Buttons & Active Pills */
+.vten-glass-btn {
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.10),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  transition:
+    background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vten-glass-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.30);
+  color: #ffffff;
+}
+
+.vten-glass-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.vten-glass-btn-active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.50),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 8px 28px rgba(0, 0, 0, 0.40);
+  color: #ffffff;
+  transition:
+    background 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vten-glass-btn-active:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.17) 100%);
+  border-color: rgba(255, 255, 255, 0.52);
+  color: #ffffff;
+}
+
+.vten-glass-btn-active:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Catalog sliding liquid glass filter pill */
 .vten-filter-thumb {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: 9999px;
-  background: linear-gradient(to bottom, #23232b, #131318);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 4px 14px rgba(0, 0, 0, 0.7);
+    inset 0 1px 1px rgba(255, 255, 255, 0.50),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.40);
   pointer-events: none;
   will-change: transform, width;
   transition:
@@ -255,7 +337,7 @@
   }
 }
 
-/* Astro ClientRouter transition: zero background/navbar flash, crisp 220ms main content cross-fade */
+/* Astro ClientRouter transition: instant crisp 140ms main content fade (zero background flash) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -263,6 +345,11 @@
 
 ::view-transition-old(vten-page-content),
 ::view-transition-new(vten-page-content) {
-  animation-duration: 220ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 140ms;
+  animation-timing-function: ease-out;
+}
+
+/* Drawer background-only blur strictly on #vten-page-content (drawers sit outside at higher z-index) */
+#vten-page-content.vten-page-blurred {
+  filter: blur(10px);
 }

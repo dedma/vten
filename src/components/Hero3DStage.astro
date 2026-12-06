@@ -27,7 +27,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
   <!-- Unified Single-Context Three.js WebGL2 3D Stage -->
   <canvas
     id="hero-3d-canvas"
-    class="absolute inset-0 w-full h-full max-w-full max-h-full z-10 block touch-none cursor-grab"
+    class="absolute inset-0 w-full h-full max-w-full max-h-full z-10 block touch-pan-y cursor-grab"
     aria-label="Interactive 3D hanging rack of 5 VTEN garments"
   ></canvas>
 
@@ -142,10 +142,10 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
                     aria-checked={isSelected ? 'true' : 'false'}
                     role="radio"
                     class:list={[
-                      'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] tracking-wider transition-colors cursor-pointer flex items-center justify-center',
+                      'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] tracking-wider cursor-pointer flex items-center justify-center',
                       isSelected
-                        ? 'bg-white text-black border border-white font-semibold'
-                        : 'bg-white/[0.03] text-zinc-200 border border-white/20 hover:border-white/50 font-medium',
+                        ? 'vten-glass-btn-active font-semibold'
+                        : 'vten-glass-btn font-medium',
                     ]}
                   >
                     {size}
@@ -158,18 +158,18 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
           <button
             type="button"
             data-stage-size-chart
-            class="min-h-11 px-2 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            class="vten-glass-btn min-h-11 px-4 rounded-full font-sans text-[11px] font-medium uppercase tracking-[0.16em] cursor-pointer"
           >
-            <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
+            Size Chart &#8599;
           </button>
         </div>
 
-        <!-- High-Contrast White Add to Cart Pill + Matching Circular Wishlist Toggle -->
+        <!-- Liquid Glass Add to Cart Pill + Matching Circular Wishlist Toggle -->
         <div data-stage-stagger class="pt-1 flex items-center gap-3 opacity-0">
           <button
             type="button"
             id="stage-add-to-cart"
-            class="flex-1 lg:flex-initial min-h-12 h-12 px-8 bg-white text-black hover:bg-white/90 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+            class="vten-glass-btn-active flex-1 lg:flex-initial min-h-12 h-12 px-8 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 cursor-pointer"
           >
             <span>Add to Cart</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -183,7 +183,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
             id="stage-wishlist-btn"
             aria-label="Save to wishlist"
             aria-pressed="false"
-            class="min-h-12 min-w-12 w-12 h-12 rounded-full border border-white/25 bg-black/45 backdrop-blur-md hover:border-white/70 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+            class="vten-glass-btn min-h-12 min-w-12 w-12 h-12 rounded-full flex items-center justify-center cursor-pointer shrink-0"
           >
             <svg data-wishlist-icon class="w-5 h-5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -204,7 +204,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
         data-stage-stagger
         data-stage-interactive
         aria-label="Back"
-        class="group min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/55 backdrop-blur-md hover:border-white/40 hover:bg-black/75 text-zinc-200 hover:text-white inline-flex items-center justify-center transition-colors duration-200 cursor-pointer opacity-0 shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+        class="vten-glass-btn group min-h-11 min-w-11 w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer opacity-0"
       >
         <svg
           class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -328,10 +328,8 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
       const curId = inspectedIdx !== null ? products[inspectedIdx]?.id : undefined;
       const isSaved = Boolean(curId && ids.includes(curId));
       wishlistBtn.setAttribute('aria-pressed', String(isSaved));
-      wishlistBtn.classList.toggle('border-[#EF4444]/60', isSaved);
-      wishlistBtn.classList.toggle('bg-[#EF4444]/15', isSaved);
-      wishlistBtn.classList.toggle('border-white/25', !isSaved);
-      wishlistBtn.classList.toggle('bg-black/45', !isSaved);
+      wishlistBtn.classList.toggle('!border-[#EF4444]/60', isSaved);
+      wishlistBtn.classList.toggle('!bg-[#EF4444]/15', isSaved);
       wishlistBtnIcon.setAttribute('fill', isSaved ? '#EF4444' : 'none');
       wishlistBtnIcon.setAttribute('stroke', isSaved ? '#EF4444' : 'currentColor');
     }
@@ -351,13 +349,13 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
     const scene = new THREE.Scene();
     scene.background = null;
 
-    const width = hero.clientWidth || window.innerWidth;
-    const height = hero.clientHeight || window.innerHeight;
+    const width = Math.round(hero.clientWidth || window.innerWidth);
+    const height = Math.round(hero.clientHeight || window.innerHeight);
     let heroWidth = width;
     let heroHeight = height;
     let canvasRect = canvas.getBoundingClientRect();
     let isDesktop = width >= 1024;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
 
@@ -365,14 +363,21 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
 
     function getRestCameraZ(w: number, h: number): number {
       const asp = w / Math.max(h, 1);
-      if (w >= 1024) {
-        // Slightly zoomed-in 5-piece composition: 3 center pieces fill boldly, 2 outer side pieces sit half-cropped at edges
-        const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(21));
+      const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(21));
+      if (w >= 1280) {
+        // PC desktop: slightly zoomed-in 5-piece composition (3 bold center pieces + 2 outer side pieces)
         const desiredHalfW = 3.48;
         const neededZ = desiredHalfW / (tanHalfFov * Math.max(asp, 1.1));
         return Math.max(5.25, Math.min(7.05, neededZ));
       }
-      return asp < 0.56 ? 6.65 : 6.10;
+      if (asp < 0.65) {
+        return 5.95;
+      }
+      if (w >= 1024) {
+        return Math.max(5.45, Math.min(6.75, 3.40 / (tanHalfFov * Math.max(asp, 0.9))));
+      }
+      // Tablets & split-screen half windows (< 1024px landscape/square)
+      return Math.max(5.55, Math.min(6.55, 3.15 / (tanHalfFov * Math.max(asp, 0.7))));
     }
 
     let restCameraZ = getRestCameraZ(width, height);
@@ -822,7 +827,18 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
         if (uHasTex < 0.5 || uOpacity <= 0.01) discard;
 
         vec4 tex = texture2D(uMap, vUv);
-        if (tex.a < 0.01) discard;
+
+        // Edge green-spill despill + fringe clamping in sRGB before linear decode
+        float maxRB = max(tex.r, tex.b);
+        float greenSpill = max(0.0, tex.g - maxRB);
+        float edgeFactor = 1.0 - smoothstep(0.45, 0.95, tex.a);
+        tex.g -= greenSpill * mix(0.65, 1.0, edgeFactor);
+        if (edgeFactor > 0.0) {
+          tex.rgb = mix(tex.rgb, min(tex.rgb, vec3(maxRB)), smoothstep(0.0, 0.35, edgeFactor));
+        }
+
+        float cleanAlpha = smoothstep(0.15, 0.45, tex.a);
+        if (cleanAlpha < 0.01) discard;
 
         // Strict sRGB -> linear light-space conversion before lighting math
         vec3 albedo = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
@@ -866,15 +882,16 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
 
         vec3 color = albedo * (vec3(ambient) + uLightColor * dirTerm) * uDim;
 
-        // Gentle overhead grazing catch strictly on upper shoulders/collar/hanger without lifting obsidian blacks
+        // Suppress overhead grazing highlight strictly to solid core pixels (zero green/white edge outline)
         float lumLin = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
-        float shoulderMask = smoothstep(0.70, 0.96, vUv.y) * smoothstep(0.10, 0.28, tex.a);
+        float rimAlphaGuard = smoothstep(0.88, 0.99, tex.a);
+        float shoulderMask = smoothstep(0.70, 0.96, vUv.y) * rimAlphaGuard;
         float topCatch = 0.008 * shoulderMask * pow(max(dot(N, L), 0.0), 2.5) * mix(horizBeam, 0.9, uInspectMix) * (1.0 - min(lumLin, 0.9) * 0.8);
         color += uLightColor * topCatch * uDim;
 
         // Soft highlight compression + manual linear -> sRGB output encoding (no double Three.js encoding)
         color = color / (1.0 + max(color - 0.92, vec3(0.0)) * 0.45);
-        float finalAlpha = smoothstep(0.04, 0.16, tex.a) * uOpacity;
+        float finalAlpha = cleanAlpha * uOpacity;
         gl_FragColor = vec4(pow(max(color, vec3(0.0)), vec3(1.0 / 2.2)), finalAlpha);
       }
     `;
@@ -1101,6 +1118,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
 
       if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
         const tex = new THREE.Texture(cachedImg);
+        tex.premultiplyAlpha = false;
         tex.colorSpace = THREE.NoColorSpace;
         tex.generateMipmaps = true;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -1119,6 +1137,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
             return;
           }
 
+          tex.premultiplyAlpha = false;
           tex.colorSpace = THREE.NoColorSpace;
           tex.generateMipmaps = true;
           tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -1562,7 +1581,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
     }
 
     function isOverlayOpen(): boolean {
-      const overlayIds = ['cart-drawer', 'wishlist-drawer', 'size-chart-modal', 'checkout-modal'];
+      const overlayIds = ['catalog-3d-inspect', 'catalog-inspect-modal', 'cart-drawer', 'wishlist-drawer', 'size-chart-modal', 'checkout-modal'];
       for (let i = 0; i < overlayIds.length; i++) {
         const el = document.getElementById(overlayIds[i]);
         if (el && el.getAttribute('aria-hidden') === 'false') return true;
@@ -1717,6 +1736,10 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
 
     const onPointerDown = (e: PointerEvent) => {
       if (isOverlayOpen()) return;
+      if (isModalPaused) {
+        isModalPaused = false;
+        startLoop();
+      }
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       refreshCanvasRect();
       isPointerOverCanvas = e.pointerType === 'mouse';
@@ -1844,7 +1867,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
         if (stageMode === 'rack' || stageMode === 'closing') {
           if (hits.length > 0) {
             const idx = hits[0].object.userData.dropIdx as number;
-            openDrop(idx);
+            openUnifiedHeroInspect(idx);
           }
         } else if (stageMode === 'inspect' || stageMode === 'opening') {
           const hitSelf = hits.some((h) => h.object.userData.dropIdx === inspectedIdx);
@@ -1891,6 +1914,23 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
       }
     };
 
+    function openUnifiedHeroInspect(idx: number) {
+      const product = products[idx];
+      if (!product) return;
+      stageMode = 'rack';
+      inspectedIdx = null;
+      isModalPaused = true;
+      stopLoop();
+      hoveredIdx = null;
+      resetPointerDrag();
+      applyHoverState(null);
+      window.dispatchEvent(
+        new CustomEvent('vten:open-inspect', {
+          detail: { product, size: selectedSize || 'L', source: 'hero' },
+        })
+      );
+    }
+
     const onOpenDropEvent = (ev: Event) => {
       const detail = (ev as CustomEvent<{ index?: number; id?: string }>).detail;
       if (!detail) return;
@@ -1900,7 +1940,7 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
       }
       if (targetIdx < 0 || targetIdx >= products.length) return;
 
-      const triggerOpen = () => openDrop(targetIdx);
+      const triggerOpen = () => openUnifiedHeroInspect(targetIdx);
 
       if (window.scrollY > 24) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1950,13 +1990,9 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
           sizeBtns.forEach((other) => {
             const isMatch = other.dataset.stageSize === size;
             other.setAttribute('aria-checked', String(isMatch));
-            other.classList.toggle('bg-white', isMatch);
-            other.classList.toggle('text-black', isMatch);
-            other.classList.toggle('border-white', isMatch);
+            other.classList.toggle('vten-glass-btn-active', isMatch);
             other.classList.toggle('font-semibold', isMatch);
-            other.classList.toggle('bg-white/[0.03]', !isMatch);
-            other.classList.toggle('text-zinc-200', !isMatch);
-            other.classList.toggle('border-white/20', !isMatch);
+            other.classList.toggle('vten-glass-btn', !isMatch);
             other.classList.toggle('font-medium', !isMatch);
           });
         },
@@ -2021,13 +2057,13 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
     // 8. RESPONSIVE RESIZE, INTERSECTION PAUSE, CLAMPED CLOCK & LIFECYCLE
     // =========================================================================
     function handleResize() {
-      const w = hero!.clientWidth || window.innerWidth;
-      const h = hero!.clientHeight || window.innerHeight;
+      const w = Math.round(hero!.clientWidth || window.innerWidth);
+      const h = Math.round(hero!.clientHeight || window.innerHeight);
       heroWidth = w;
       heroHeight = h;
       canvasRect = canvas!.getBoundingClientRect();
       isDesktop = w >= 1024;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
@@ -2118,9 +2154,19 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
       isModalPaused = false;
       startLoop();
     };
+    const onCloseInspect = () => {
+      stageMode = 'rack';
+      inspectedIdx = null;
+      isModalPaused = false;
+      hoveredIdx = null;
+      resetPointerDrag();
+      applyHoverState(null);
+      startLoop();
+    };
     canvas.addEventListener('webglcontextlost', onContextLost, { signal });
     window.addEventListener('vten:bg-pause', onBgPause, { signal });
     window.addEventListener('vten:bg-resume', onBgResume, { signal });
+    window.addEventListener('vten:close-inspect', onCloseInspect, { signal });
 
     function cleanupHeroStage() {
       if (isDisposed) return;
@@ -2173,7 +2219,8 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
     window.addEventListener('pagehide', cleanupHeroStage, { signal });
 
     function renderFrame() {
-      if (isDisposed) return;
+      rafId = null;
+      if (isDisposed || document.hidden || !isHeroVisible || isModalPaused) return;
       // Strict delta clamping prevents physics explosion after frame drops or tab switches
       const dt = Math.max(0.0001, Math.min(clock.getDelta(), 0.033));
 
@@ -2339,13 +2386,13 @@ const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
       if (stageMode === 'rack' && isDesktop && !isDraggingRail && !isPointerDown && isPointerOverCanvas && Math.abs(railVelocity) > 0.05) {
         evaluateRackHover(0);
       }
-      rafId = window.requestAnimationFrame(renderFrame);
+      if (!isDisposed && !document.hidden && isHeroVisible && !isModalPaused && rafId === null) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
     }
 
     // Start clock & render loop cleanly
-    clock.start();
-    clock.getDelta();
-    renderFrame();
+    startLoop();
   }
 
   document.addEventListener('astro:page-load', initHeroStage);

@@ -10,11 +10,11 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
   aria-modal="true"
   aria-label="VTEN Size Chart"
   aria-hidden="true"
-  class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-md items-center justify-center p-4 opacity-0 pointer-events-none"
+  class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-md items-center justify-center p-4 opacity-0 pointer-events-none"
 >
   <div
     id="size-chart-card"
-    class="relative w-[92vw] max-w-[490px] rounded-2xl border border-white/[0.12] bg-[#07070A]/95 backdrop-blur-xl shadow-[0_32px_90px_rgba(0,0,0,0.94)] overflow-hidden"
+    class="relative w-[94vw] max-w-[490px] max-h-[90dvh] overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#07070A]/95 backdrop-blur-xl shadow-[0_32px_90px_rgba(0,0,0,0.94)]"
   >
     <!-- Whisper Top Liquid-Chrome Hairline Glow -->
     <div
@@ -45,14 +45,14 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
             <div
               id="sc-unit-thumb"
               aria-hidden="true"
-              class="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm transition-transform duration-[240ms] vten-seg-ease will-change-transform"
+              class="vten-glass-btn-active pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full transition-transform duration-[240ms] vten-seg-ease will-change-transform"
               style="transform: translate3d(0%, 0, 0);"
             ></div>
             <button
               type="button"
               data-sc-unit="in"
               aria-pressed="true"
-              class="relative z-10 min-h-8 px-3 rounded-full font-sans text-[11px] uppercase tracking-[0.16em] text-[#050507] font-semibold transition-colors cursor-pointer"
+              class="relative z-10 min-h-8 px-3 rounded-full font-sans text-[11px] uppercase tracking-[0.16em] text-white font-semibold transition-colors cursor-pointer"
             >
               IN
             </button>
@@ -71,7 +71,7 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
             type="button"
             id="size-chart-close"
             aria-label="Close size chart"
-            class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/15 hover:border-white/35 flex items-center justify-center text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            class="vten-glass-btn min-h-11 min-w-11 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer"
           >
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -198,7 +198,7 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
       unitBtns.forEach((btn) => {
         const active = btn.dataset.scUnit === currentUnit;
         btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('text-[#050507]', active);
+        btn.classList.toggle('text-white', active);
         btn.classList.toggle('font-semibold', active);
         btn.classList.toggle('text-white/60', !active);
       });
@@ -263,12 +263,12 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
 
       gsap.killTweensOf([modal, card]);
       gsap.set(modal, { opacity: 0 });
-      gsap.set(card, { opacity: 0, scale: 0.96, y: 10 });
+      gsap.set(card, { opacity: 0, y: 12, clearProps: 'transform,willChange' });
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           if (!isOpen) return;
           gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out' });
-          gsap.to(card, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' });
+          gsap.to(card, { opacity: 1, y: 0, duration: 0.26, ease: 'power3.out', clearProps: 'transform,willChange' });
         });
       });
 
@@ -282,7 +282,7 @@ import { SIZE_CHARTS } from '../data/sizeCharts';
       modal.classList.remove('pointer-events-auto');
 
       gsap.killTweensOf([modal, card]);
-      gsap.to(card, { opacity: 0, scale: 0.96, y: 10, duration: 0.18, ease: 'power2.in' });
+      gsap.to(card, { opacity: 0, y: 12, duration: 0.18, ease: 'power2.in' });
       gsap.to(modal, {
         opacity: 0,
         duration: 0.18,

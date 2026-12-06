@@ -100,69 +100,6 @@
     }
   },
   {
-    "id": "dying-for-something-real-white-ls",
-    "name": "Dying For Something Real Chalk Long-Sleeve",
-    "category": "long-sleeves",
-    "headline": "DYING FOR\nSOMETHING.",
-    "tagline": "HEAVY 260 GSM — DROP 06 / CHALK & IRON",
-    "specs": "260 GSM Combed Jersey · Boxy Long-Sleeve · Broadsword & Death Script",
-    "description": "Chalk-white 260 GSM heavyweight long-sleeve inked with an entwined floral broadsword, twin flanking scorpions, and calligraphic Death sleeve typography.",
-    "price": 1450,
-    "comparePrice": 1850,
-    "sizes": ["M", "L", "XL"],
-    "addedAt": "2026-12-02T16:24:00Z",
-    "frontImage": "/images/drops/1796204065810-Photoroom.png",
-    "sideImage": "/images/drops/1796204065810-Photoroom.png",
-    "backImage": "/images/drops/1796204065810-Photoroom.png",
-    "theme": {
-      "vaultColor": "#E6CFA8",
-      "bgCenter": "#262420",
-      "bgEdge": "#050507"
-    }
-  },
-  {
-    "id": "dying-for-something-real-black-ls",
-    "name": "Dying For Something Real Obsidian Long-Sleeve",
-    "category": "long-sleeves",
-    "headline": "FORGED IN\nOBSIDIAN.",
-    "tagline": "HEAVY 260 GSM — DROP 07 / SILVER NOCTURNE",
-    "specs": "260 GSM Heavyweight Cotton · Boxy Long-Sleeve · Contrast Sword Ink",
-    "description": "Deep obsidian 260 GSM combed cotton cut in our signature boxy drape, pairing razor-sharp monochrome broadsword artwork and twin scorpions with gothic sleeve script.",
-    "price": 1450,
-    "comparePrice": 1850,
-    "sizes": ["M", "L", "XL"],
-    "addedAt": "2026-12-02T16:24:30Z",
-    "frontImage": "/images/drops/1796204144550-Photoroom.png",
-    "sideImage": "/images/drops/1796204144550-Photoroom.png",
-    "backImage": "/images/drops/1796204144550-Photoroom.png",
-    "theme": {
-      "vaultColor": "#A5B4FC",
-      "bgCenter": "#22252C",
-      "bgEdge": "#050507"
-    }
-  },
-  {
-    "id": "seraph-claymore-white-ls",
-    "name": "Seraph & Claymore Chalk Long-Sleeve",
-    "category": "long-sleeves",
-    "headline": "STEEL\nASCENSION.",
-    "tagline": "HEAVY 260 GSM — DROP 08 / NOCTURNAL STEEL",
-    "specs": "260 GSM Heavyweight Jersey · Boxy Long-Sleeve · Seraph & Twin Claymores",
-    "description": "Crisp white heavyweight jersey anchored by an expansive distressed seraph ink study down the chest and thorny twin gothic claymores running along both sleeves.",
-    "price": 1450,
-    "comparePrice": 1850,
-    "sizes": ["M", "L", "XL"],
-    "addedAt": "2026-12-02T16:25:00Z",
-    "frontImage": "/images/drops/1796204219565-Photoroom.png",
-    "sideImage": "/images/drops/1796204219565-Photoroom.png",
-    "backImage": "/images/drops/1796204219565-Photoroom.png",
-    "theme": {
-      "vaultColor": "#38BDF8",
-      "bgCenter": "#18222A",
-      "bgEdge": "#050507"
-    }
-  },
-  {
     "id": "desire-grateful-full-outfit",
     "name": "Desire & Grateful Full Outfit",
     "category": "outfits",
@@ -179,8 +116,8 @@
     "sideImage": "/images/drops/1796208741894-Photoroom.png",
     "backImage": "/images/drops/1796208741894-Photoroom.png",
     "inspectImages": [
-      "/images/drops/1796208857961-Photoroom.png",
-      "/images/drops/1796208828011-Photoroom.png"
+      "/images/drops/drop2.png",
+      "/images/drops/Pant1.png"
     ],
     "theme": {
       "vaultColor": "#EF4444",

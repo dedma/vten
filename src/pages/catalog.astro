@@ -1,8 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import DropGrid from '../components/DropGrid.astro';
-import CatalogInspectModal from '../components/CatalogInspectModal.astro';
-import Catalog3DInspect from '../components/Catalog3DInspect.astro';
 
 // Stock Ordering Note: Append new products to the bottom of src/data/products.json (or set a newer `addedAt` ISO timestamp).
 // /catalog automatically sorts newest stock first across ALL, TEES, LONG-SLEEVES, SWEATPANTS, and OUTFITS.
@@ -10,69 +8,64 @@ import Catalog3DInspect from '../components/Catalog3DInspect.astro';
 
 <Layout title="Catalog — VTEN | WEAR THE FEAR." description="Browse The Fear Archive heavyweight gothic streetwear drops from VTEN." includeFooter={false}>
   <main class="relative z-10 flex-1 bg-transparent">
-    <DropGrid />
+    <div id="catalog-blur-target">
+      <DropGrid />
+    </div>
   </main>
-  <CatalogInspectModal />
-  <Catalog3DInspect />
 </Layout>
 
 <style is:global>
-  /* Remove paint containment, overflow clipping & ancestor perspective so backdrop-filter blurs the wall cleanly & hover lift never clips */
+  /* Unified Frosted Glass Card: glass, sharp PNG cutout, cast shadows & wishlist button move as one solid piece on clean 2D hover */
   [data-catalog-card] {
     contain: none !important;
     overflow: visible !important;
+    transform: none !important;
   }
 
   [data-catalog-card] [data-card-hitbox] {
-    perspective: none !important;
-    transform: none !important;
     overflow: visible !important;
   }
 
-  /* Stationary True Frosted Glass Shell (ZERO 3D rotation; overflow-hidden strictly on shell for rounded sheen clip) */
-  [data-catalog-card] .card-glass-box {
-    overflow: hidden !important;
+  [data-catalog-card] .vten-unified-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+      0 18px 40px rgba(0, 0, 0, 0.48);
+    will-change: auto;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease,
+      box-shadow 220ms ease;
+  }
+
+  [data-catalog-card] .vten-unified-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.045) 55%,
-      rgba(255, 255, 255, 0.075) 100%
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.04) 55%,
+      rgba(255, 255, 255, 0.07) 100%
     );
-    -webkit-backdrop-filter: blur(26px) saturate(155%);
-    backdrop-filter: blur(26px) saturate(155%);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.34),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-      0 18px 40px rgba(0, 0, 0, 0.48);
-    transform: translate3d(0, 0, 0) !important;
-    transform-style: flat !important;
-    transition:
-      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 220ms ease,
-      box-shadow 260ms ease;
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
   }
 
-  [data-catalog-card]:hover .card-glass-box {
-    border-color: rgba(255, 255, 255, 0.38);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.44),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-      0 22px 46px rgba(0, 0, 0, 0.58);
-    transform: translate3d(0, -4px, 0) !important;
+  /* Garment cutout stays pixel-locked inside unified card (zero scale, zero 3D rotation) */
+  [data-catalog-card] [data-card-garment-layer] img {
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.72)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
+    transition: filter 220ms ease;
   }
 
-  /* Clear inner faint box background & redundant border so true frosted glass owns the shell */
-  [data-catalog-card] .card-glass-box > div[aria-hidden='true'] {
-    background-color: transparent !important;
-  }
-
-  [data-catalog-card] .card-glass-box > div[aria-hidden='true'] > div:first-child {
-    border-color: transparent !important;
-  }
-
-  /* Subtle diagonal frosted specular catchlight inside stationary shell */
-  [data-catalog-card] .card-glass-box > div[aria-hidden='true']::before {
+  [data-catalog-card] .vten-unified-card > div[aria-hidden='true']::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -80,188 +73,47 @@ import Catalog3DInspect from '../components/Catalog3DInspect.astro';
     pointer-events: none;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.025) 28%,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 28%,
       transparent 56%
     );
   }
-
-  /* Silhouette-hugging drop shadow directly on garment PNGs so black & white tees pop cleanly off frosted glass */
-  [data-catalog-card] .card-glass-box > div:last-child img {
-    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.72)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.42));
-    transition: filter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Mouse-tracked product-accent glass glow (strictly behind garment PNG, zero colored border) */
+  [data-catalog-card] .vten-card-light-sheen {
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--card-accent, #ffffff) 32%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 220ms ease;
   }
 
-  [data-catalog-card]:hover .card-glass-box > div:last-child img {
-    filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.82)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+  /* Driven by .is-hovered (set only for non-touch pointer events so Linux/Brave hover works & touch never sticks) */
+  [data-catalog-card].is-hovered .vten-unified-card {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      0 26px 56px rgba(0, 0, 0, 0.68);
+  }
+
+  [data-catalog-card].is-hovered [data-card-garment-layer] img {
+    filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.84)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.52));
+  }
+
+  [data-catalog-card].is-hovered .vten-card-light-sheen {
+    opacity: 1;
+  }
+
+  /* Single-pass Gaussian blur on catalog grid when Product Detail Modal is open (zero double-blur lag) */
+  #catalog-blur-target {
+    transition: filter 240ms ease-out, transform 240ms ease-out;
+  }
+
+  #catalog-blur-target.is-modal-blurred {
+    filter: blur(14px);
+    transform: scale(1.01);
   }
 </style>
-
-<script>
-  // Smooth auto-stopping inner garment 3D float/parallax strictly inside the stationary frosted shell
-  let cleanupCatalogFrostedFloat: (() => void) | null = null;
-
-  function initCatalogGarmentFloat() {
-    cleanupCatalogFrostedFloat?.();
-    cleanupCatalogFrostedFloat = null;
-
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-catalog-card]'));
-    if (cards.length === 0) return;
-    if (!window.matchMedia('(min-width: 1024px) and (hover: hover)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    interface FloatState {
-      img: HTMLImageElement;
-      hovered: boolean;
-      rect: DOMRect | null;
-      rectDirty: boolean;
-      curX: number;
-      curY: number;
-      curS: number;
-      tgtX: number;
-      tgtY: number;
-      tgtS: number;
-    }
-
-    const ac = new AbortController();
-    const { signal } = ac;
-    const active = new Set<FloatState>();
-    const allStates: FloatState[] = [];
-    let rafId = 0;
-    let lastTime = 0;
-
-    function tick(now: number) {
-      if (active.size === 0) {
-        rafId = 0;
-        return;
-      }
-      const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) * 0.001));
-      lastTime = now;
-      const alpha = 1 - Math.exp(-8.5 * dt);
-
-      active.forEach((s) => {
-        s.curX += (s.tgtX - s.curX) * alpha;
-        s.curY += (s.tgtY - s.curY) * alpha;
-        s.curS += (s.tgtS - s.curS) * alpha;
-        s.img.style.transform = `translate3d(${s.curX.toFixed(2)}px, ${s.curY.toFixed(2)}px, 0) scale(${s.curS.toFixed(4)})`;
-
-        if (!s.hovered && Math.abs(s.curX) < 0.05 && Math.abs(s.curY) < 0.05 && Math.abs(s.curS - 1) < 0.0008) {
-          s.curX = 0;
-          s.curY = 0;
-          s.curS = 1;
-          s.img.style.transform = '';
-          s.img.style.willChange = 'auto';
-          active.delete(s);
-        }
-      });
-
-      if (active.size > 0) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    }
-
-    function wake() {
-      if (rafId !== 0) return;
-      lastTime = performance.now();
-      rafId = requestAnimationFrame(tick);
-    }
-
-    cards.forEach((card) => {
-      const hitbox = card.querySelector<HTMLElement>('[data-card-hitbox]');
-      const img = card.querySelector<HTMLImageElement>('.card-glass-box > div:last-child img');
-      if (!hitbox || !img) return;
-
-      const s: FloatState = {
-        img,
-        hovered: false,
-        rect: null,
-        rectDirty: true,
-        curX: 0,
-        curY: 0,
-        curS: 1,
-        tgtX: 0,
-        tgtY: 0,
-        tgtS: 1,
-      };
-      allStates.push(s);
-
-      const updateTarget = (e: PointerEvent) => {
-        if (s.rectDirty || !s.rect) {
-          s.rect = hitbox.getBoundingClientRect();
-          s.rectDirty = false;
-        }
-        const r = s.rect;
-        if (!r || r.width <= 0 || r.height <= 0) return;
-        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-        s.tgtX = nx * 6.5;
-        s.tgtY = ny * 5.0 - 2.0;
-        s.tgtS = 1.04;
-      };
-
-      hitbox.addEventListener(
-        'pointerenter',
-        (e) => {
-          s.hovered = true;
-          s.img.style.willChange = 'transform';
-          s.rect = hitbox.getBoundingClientRect();
-          s.rectDirty = false;
-          updateTarget(e);
-          active.add(s);
-          wake();
-        },
-        { passive: true, signal }
-      );
-
-      hitbox.addEventListener(
-        'pointermove',
-        (e) => {
-          updateTarget(e);
-          active.add(s);
-          wake();
-        },
-        { passive: true, signal }
-      );
-
-      hitbox.addEventListener(
-        'pointerleave',
-        () => {
-          s.hovered = false;
-          s.tgtX = 0;
-          s.tgtY = 0;
-          s.tgtS = 1;
-          active.add(s);
-          wake();
-        },
-        { passive: true, signal }
-      );
-    });
-
-    const markDirty = () => {
-      for (let i = 0; i < allStates.length; i++) allStates[i].rectDirty = true;
-    };
-    window.addEventListener('scroll', markDirty, { passive: true, signal });
-    window.addEventListener('resize', markDirty, { passive: true, signal });
-
-    cleanupCatalogFrostedFloat = () => {
-      if (rafId !== 0) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      ac.abort();
-      active.clear();
-      allStates.forEach((s) => {
-        s.img.style.transform = '';
-        s.img.style.willChange = 'auto';
-      });
-    };
-  }
-
-  document.addEventListener('astro:page-load', initCatalogGarmentFloat);
-  document.addEventListener('astro:before-swap', () => {
-    cleanupCatalogFrostedFloat?.();
-    cleanupCatalogFrostedFloat = null;
-  });
-</script>

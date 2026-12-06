@@ -33,12 +33,12 @@ const catalogProducts = products as Product[];
   aria-hidden="true"
   aria-labelledby="catalog-modal-title"
   style="--modal-accent: #F8FAFC;"
-  class="hidden fixed inset-0 z-50 items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#050507]/82 backdrop-blur-xl opacity-0 pointer-events-none"
+  class="vten-modal-backdrop hidden fixed inset-0 z-[80] items-center justify-center p-4 pt-16 sm:p-6 sm:pt-16 lg:p-10 opacity-0 pointer-events-none"
 >
   <!-- Unified Obsidian Modal Surface -->
   <div
     id="catalog-modal-panel"
-    class="catalog-modal-panel relative w-full max-w-5xl rounded-3xl bg-[#060609]/96 border border-white/[0.1] overflow-hidden"
+    class="catalog-modal-panel relative w-[94vw] max-w-5xl rounded-2xl sm:rounded-3xl bg-[#060609]/96 border border-white/[0.1] overflow-hidden"
   >
     <!-- Whisper Top Chrome Edge Rim Reflection -->
     <div
@@ -47,12 +47,12 @@ const catalogProducts = products as Product[];
       style="background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%);"
     />
 
-    <!-- Minimal Close Button -->
+    <!-- Minimal Liquid Glass Close Button -->
     <button
       type="button"
       id="catalog-modal-close"
       aria-label="Close piece inspector"
-      class="absolute top-4 right-4 z-40 min-h-11 min-w-11 w-11 h-11 rounded-full bg-black/55 border border-white/15 backdrop-blur-md text-white/75 hover:text-white hover:border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+      class="vten-glass-btn absolute top-4 right-4 z-40 min-h-11 min-w-11 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer"
     >
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
         <line x1="18" y1="6" x2="6" y2="18" />
@@ -61,11 +61,11 @@ const catalogProducts = products as Product[];
     </button>
 
     <!-- Inner Scrollable Layout Container -->
-    <div class="relative z-10 max-h-[92dvh] overflow-y-auto lg:overflow-visible grid grid-cols-1 lg:grid-cols-12">
+    <div class="relative z-10 max-h-[90dvh] overflow-y-auto lg:overflow-visible grid grid-cols-1 lg:grid-cols-12">
       <!-- Left Mini Studio Stage: Weathered Concrete Wall + Overhead LED Tube + Hanging Garment -->
       <div
         id="catalog-modal-preview"
-        class="lg:col-span-6 relative min-h-[340px] sm:min-h-[400px] lg:min-h-[560px] flex items-center justify-center p-6 sm:p-10 pt-14 sm:pt-16 overflow-hidden bg-[#050507] lg:border-r border-white/[0.08] lg:rounded-l-3xl will-change-transform"
+        class="lg:col-span-6 relative min-h-[260px] sm:min-h-[340px] lg:min-h-[560px] flex items-center justify-center p-5 sm:p-10 pt-12 sm:pt-16 overflow-hidden bg-[#050507] lg:border-r border-white/[0.08] lg:rounded-l-3xl"
       >
         <!-- Layer 1: Photographic Weathered Concrete Wall -->
         <div
@@ -95,11 +95,10 @@ const catalogProducts = products as Product[];
           style="box-shadow: 0 0 12px 2px rgba(255,255,255,0.9), 0 0 28px 6px color-mix(in srgb, var(--modal-accent) 42%, rgba(248,250,252,0.85)), 0 12px 46px 12px color-mix(in srgb, var(--modal-accent) 26%, transparent);"
         />
 
-        <!-- Desktop 3D Tilt Stage -->
+        <!-- Desktop 3D Tilt Stage (no resting 3D transform or will-change so PNG is 100% crisp before hover) -->
         <div
           id="catalog-modal-tilt-stage"
-          class="relative z-10 w-full h-[270px] sm:h-[340px] lg:h-[450px] mt-3 flex items-center justify-center select-none will-change-transform"
-          style="transform-style: preserve-3d;"
+          class="relative z-10 w-full h-[270px] sm:h-[340px] lg:h-[450px] mt-3 flex items-center justify-center select-none"
         >
           <!-- Layer 1: Tight Masked Cast Shadow on Concrete Wall (top ~11.5% hook region masked out) -->
           <img
@@ -107,8 +106,8 @@ const catalogProducts = products as Product[];
             src=""
             alt=""
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-68 blur-[8px] will-change-transform"
-            style="transform: translate3d(0, 10px, 6px) scale(0.99); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
+            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-68 blur-[8px]"
+            style="transform: translate3d(0, 10px, 0); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
           />
 
           <!-- Layer 2: Wide Soft Diffused Masked Shadow -->
@@ -117,15 +116,14 @@ const catalogProducts = products as Product[];
             src=""
             alt=""
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-55 blur-[22px] will-change-transform"
-            style="transform: translate3d(0, 22px, 2px) scale(0.98); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
+            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-55 blur-[22px]"
+            style="transform: translate3d(0, 22px, 0); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
           />
 
-          <!-- Raw Garment Cutout Hanging Beneath Overhead Tube -->
+          <!-- Crisp Native-Resolution Garment Cutout Hanging Beneath Overhead Tube -->
           <div
             id="catalog-modal-garment"
-            class="relative z-10 w-full h-full flex items-center justify-center will-change-transform"
-            style="transform: translate3d(0, 0, 34px);"
+            class="relative z-10 w-full h-full flex items-center justify-center"
           >
             <img
               id="catalog-modal-img"
@@ -136,18 +134,11 @@ const catalogProducts = products as Product[];
             />
           </div>
 
-          <!-- Radial Studio Light Sheen -->
-          <div
-            id="catalog-modal-sheen"
-            aria-hidden="true"
-            class="pointer-events-none absolute -inset-1/3 z-20 opacity-0 will-change-[transform,opacity]"
-            style="background: radial-gradient(circle 220px at 50% 50%, rgba(255, 255, 255, 0.12) 0%, color-mix(in srgb, var(--modal-accent) 16%, transparent) 38%, transparent 72%); mix-blend-mode: screen;"
-          />
         </div>
       </div>
 
       <!-- Right Editorial Panel -->
-      <div id="catalog-modal-details" class="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center gap-5">
+      <div id="catalog-modal-details" class="lg:col-span-6 p-5 sm:p-8 xl:p-10 flex flex-col justify-center gap-3.5 sm:gap-4 xl:gap-5">
       <p
         id="catalog-modal-tagline"
         data-modal-stagger
@@ -157,20 +148,34 @@ const catalogProducts = products as Product[];
       <h2
         id="catalog-modal-title"
         data-modal-stagger
-        class="font-display-bold text-2xl sm:text-3xl lg:text-[2.05rem] uppercase text-zinc-50"
+        class="font-display-bold text-xl sm:text-3xl xl:text-[2.05rem] uppercase text-zinc-50"
       ></h2>
 
-      <p
-        id="catalog-modal-description"
+      <!-- Collapsible Description + Specs (< 1280px hidden behind Read more) -->
+      <button
+        type="button"
+        id="catalog-modal-read-more"
         data-modal-stagger
-        class="font-sans text-[14px] leading-[1.65] text-zinc-300"
-      ></p>
+        aria-expanded="false"
+        class="xl:hidden inline-flex items-center gap-1 text-xs font-medium text-white/65 hover:text-white transition-colors w-fit cursor-pointer py-0.5"
+      >
+        <span>Read more</span>
+        <span aria-hidden="true">&#9662;</span>
+      </button>
 
-      <p
-        id="catalog-modal-specs"
-        data-modal-stagger
-        class="font-sans text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3"
-      ></p>
+      <div id="catalog-modal-desc-wrap" class="hidden xl:flex flex-col gap-3">
+        <p
+          id="catalog-modal-description"
+          data-modal-stagger
+          class="font-sans text-[13.5px] xl:text-[14px] leading-[1.6] xl:leading-[1.65] text-zinc-300"
+        ></p>
+
+        <p
+          id="catalog-modal-specs"
+          data-modal-stagger
+          class="font-sans text-[11px] xl:text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3"
+        ></p>
+      </div>
 
       <!-- Price Row -->
       <div data-modal-stagger class="flex items-baseline gap-3 pt-1">
@@ -193,9 +198,9 @@ const catalogProducts = products as Product[];
           <button
             type="button"
             id="catalog-modal-size-chart"
-            class="min-h-11 px-2 inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            class="vten-glass-btn min-h-11 px-4 rounded-full inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] cursor-pointer"
           >
-            <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
+            Size Chart &#8599;
           </button>
         </div>
 
@@ -206,13 +211,13 @@ const catalogProducts = products as Product[];
           class="flex flex-wrap items-center gap-2.5"
         ></div>
 
-        <!-- Crisp High-Contrast Obsidian Quantity Row -->
+        <!-- Crisp Liquid Glass Quantity Row -->
         <div class="flex items-center justify-between py-2.5 border-y border-white/[0.08] mt-1">
           <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
             QUANTITY
           </span>
           <div
-            class="min-h-11 sm:min-h-10 sm:h-10 px-1.5 rounded-full bg-white/[0.05] border border-white/20 flex items-center gap-1 font-sans tabular-nums"
+            class="vten-glass-btn min-h-11 sm:min-h-10 sm:h-10 px-1.5 rounded-full flex items-center gap-1 font-sans tabular-nums"
             role="group"
             aria-label="Quantity selector"
           >
@@ -220,7 +225,7 @@ const catalogProducts = products as Product[];
               type="button"
               id="catalog-modal-qty-dec"
               aria-label="Decrease quantity"
-              class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[16px] font-medium text-zinc-100 hover:bg-white/10 transition cursor-pointer"
+              class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[16px] font-medium text-white/85 hover:text-white hover:bg-white/15 transition cursor-pointer"
             >
               &minus;
             </button>
@@ -234,7 +239,7 @@ const catalogProducts = products as Product[];
               type="button"
               id="catalog-modal-qty-inc"
               aria-label="Increase quantity"
-              class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[16px] font-medium text-zinc-100 hover:bg-white/10 transition cursor-pointer"
+              class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[16px] font-medium text-white/85 hover:text-white hover:bg-white/15 transition cursor-pointer"
             >
               +
             </button>
@@ -242,13 +247,13 @@ const catalogProducts = products as Product[];
         </div>
       </div>
 
-      <!-- Primary Actions: Add to Cart + Wishlist + Inspect in 3D -->
+      <!-- Primary Actions: Liquid Glass Add to Cart + Wishlist + Inspect in 3D -->
       <div data-modal-stagger class="flex flex-col gap-3 pt-1">
         <div class="flex items-center gap-3">
           <button
             type="button"
             id="catalog-modal-add-cart"
-            class="flex-1 min-h-12 h-12 px-7 rounded-full bg-white text-[#050507] hover:bg-white/90 font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+            class="vten-glass-btn-active flex-1 min-h-12 h-12 px-7 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 cursor-pointer"
           >
             <span id="catalog-modal-add-label">Add to Cart &#8594;</span>
           </button>
@@ -259,7 +264,7 @@ const catalogProducts = products as Product[];
             data-card-wishlist=""
             aria-label="Save to wishlist"
             aria-pressed="false"
-            class="min-h-12 min-w-12 w-12 h-12 rounded-full border border-white/20 bg-black/60 hover:border-white/50 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+            class="vten-glass-btn min-h-12 min-w-12 w-12 h-12 rounded-full flex items-center justify-center cursor-pointer shrink-0"
           >
             <svg
               class="w-5 h-5"
@@ -279,9 +284,9 @@ const catalogProducts = products as Product[];
         <button
           type="button"
           id="catalog-modal-inspect-3d"
-          class="catalog-inspect-3d-btn h-12 px-5 rounded-full border border-white/20 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/40 font-sans text-[12px] font-medium uppercase tracking-[0.18em] text-zinc-100 hover:text-white inline-flex items-center justify-center gap-2 transition-[border-color,background-color,box-shadow,color] duration-200 cursor-pointer"
+          class="vten-glass-btn catalog-inspect-3d-btn h-12 px-5 rounded-full font-sans text-[12px] font-medium uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>Inspect 3D</span>
+          <span>Inspect</span>
           <span aria-hidden="true">&#8599;</span>
         </button>
       </div>
@@ -291,10 +296,15 @@ const catalogProducts = products as Product[];
 </div>
 
 <style>
+  /* Semi-transparent dim backdrop only; #catalog-blur-target handles the single smooth 14px Gaussian blur (zero double-blur lag) */
+  .vten-modal-backdrop {
+    background: rgba(6, 8, 12, 0.52);
+  }
+
   .catalog-modal-panel {
     box-shadow:
-      0 36px 120px rgba(0, 0, 0, 0.94),
-      0 0 85px -24px color-mix(in srgb, var(--modal-accent, #f8fafc) 24%, transparent);
+      0 28px 80px rgba(0, 0, 0, 0.72),
+      0 0 85px -24px color-mix(in srgb, var(--modal-accent, #f8fafc) 22%, transparent);
   }
 
   .catalog-inspect-3d-btn:hover {
@@ -346,9 +356,10 @@ const catalogProducts = products as Product[];
     const imgEl = document.getElementById('catalog-modal-img') as HTMLImageElement | null;
     const shadowTight = document.getElementById('catalog-modal-shadow-tight') as HTMLImageElement | null;
     const shadowWide = document.getElementById('catalog-modal-shadow-wide') as HTMLImageElement | null;
-    const sheenEl = document.getElementById('catalog-modal-sheen');
     const taglineEl = document.getElementById('catalog-modal-tagline');
     const titleEl = document.getElementById('catalog-modal-title');
+    const readMoreBtn = document.getElementById('catalog-modal-read-more') as HTMLButtonElement | null;
+    const descWrapEl = document.getElementById('catalog-modal-desc-wrap');
     const descEl = document.getElementById('catalog-modal-description');
     const specsEl = document.getElementById('catalog-modal-specs');
     const priceEl = document.getElementById('catalog-modal-price');
@@ -377,7 +388,22 @@ const catalogProducts = products as Product[];
     let selectedSize = 'L';
     let selectedQty = 1;
     let isOpen = false;
+    let isModalDescExpanded = false;
     let modalSessionId = 0;
+
+    function setModalDescExpanded(expanded: boolean) {
+      isModalDescExpanded = expanded;
+      if (descWrapEl) {
+        descWrapEl.classList.toggle('hidden', !expanded);
+        descWrapEl.classList.toggle('flex', expanded);
+      }
+      if (readMoreBtn) {
+        readMoreBtn.setAttribute('aria-expanded', String(expanded));
+        readMoreBtn.innerHTML = expanded
+          ? '<span>Show less</span><span aria-hidden="true">&#9652;</span>'
+          : '<span>Read more</span><span aria-hidden="true">&#9662;</span>';
+      }
+    }
     let feedbackTimer: number | undefined;
     let lastFocusedEl: HTMLElement | null = null;
 
@@ -426,10 +452,8 @@ const catalogProducts = products as Product[];
         'aria-label',
         isSaved ? `Remove ${activeProduct?.name ?? 'piece'} from wishlist` : `Save ${activeProduct?.name ?? 'piece'} to wishlist`
       );
-      wishlistBtn.classList.toggle('border-[#EF4444]/60', isSaved);
-      wishlistBtn.classList.toggle('bg-[#EF4444]/15', isSaved);
-      wishlistBtn.classList.toggle('border-white/15', !isSaved);
-      wishlistBtn.classList.toggle('bg-black/60', !isSaved);
+      wishlistBtn.classList.toggle('!border-[#EF4444]/60', isSaved);
+      wishlistBtn.classList.toggle('!bg-[#EF4444]/15', isSaved);
       const svg = wishlistBtn.querySelector('svg');
       if (svg) {
         svg.setAttribute('fill', isSaved ? '#EF4444' : 'none');
@@ -480,8 +504,8 @@ const catalogProducts = products as Product[];
           const isActive = opt.size === selectedSize;
           pill.setAttribute('aria-checked', isActive ? 'true' : 'false');
           pill.className = isActive
-            ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-semibold tracking-wider border border-white bg-white text-black transition-colors cursor-pointer flex items-center justify-center'
-            : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider border border-white/20 bg-white/[0.03] text-zinc-200 hover:border-white/50 transition-colors cursor-pointer flex items-center justify-center';
+            ? 'vten-glass-btn-active min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-semibold tracking-wider cursor-pointer flex items-center justify-center'
+            : 'vten-glass-btn min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider cursor-pointer flex items-center justify-center';
 
           pill.addEventListener('click', () => {
             selectedSize = opt.size;
@@ -491,8 +515,8 @@ const catalogProducts = products as Product[];
                 const active = btn === pill;
                 btn.setAttribute('aria-checked', active ? 'true' : 'false');
                 btn.className = active
-                  ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-semibold tracking-wider border border-white bg-white text-black transition-colors cursor-pointer flex items-center justify-center'
-                  : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider border border-white/20 bg-white/[0.03] text-zinc-200 hover:border-white/50 transition-colors cursor-pointer flex items-center justify-center';
+                  ? 'vten-glass-btn-active min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-semibold tracking-wider cursor-pointer flex items-center justify-center'
+                  : 'vten-glass-btn min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider cursor-pointer flex items-center justify-center';
               });
           });
         }
@@ -553,6 +577,7 @@ const catalogProducts = products as Product[];
       if (titleEl) titleEl.textContent = product.name;
       if (descEl) descEl.textContent = product.description;
       if (specsEl) specsEl.textContent = product.specs;
+      setModalDescExpanded(false);
       if (priceEl) priceEl.textContent = formatBDT(product.price);
 
       if (compareEl) {
@@ -569,30 +594,50 @@ const catalogProducts = products as Product[];
 
       isOpen = true;
       const sessionId = ++modalSessionId;
-      modal.classList.remove('hidden', 'pointer-events-none');
+      document.getElementById('catalog-blur-target')?.classList.add('is-modal-blurred');
+      modal.classList.remove('hidden', 'pointer-events-none', 'opacity-0');
       modal.classList.add('flex', 'pointer-events-auto');
       modal.setAttribute('aria-hidden', 'false');
       (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
 
       gsap.killTweensOf([modal, panel, previewEl, detailsEl, closeBtn, garmentWrap, ...staggerEls]);
-      gsap.set(panel, { clearProps: 'overflow,backgroundColor,borderColor,boxShadow' });
-      if (previewEl) gsap.set(previewEl, { clearProps: 'transform,opacity,zIndex' });
+      gsap.set(panel, { clearProps: 'overflow,backgroundColor,borderColor,boxShadow,transform,willChange' });
+      if (previewEl) gsap.set(previewEl, { clearProps: 'transform,opacity,zIndex,willChange' });
       if (detailsEl) gsap.set(detailsEl, { opacity: 1 });
       if (closeBtn) gsap.set(closeBtn, { opacity: 1 });
       gsap.set(modal, { opacity: 0 });
-      gsap.set(panel, { opacity: 0, y: 10, scale: 0.96 });
-      if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
+      gsap.set(panel, { opacity: 0, y: 12 });
+      if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, clearProps: 'transform,willChange' });
       gsap.set(staggerEls, { opacity: 0, y: 10 });
 
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           if (!isOpen || modalSessionId !== sessionId) return;
-          gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out' });
-          gsap.to(panel, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: 'power3.out' });
+          gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out', clearProps: 'opacity' });
+          gsap.to(panel, {
+            opacity: 1,
+            y: 0,
+            duration: 0.26,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          });
           if (garmentWrap) {
-            gsap.to(garmentWrap, { opacity: 1, scale: 1, z: 34, duration: 0.32, ease: 'power3.out' });
+            gsap.to(garmentWrap, {
+              opacity: 1,
+              duration: 0.26,
+              ease: 'power2.out',
+              clearProps: 'transform,willChange',
+            });
           }
-          gsap.to(staggerEls, { opacity: 1, y: 0, duration: 0.26, stagger: 0.035, ease: 'power3.out', delay: 0.04 });
+          gsap.to(staggerEls, {
+            opacity: 1,
+            y: 0,
+            duration: 0.26,
+            stagger: 0.035,
+            ease: 'power3.out',
+            delay: 0.04,
+            clearProps: 'transform',
+          });
         });
       });
 
@@ -604,6 +649,7 @@ const catalogProducts = products as Product[];
       isOpen = false;
       const closeSessionId = ++modalSessionId;
       activeProduct = null;
+      document.getElementById('catalog-blur-target')?.classList.remove('is-modal-blurred');
       modal.classList.add('pointer-events-none');
       modal.classList.remove('pointer-events-auto');
 
@@ -613,28 +659,28 @@ const catalogProducts = products as Product[];
         })
       );
 
-      gsap.killTweensOf([modal, panel, garmentWrap, tiltStage, shadowTight, shadowWide, sheenEl, ...staggerEls]);
+      gsap.killTweensOf([modal, panel, garmentWrap, tiltStage, shadowTight, shadowWide, ...staggerEls]);
       gsap.to(panel, {
         opacity: 0,
-        y: 10,
-        scale: 0.96,
-        duration: handoffTo3D ? 0.16 : 0.18,
+        y: 12,
+        duration: handoffTo3D ? 0.14 : 0.18,
         ease: 'power2.in',
       });
       gsap.to(modal, {
         opacity: 0,
-        duration: handoffTo3D ? 0.16 : 0.18,
+        duration: handoffTo3D ? 0.14 : 0.18,
         ease: 'power2.in',
         onComplete: () => {
           if (isOpen || modalSessionId !== closeSessionId) return;
-          if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
-          if (tiltStage) gsap.set(tiltStage, { rotationX: 0, rotationY: 0 });
-          if (shadowTight) gsap.set(shadowTight, { x: 0, y: 10, z: 6, scale: 0.99 });
-          if (shadowWide) gsap.set(shadowWide, { x: 0, y: 22, z: 2, scale: 0.98 });
-          if (sheenEl) gsap.set(sheenEl, { xPercent: 0, yPercent: 0, opacity: 0 });
+          if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, clearProps: 'transform,willChange' });
+          if (tiltStage) gsap.set(tiltStage, { clearProps: 'transform,willChange' });
+          if (shadowTight) gsap.set(shadowTight, { x: 0, y: 10, z: 0 });
+          if (shadowWide) gsap.set(shadowWide, { x: 0, y: 22, z: 0 });
+          gsap.set(panel, { clearProps: 'transform,willChange' });
           modal.setAttribute('aria-hidden', 'true');
-          modal.classList.add('hidden');
+          modal.classList.add('hidden', 'opacity-0');
           modal.classList.remove('flex');
+          gsap.set(modal, { clearProps: 'opacity' });
           (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
           if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
           if (!handoffTo3D) lastFocusedEl?.focus();
@@ -663,6 +709,7 @@ const catalogProducts = products as Product[];
     );
 
     closeBtn?.addEventListener('click', () => closeModal(false), { signal });
+    readMoreBtn?.addEventListener('click', () => setModalDescExpanded(!isModalDescExpanded), { signal });
 
     // Click empty dark backdrop outside split panel to dismiss
     modal.addEventListener(
@@ -712,82 +759,56 @@ const catalogProducts = products as Product[];
       { signal }
     );
 
+    let handoffTimer: number | undefined;
+    let handoffCleanup: (() => void) | null = null;
+
+    const finalizeHandoffHide = () => {
+      if (handoffTimer) {
+        window.clearTimeout(handoffTimer);
+        handoffTimer = undefined;
+      }
+      handoffCleanup?.();
+      handoffCleanup = null;
+      if (!modal || !panel || isOpen) return;
+      document.getElementById('catalog-blur-target')?.classList.remove('is-modal-blurred');
+      gsap.killTweensOf([modal, panel, previewEl, detailsEl, closeBtn, garmentWrap, tiltStage, shadowTight, shadowWide, ...staggerEls]);
+      if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, clearProps: 'transform,willChange' });
+      if (tiltStage) gsap.set(tiltStage, { clearProps: 'transform,willChange' });
+      gsap.set(panel, { clearProps: 'opacity,overflow,backgroundColor,borderColor,boxShadow,transform,willChange' });
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('hidden', 'pointer-events-none', 'opacity-0');
+      modal.classList.remove('flex', 'pointer-events-auto');
+      gsap.set(modal, { clearProps: 'opacity' });
+      if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+    };
+
     inspectBtn?.addEventListener(
       'click',
       () => {
         if (!activeProduct || !modal || !panel) return;
-        const targetId = activeProduct.id;
+        const targetProduct = activeProduct;
         const targetSize = selectedSize;
 
-        if (!previewEl || !detailsEl) {
-          closeModal(true);
-          window.dispatchEvent(
-            new CustomEvent('vten:catalog-3d-open', {
-              detail: { id: targetId, size: targetSize, seamlessHandoff: true },
-            })
-          );
-          return;
-        }
-
-        // Seamless GPU zoom handoff from framed mini studio pane directly into fullscreen Catalog3DInspect
+        // Lock modal state cleanly while keeping it visible underneath until Catalog3DInspect paints its first frame
         isOpen = false;
-        const handoffSessionId = ++modalSessionId;
+        modalSessionId += 1;
         activeProduct = null;
         modal.classList.add('pointer-events-none');
         modal.classList.remove('pointer-events-auto');
 
-        const rect = previewEl.getBoundingClientRect();
-        const dx = window.innerWidth * 0.5 - (rect.left + rect.width * 0.5);
-        const dy = window.innerHeight * 0.5 - (rect.top + rect.height * 0.5);
-        const zoomScale = Math.max(
-          window.innerWidth / Math.max(rect.width, 1),
-          window.innerHeight / Math.max(rect.height, 1)
-        ) * 1.02;
+        handoffCleanup?.();
+        const onPainted = () => finalizeHandoffHide();
+        window.addEventListener('vten:inspect-painted', onPainted, { once: true, signal });
+        handoffCleanup = () => window.removeEventListener('vten:inspect-painted', onPainted);
+        if (handoffTimer) window.clearTimeout(handoffTimer);
+        handoffTimer = window.setTimeout(finalizeHandoffHide, 650);
 
-        gsap.killTweensOf([modal, panel, previewEl, detailsEl, closeBtn, garmentWrap, tiltStage, shadowTight, shadowWide, sheenEl, ...staggerEls]);
-        if (tiltStage) gsap.set(tiltStage, { rotationX: 0, rotationY: 0 });
-        panel.style.overflow = 'visible';
-        panel.style.backgroundColor = 'transparent';
-        panel.style.borderColor = 'transparent';
-        panel.style.boxShadow = 'none';
-        previewEl.style.zIndex = '50';
-
-        // Trigger fullscreen 3D open immediately so textures & WebGL warm up behind the zoom
         window.dispatchEvent(
-          new CustomEvent('vten:catalog-3d-open', {
-            detail: { id: targetId, size: targetSize, seamlessHandoff: true },
+          new CustomEvent('vten:open-inspect', {
+            detail: { product: targetProduct, size: targetSize, source: 'catalog' },
           })
         );
-
-        gsap.to([detailsEl, closeBtn], {
-          opacity: 0,
-          duration: 0.18,
-          ease: 'power2.out',
-        });
-
-        gsap.to(previewEl, {
-          x: dx,
-          y: dy,
-          scale: zoomScale,
-          opacity: 0,
-          duration: 0.32,
-          ease: 'power3.out',
-          onComplete: () => {
-            if (isOpen || modalSessionId !== handoffSessionId) return;
-            gsap.set(panel, { clearProps: 'overflow,backgroundColor,borderColor,boxShadow' });
-            gsap.set(previewEl, { clearProps: 'transform,opacity,zIndex' });
-            gsap.set([detailsEl, closeBtn], { clearProps: 'opacity' });
-            if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
-            if (shadowTight) gsap.set(shadowTight, { x: 0, y: 10, z: 6, scale: 0.99 });
-            if (shadowWide) gsap.set(shadowWide, { x: 0, y: 22, z: 2, scale: 0.98 });
-            if (sheenEl) gsap.set(sheenEl, { xPercent: 0, yPercent: 0, opacity: 0 });
-            modal.setAttribute('aria-hidden', 'true');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
-            if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
-          },
-        });
       },
       { signal }
     );
@@ -840,85 +861,27 @@ const catalogProducts = products as Product[];
       { signal }
     );
 
-    let modalMm: gsap.MatchMedia | null = null;
-    if (tiltStage && shadowTight && shadowWide && sheenEl) {
-      modalMm = gsap.matchMedia();
-      modalMm.add('(min-width: 1024px) and (hover: hover)', () => {
-        const setStageRotX = gsap.quickTo(tiltStage, 'rotationX', { duration: 0.4, ease: 'power3.out' });
-        const setStageRotY = gsap.quickTo(tiltStage, 'rotationY', { duration: 0.4, ease: 'power3.out' });
-        const setTightX = gsap.quickTo(shadowTight, 'x', { duration: 0.44, ease: 'power3.out' });
-        const setTightY = gsap.quickTo(shadowTight, 'y', { duration: 0.44, ease: 'power3.out' });
-        const setWideX = gsap.quickTo(shadowWide, 'x', { duration: 0.52, ease: 'power3.out' });
-        const setWideY = gsap.quickTo(shadowWide, 'y', { duration: 0.52, ease: 'power3.out' });
-        const setSheenX = gsap.quickTo(sheenEl, 'xPercent', { duration: 0.34, ease: 'power2.out' });
-        const setSheenY = gsap.quickTo(sheenEl, 'yPercent', { duration: 0.34, ease: 'power2.out' });
-        const setSheenOpacity = gsap.quickTo(sheenEl, 'opacity', { duration: 0.28, ease: 'power2.out' });
-
-        gsap.set(tiltStage, {
-          transformPerspective: 900,
-          transformStyle: 'preserve-3d',
-          rotationX: 0,
-          rotationY: 0,
-        });
-        gsap.set(shadowTight, { x: 0, y: 10, z: 6, scale: 0.99 });
-        gsap.set(shadowWide, { x: 0, y: 22, z: 2, scale: 0.98 });
-
-        const stageHost = tiltStage.parentElement;
-        if (!stageHost) return;
-
-        const onEnter = () => setSheenOpacity(1);
-        const onMove = (e: PointerEvent) => {
-          const rect = stageHost.getBoundingClientRect();
-          if (rect.width <= 0 || rect.height <= 0) return;
-          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
-
-          setStageRotX(-ny * 12);
-          setStageRotY(nx * 12);
-
-          setTightX(-nx * 10);
-          setTightY(10 - ny * 8);
-          setWideX(-nx * 18);
-          setWideY(22 - ny * 15);
-
-          setSheenX(nx * 26);
-          setSheenY(ny * 26);
-        };
-        const onLeave = () => {
-          setStageRotX(0);
-          setStageRotY(0);
-          setTightX(0);
-          setTightY(10);
-          setWideX(0);
-          setWideY(22);
-          setSheenX(0);
-          setSheenY(0);
-          setSheenOpacity(0);
-        };
-
-        stageHost.addEventListener('pointerenter', onEnter);
-        stageHost.addEventListener('pointermove', onMove, { passive: true });
-        stageHost.addEventListener('pointerleave', onLeave);
-
-        return () => {
-          stageHost.removeEventListener('pointerenter', onEnter);
-          stageHost.removeEventListener('pointermove', onMove);
-          stageHost.removeEventListener('pointerleave', onLeave);
-          gsap.set([tiltStage, shadowTight, shadowWide, sheenEl], { clearProps: 'transform,opacity' });
-        };
-      });
+    if (tiltStage && garmentWrap) {
+      garmentWrap.style.transform = '';
+      garmentWrap.style.willChange = 'auto';
+      tiltStage.style.transform = '';
+      tiltStage.style.willChange = 'auto';
     }
 
     cleanupInspectModal = () => {
       window.clearTimeout(feedbackTimer);
+      window.clearTimeout(handoffTimer);
+      handoffCleanup?.();
+      handoffCleanup = null;
       ac.abort();
-      modalMm?.revert();
-      gsap.killTweensOf([modal, panel, ...staggerEls, garmentWrap, tiltStage, shadowTight, shadowWide, sheenEl]);
+      document.getElementById('catalog-blur-target')?.classList.remove('is-modal-blurred');
+      gsap.killTweensOf([modal, panel, ...staggerEls, garmentWrap, tiltStage, shadowTight, shadowWide]);
       if (isOpen) {
         isOpen = false;
         modal.setAttribute('aria-hidden', 'true');
-        modal.classList.add('hidden', 'pointer-events-none');
+        modal.classList.add('hidden', 'pointer-events-none', 'opacity-0');
         modal.classList.remove('flex', 'pointer-events-auto');
+        gsap.set(modal, { clearProps: 'opacity' });
         (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
       }
     };
