@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+@theme {
+  --font-gothic: "UnifrakturMaguntia", Georgia, serif;
+  --font-display: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background-color: #050507;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-display-bold {
+    font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+}
+
+/* Real weathered dark gothic stone-brick wall interior with deep recessed shadows */
+.vten-brick-wall {
+  background-color: #08090c;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(5, 5, 7, 0.52) 0%,
+      rgba(5, 5, 7, 0.2) 45%,
+      rgba(5, 5, 7, 0.78) 100%
+    ),
+    url('/images/studio-wall.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 40px 58px rgba(0, 0, 0, 0.96),
+    inset 0 -32px 52px rgba(0, 0, 0, 0.94),
+    inset 22px 0 38px rgba(0, 0, 0, 0.92),
+    inset -22px 0 38px rgba(0, 0, 0, 0.92);
+}
+
+/* Downward volumetric neon cone washing over the weathered stone wall */
+.vten-niche-cone {
+  background:
+    radial-gradient(
+      ellipse 78% 92% at 50% 0%,
+      rgba(255, 255, 255, 0.28) 0%,
+      transparent 56%
+    ),
+    radial-gradient(
+      ellipse 90% 96% at 50% 6%,
+      var(--vault-color, #e2e8f0) 0%,
+      transparent 78%
+    );
+  clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+}
+
+/* Colored rim wash behind the hanging garment */
+.vten-niche-wash {
+  background: radial-gradient(
+    ellipse 74% 66% at 50% 42%,
+    var(--vault-color, #e2e8f0) 0%,
+    transparent 74%
+  );
+}
+
+/* Glossy obsidian floor reflection mask */
+.vten-floor-mask {
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.34) 52%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.34) 52%, transparent 96%);
+}
+
+/* Smoky mist plume radial gradient */
+.vten-mist-plume {
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 50%,
+    var(--mist-color, #e2e8f0) 0%,
+    color-mix(in srgb, var(--mist-color, #e2e8f0) 35%, transparent) 42%,
+    transparent 74%
+  );
+}
+
+@keyframes vtenMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vten-marquee-track {
+  animation: vtenMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.vten-marquee-wrap:hover .vten-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vten-marquee-track {
+    animation: none;
+  }
+}
+
+/* Gate inspector & modal interactivity strictly to open state so closed layers never block cards */
+#stage-inspector[aria-hidden='true'] [data-stage-interactive],
+#catalog-3d-inspect[aria-hidden='true'],
+#catalog-3d-inspect[aria-hidden='true'] [data-c3d-interactive],
+#catalog-inspect-modal[aria-hidden='true'],
+#catalog-inspect-modal[aria-hidden='true'] *,
+#size-chart-modal[aria-hidden='true'],
+#size-chart-modal[aria-hidden='true'] *,
+#checkout-modal[aria-hidden='true'],
+#checkout-modal[aria-hidden='true'] *,
+#cart-drawer[aria-hidden='true'],
+#cart-drawer[aria-hidden='true'] *,
+#wishlist-drawer[aria-hidden='true'],
+#wishlist-drawer[aria-hidden='true'] *,
+#mobile-nav-drawer[aria-hidden='true'],
+#mobile-nav-drawer[aria-hidden='true'] *,
+#review-lightbox[aria-hidden='true'],
+#review-lightbox[aria-hidden='true'] *,
+#order-drawer[aria-hidden='true'],
+#order-drawer[aria-hidden='true'] * {
+  pointer-events: none !important;
+}
+
+#stage-inspector[aria-hidden='false'] [data-stage-interactive],
+#catalog-3d-inspect[aria-hidden='false'] [data-c3d-interactive] {
+  pointer-events: auto;
+}
+
+/* Overhead volumetric spotlight cone fanning down from the tube bar */
+.vten-volumetric-beam {
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(
+      ellipse 22% 16% at 50% 10%,
+      rgba(255, 255, 255, 0.34) 0%,
+      color-mix(in srgb, var(--spot-tint, #e2e8f0) 24%, transparent) 46%,
+      transparent 82%
+    ),
+    conic-gradient(
+      from 154deg at 50% 9%,
+      transparent 0deg,
+      color-mix(in srgb, var(--spot-tint, #e2e8f0) 10%, transparent) 12deg,
+      rgba(255, 255, 255, 0.22) 26deg,
+      color-mix(in srgb, var(--spot-tint, #e2e8f0) 10%, transparent) 40deg,
+      transparent 52deg
+    ),
+    radial-gradient(
+      ellipse 44% 66% at 50% 34%,
+      rgba(255, 255, 255, 0.11) 0%,
+      color-mix(in srgb, var(--spot-tint, #e2e8f0) 14%, transparent) 42%,
+      transparent 78%
+    );
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.85) 56%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.85) 56%, transparent 96%);
+}
+
+/* Lightweight static 35mm film grain unifying hero layers */
+.vten-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 140px 140px;
+}
+
+/* Crystal-clear optical Liquid Glass material (zero milky fog) */
+.vten-liquid-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(12, 12, 16, 0.22) 45%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(2.5px) saturate(190%) contrast(1.12) brightness(1.06);
+  backdrop-filter: blur(2.5px) saturate(190%) contrast(1.12) brightness(1.06);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+    inset 1.5px 0 2px rgba(165, 180, 252, 0.18),
+    inset -1.5px 0 2px rgba(248, 113, 113, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+@supports (backdrop-filter: url(#vten-liquid-glass)) {
+  .vten-liquid-glass {
+    backdrop-filter: url(#vten-liquid-glass) blur(1.2px) saturate(175%) contrast(1.08) brightness(1.04);
+  }
+}
+
+/* Butter-smooth GPU compositor modal/drawer easing utilities */
+.vten-ease-out {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vten-ease-in {
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+
+.vten-seg-ease {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Catalog sliding obsidian glass filter pill */
+.vten-filter-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, #23232b, #131318);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 14px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vten-filter-thumb {
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Astro ClientRouter transition: zero background/navbar flash, crisp 220ms main content cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(vten-page-content),
+::view-transition-new(vten-page-content) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

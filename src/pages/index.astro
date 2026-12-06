@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero3DStage from '../components/Hero3DStage.astro';
+import rawProducts from '../data/products.json';
+
+const flagshipImages = rawProducts.slice(0, 5).map((p) => p.frontImage);
+---
+
+<Layout title="VTEN — WEAR THE FEAR." includeFooter={false} lockViewport={true}>
+  <main class="h-dvh w-full overflow-hidden">
+    <Hero3DStage />
+  </main>
+</Layout>
+
+<script define:vars={{ flagshipImages }}>
+  // Warm browser image cache for the 5 flagship cutouts so returning to / renders immediately
+  if (typeof window !== 'undefined' && Array.isArray(flagshipImages)) {
+    const cache = (window.__vtenHeroImgCache = window.__vtenHeroImgCache || new Map());
+    flagshipImages.forEach((src) => {
+      if (typeof src === 'string' && !cache.has(src)) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        cache.set(src, img);
+      }
+    });
+  }
+</script>
+
+<script>
+  function checkHeroDropParam() {
+    if (!document.getElementById('hero')) return;
+    const dropParam = new URLSearchParams(window.location.search).get('drop');
+    if (dropParam) {
+      window.requestAnimationFrame(() => {
+        window.dispatchEvent(new CustomEvent('vten:open-drop', { detail: { id: dropParam } }));
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', checkHeroDropParam);
+</script>

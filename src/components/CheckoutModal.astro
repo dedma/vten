@@ -1,0 +1,1272 @@
+---
+import products from '../data/products.json';
+---
+
+<div
+  id="checkout-modal"
+  data-checkout-modal
+  data-method="bkash"
+  data-products={JSON.stringify(products)}
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="checkout-modal-title"
+  aria-hidden="true"
+  class="hidden fixed inset-0 z-[95] bg-[#030306]/70 backdrop-blur-md items-center justify-center p-3 sm:p-6 overflow-y-auto opacity-0 pointer-events-none"
+>
+  <!-- Ambient Reactive Liquid Canvas Directly Behind Frosted Checkout Sheet -->
+  <div
+    id="co-liquid-backdrop"
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-0 overflow-hidden z-0"
+  >
+    <div class="co-liquid-orb co-orb-1"></div>
+    <div class="co-liquid-orb co-orb-2"></div>
+    <div class="co-liquid-orb co-orb-3"></div>
+  </div>
+
+  <!-- Translucent iOS 26 Obsidian Liquid Glass Modal Sheet -->
+  <div
+    id="checkout-card"
+    class="co-glass-shell relative z-10 w-[95vw] max-w-[1060px] xl:max-w-[1120px] max-h-[90vh] overflow-y-auto rounded-[22px] md:rounded-[28px] my-auto"
+    style="--mx: 50%; --my: 0%;"
+  >
+    <!-- Clean Top Header Bar -->
+    <div class="sticky top-0 z-20 flex items-center justify-between gap-4 px-6 md:px-8 lg:px-9 py-4 sm:py-5 border-b border-white/[0.1] bg-black/30 backdrop-blur-xl">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img
+          src="/images/vten-logo.png"
+          alt="Vten"
+          width="1770"
+          height="702"
+          class="h-6 sm:h-7 w-auto object-contain opacity-95 shrink-0 select-none"
+        />
+        <span class="h-5 w-px bg-white/15 shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0">
+          <h2
+            id="checkout-modal-title"
+            class="font-display-bold text-[20px] md:text-[22px] uppercase text-white leading-none"
+          >
+            CHECKOUT
+          </h2>
+          <p class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300/85 mt-1 truncate">
+            DHAKA ARCHIVE &middot; DIRECT DISPATCH
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="checkout-close-btn"
+        aria-label="Close checkout"
+        class="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 w-10 h-10 rounded-full bg-white/[0.06] border border-white/15 hover:bg-white/[0.14] hover:border-white/30 flex items-center justify-center text-zinc-100 hover:text-white transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Active Checkout Form View -->
+    <form id="checkout-form" novalidate class="relative z-10 p-6 md:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-[1.3fr_0.9fr] gap-6 lg:gap-8">
+      <!-- Left Column: Delivery Details, Sliding Segmented Controls & Liquid Glass Payment Pass -->
+      <div class="flex flex-col gap-6">
+        <!-- 01 // DELIVERY -->
+        <div class="flex flex-col gap-3.5">
+          <span class="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-300">
+            01 // DELIVERY
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-sans text-[11.5px] font-medium text-zinc-300">Full Name *</span>
+              <input
+                type="text"
+                id="co-name"
+                name="name"
+                required
+                autocomplete="name"
+                placeholder="e.g. Arian Rahman"
+                class="min-h-11 bg-black/35 border border-white/[0.12] rounded-2xl px-4 py-3 font-sans text-[13.5px] font-medium text-white placeholder:text-zinc-400/70 focus:border-white/40 focus:bg-black/50 focus:outline-none focus:ring-2 focus:ring-white/15 transition"
+              />
+              <span data-co-err="name" class="hidden font-sans text-[11.5px] font-medium text-[#EF4444]"></span>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-sans text-[11.5px] font-medium text-zinc-300">Mobile Number *</span>
+              <input
+                type="tel"
+                id="co-phone"
+                name="phone"
+                required
+                autocomplete="tel"
+                inputmode="tel"
+                placeholder="01XXXXXXXXX"
+                class="min-h-11 bg-black/35 border border-white/[0.12] rounded-2xl px-4 py-3 font-sans text-[14px] text-white placeholder:text-zinc-400/70 tabular-nums focus:border-white/40 focus:bg-black/50 focus:outline-none focus:ring-2 focus:ring-white/15 transition"
+              />
+              <span data-co-err="phone" class="hidden font-sans text-[11.5px] font-medium text-[#EF4444]"></span>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-sans text-[11.5px] font-medium text-zinc-300">Full Delivery Address *</span>
+            <textarea
+              id="co-address"
+              name="address"
+              required
+              rows="2"
+              placeholder="House / Road / Area / Thana / District"
+              class="bg-black/35 border border-white/[0.12] rounded-2xl px-4 py-3 font-sans text-[13.5px] font-medium text-white placeholder:text-zinc-400/70 resize-none focus:border-white/40 focus:bg-black/50 focus:outline-none focus:ring-2 focus:ring-white/15 transition"
+            ></textarea>
+            <span data-co-err="address" class="hidden font-sans text-[11.5px] font-medium text-[#EF4444]"></span>
+          </label>
+
+          <!-- Sliding Segmented Control: Delivery Zone -->
+          <div class="flex flex-col gap-1.5 pt-1">
+            <span class="font-sans text-[11.5px] font-medium text-zinc-300">Delivery Zone</span>
+            <div
+              class="relative grid grid-cols-2 p-1 rounded-2xl bg-black/40 border border-white/[0.1] shadow-inner"
+              role="radiogroup"
+              aria-label="Delivery zone"
+            >
+              <div id="co-zone-thumb" class="co-seg-thumb" aria-hidden="true"></div>
+              <button
+                type="button"
+                id="co-zone-inside"
+                data-co-zone="insideDhaka"
+                role="radio"
+                aria-checked="true"
+                class="relative z-10 min-h-11 px-3 py-2 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+              >
+                <span class="font-sans text-[12.5px] font-semibold text-white leading-tight">Inside Dhaka</span>
+                <span id="co-zone-inside-fee" class="font-sans text-[11px] font-medium text-zinc-200 tabular-nums mt-0.5">&#2547;80</span>
+              </button>
+              <button
+                type="button"
+                id="co-zone-outside"
+                data-co-zone="outsideDhaka"
+                role="radio"
+                aria-checked="false"
+                class="relative z-10 min-h-11 px-3 py-2 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+              >
+                <span class="font-sans text-[12.5px] font-semibold text-zinc-300 leading-tight">Outside Dhaka</span>
+                <span id="co-zone-outside-fee" class="font-sans text-[11px] font-medium text-zinc-400 tabular-nums mt-0.5">&#2547;150</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 // PAYMENT -->
+        <div class="flex flex-col gap-3.5 pt-4 border-t border-white/[0.1]">
+          <span class="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-300">
+            02 // PAYMENT
+          </span>
+
+          <!-- Sliding Segmented Control: bKash / Nagad -->
+          <div
+            class="relative grid grid-cols-2 p-1 rounded-2xl bg-black/40 border border-white/[0.1] shadow-inner"
+            role="radiogroup"
+            aria-label="Payment method"
+          >
+            <div id="co-method-thumb" class="co-seg-thumb" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="co-method-bkash"
+              data-co-method="bkash"
+              role="radio"
+              aria-checked="true"
+              class="relative z-10 min-h-11 px-4 py-2 rounded-xl flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+            >
+              <span
+                class="w-2.5 h-2.5 rounded-full bg-[#E2136E] shadow-[0_0_10px_#E2136E]"
+                aria-hidden="true"
+              ></span>
+              <span class="font-sans text-[13.5px] font-semibold text-white">bKash</span>
+            </button>
+            <button
+              type="button"
+              id="co-method-nagad"
+              data-co-method="nagad"
+              role="radio"
+              aria-checked="false"
+              class="relative z-10 min-h-11 px-4 py-2 rounded-xl flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+            >
+              <span
+                class="w-2.5 h-2.5 rounded-full bg-[#F6921E] shadow-[0_0_10px_#F6921E]"
+                aria-hidden="true"
+              ></span>
+              <span class="font-sans text-[13.5px] font-semibold text-zinc-300">Nagad</span>
+            </button>
+          </div>
+
+          <!-- Interactive Frosted Liquid Glass Payment Pass -->
+          <div id="co-payment-pass" class="co-payment-pass rounded-2xl p-4 md:p-5 relative overflow-hidden border border-white/[0.16]">
+            <!-- Top Row -->
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/[0.16]">
+                <span id="co-pass-dot" class="w-2 h-2 rounded-full bg-[#E2136E] shadow-[0_0_10px_#E2136E]" aria-hidden="true"></span>
+                <span id="co-pass-provider" class="font-sans text-xs font-semibold text-white">bKash</span>
+              </span>
+              <span id="co-pass-account-type" class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300">
+                SEND MONEY &middot; PERSONAL
+              </span>
+            </div>
+
+            <!-- Center Row: Wallet Number + COPY Pill -->
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 my-4">
+              <p
+                id="co-pay-number"
+                class="font-sans text-[20px] md:text-[22px] font-semibold tracking-[0.08em] text-white tabular-nums"
+              >
+                01700-000000
+              </p>
+
+              <button
+                type="button"
+                id="co-copy-number-btn"
+                class="min-h-11 sm:min-h-9 bg-white/12 hover:bg-white/20 border border-white/25 rounded-full px-3.5 py-1.5 text-[11px] font-sans font-medium uppercase tracking-[0.14em] text-white transition-colors cursor-pointer"
+              >
+                COPY
+              </button>
+            </div>
+
+            <!-- Bottom Row: Live Payable Pill + Helper -->
+            <div class="relative z-10 pt-3 border-t border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="inline-flex items-center self-start px-3 py-1 rounded-full bg-white/[0.1] border border-white/20 font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-white tabular-nums">
+                SEND EXACTLY &nbsp;<strong id="co-pass-amount" class="font-semibold">&#2547;0</strong>
+              </span>
+              <p class="font-sans text-[12px] text-zinc-300 leading-snug">
+                Send the exact total, then enter your sender number &amp; TrxID below.
+              </p>
+            </div>
+          </div>
+
+          <!-- Sender Number & TrxID Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span id="co-sender-label" class="font-sans text-[11.5px] font-medium text-zinc-300">Sender bKash Number *</span>
+              <input
+                type="tel"
+                id="co-sender-number"
+                name="senderNumber"
+                required
+                inputmode="tel"
+                placeholder="01XXXXXXXXX"
+                class="min-h-11 bg-black/35 border border-white/[0.12] rounded-2xl px-4 py-3 font-sans text-[14px] text-white placeholder:text-zinc-400/70 tabular-nums focus:border-white/40 focus:bg-black/50 focus:outline-none focus:ring-2 focus:ring-white/15 transition"
+              />
+              <span data-co-err="sender" class="hidden font-sans text-[11.5px] font-medium text-[#EF4444]"></span>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-sans text-[11.5px] font-medium text-zinc-300">Transaction ID (TrxID) *</span>
+              <input
+                type="text"
+                id="co-trxid"
+                name="trxId"
+                required
+                placeholder="e.g. BG48X92KLP"
+                class="min-h-11 bg-black/35 border border-white/[0.12] rounded-2xl px-4 py-3 font-mono text-[14px] uppercase tracking-wider text-white placeholder:text-zinc-400/70 placeholder:normal-case placeholder:tracking-normal focus:border-white/40 focus:bg-black/50 focus:outline-none focus:ring-2 focus:ring-white/15 transition"
+              />
+              <span data-co-err="trx" class="hidden font-sans text-[11.5px] font-medium text-[#EF4444]"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Floating Frosted Order Summary & Liquid CTA -->
+      <div class="flex flex-col">
+        <div class="rounded-2xl bg-white/[0.04] border border-white/[0.12] p-5 md:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] flex flex-col gap-4 h-full">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
+            <span class="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-300">
+              ORDER SUMMARY
+            </span>
+            <span id="co-item-count" class="font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-200 tabular-nums">
+              0 items
+            </span>
+          </div>
+
+          <div id="co-items-list" class="flex flex-col gap-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
+
+          <!-- Breakdown -->
+          <div class="mt-auto pt-4 border-t border-white/[0.1] flex flex-col gap-2.5">
+            <div class="flex items-center justify-between text-[13px]">
+              <span class="font-sans text-zinc-300">Subtotal</span>
+              <span id="co-subtotal" class="font-sans font-medium text-zinc-100 tabular-nums">&#2547;0</span>
+            </div>
+            <div class="flex items-center justify-between text-[13px]">
+              <span id="co-delivery-label" class="font-sans text-zinc-300">Delivery (Inside Dhaka)</span>
+              <span id="co-delivery-fee" class="font-sans font-medium text-zinc-100 tabular-nums">&#2547;80</span>
+            </div>
+            <div class="flex items-baseline justify-between pt-3 mt-0.5 border-t border-white/[0.1]">
+              <span class="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-200">Total Payable</span>
+              <span id="co-total" class="font-sans text-[22px] font-semibold text-white tabular-nums">&#2547;0</span>
+            </div>
+
+            <!-- Inline General Error Feedback -->
+            <p
+              id="co-error-msg"
+              role="alert"
+              class="hidden rounded-xl border border-[#EF4444]/45 bg-[#EF4444]/10 px-3.5 py-2.5 font-sans text-xs font-medium text-[#EF4444] leading-relaxed"
+            ></p>
+
+            <!-- Liquid Pearl/Chrome Primary CTA -->
+            <button
+              type="submit"
+              id="co-submit-btn"
+              class="co-liquid-cta w-full min-h-[52px] h-[52px] mt-1 rounded-full bg-white text-black font-sans font-semibold text-[14px] tracking-[0.04em] flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.18)] hover:bg-zinc-100 active:scale-[0.99] transition relative overflow-hidden cursor-pointer"
+            >
+              <span>Confirm Order</span>
+              <span>&middot;</span>
+              <span id="co-submit-total" class="font-sans font-semibold tabular-nums">&#2547;0</span>
+              <span aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Upgraded Liquid-Glass Order Receipt State -->
+    <div id="checkout-success-view" class="hidden relative z-10 p-6 md:p-8 lg:p-9 flex-col gap-6 max-w-3xl mx-auto">
+      <div class="flex flex-col gap-2.5 pb-5 border-b border-white/[0.1] items-center text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.14]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.85)] animate-pulse" aria-hidden="true"></span>
+          <span class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-200">
+            VERIFICATION QUEUED
+          </span>
+        </div>
+        <h3 class="font-display-bold text-[24px] sm:text-[28px] uppercase text-white mt-1">
+          ORDER LOGGED
+        </h3>
+        <p class="font-sans text-[13.5px] text-zinc-300 leading-relaxed max-w-xl">
+          Your payment reference has been recorded cleanly for VTEN Dhaka dispatch. Please check your garment in front of the delivery rider upon arrival.
+        </p>
+      </div>
+
+      <!-- Frosted Spec Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col gap-1">
+          <span class="font-sans text-[11px] uppercase tracking-[0.18em] text-zinc-300/85">Order ID</span>
+          <span id="co-rec-ref" class="font-mono text-sm font-semibold text-white tabular-nums">VTEN-20261204-0000</span>
+        </div>
+        <div class="rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col gap-1">
+          <span class="font-sans text-[11px] uppercase tracking-[0.18em] text-zinc-300/85">Payment Method</span>
+          <span id="co-rec-method" class="font-sans text-sm font-semibold text-white">bKash</span>
+        </div>
+        <div class="rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col gap-1">
+          <span class="font-sans text-[11px] uppercase tracking-[0.18em] text-zinc-300/85">Transaction ID</span>
+          <span id="co-rec-trx" class="font-mono text-sm font-semibold text-white uppercase tracking-wider">-</span>
+        </div>
+        <div class="rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col gap-1">
+          <span class="font-sans text-[11px] uppercase tracking-[0.18em] text-zinc-300/85">Total Paid</span>
+          <span id="co-rec-total" class="font-sans text-sm font-semibold text-white tabular-nums">&#2547;0</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-white/[0.12] bg-black/35 p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.1] pb-3">
+          <span class="font-sans text-[11px] uppercase tracking-[0.18em] text-zinc-300/85">Delivery Address</span>
+          <span id="co-rec-recipient" class="font-sans text-[13px] font-medium text-zinc-100"></span>
+        </div>
+        <div id="co-rec-items" class="flex flex-col gap-1.5 font-sans text-xs text-zinc-200 tabular-nums"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center sm:justify-between gap-3 pt-1">
+        <button
+          type="button"
+          id="co-rec-copy-btn"
+          class="min-h-11 px-5 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.14] font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-100 hover:text-white transition-colors cursor-pointer"
+        >
+          Copy Order Summary
+        </button>
+
+        <button
+          type="button"
+          id="co-rec-done-btn"
+          class="min-h-11 px-7 rounded-full bg-white text-black hover:bg-zinc-100 font-sans font-semibold text-sm tracking-[0.03em] shadow-[0_0_24px_rgba(255,255,255,0.16)] transition-colors cursor-pointer"
+        >
+          Continue Exploring
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Smoked Optical Crystal Shell */
+  .co-glass-shell {
+    background: linear-gradient(155deg, rgba(22, 22, 30, 0.62) 0%, rgba(10, 10, 15, 0.72) 55%, rgba(16, 16, 24, 0.66) 100%);
+    backdrop-filter: blur(40px) saturate(175%);
+    -webkit-backdrop-filter: blur(40px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+      0 32px 90px -12px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Pointer-Tracked Specular Glass Sheen */
+  .co-glass-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(
+      520px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(255, 255, 255, 0.08),
+      transparent 60%
+    );
+  }
+
+  /* Sliding Liquid-Glass Segmented Pill Thumb */
+  .co-seg-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 4px 16px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    pointer-events: none;
+    transform: translate3d(0%, 0, 0);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Dynamic Payment-Reactive Ambient Orbs (Strictly GPU Transform/Opacity; Paused When Modal Hidden) */
+  .co-liquid-orb {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+    transition: background 700ms ease;
+    animation-play-state: paused;
+  }
+
+  .co-orb-1 {
+    top: 6%;
+    left: 12%;
+    width: min(56vw, 480px);
+    height: min(56vw, 480px);
+    filter: blur(95px);
+    opacity: 0.32;
+    animation: coOrbDriftA 14s ease-in-out infinite alternate paused;
+  }
+
+  .co-orb-2 {
+    bottom: 8%;
+    right: 10%;
+    width: min(60vw, 540px);
+    height: min(60vw, 540px);
+    filter: blur(110px);
+    opacity: 0.28;
+    animation: coOrbDriftB 18s ease-in-out infinite alternate paused;
+  }
+
+  .co-orb-3 {
+    top: 42%;
+    left: 44%;
+    width: min(46vw, 400px);
+    height: min(46vw, 400px);
+    filter: blur(88px);
+    opacity: 0.34;
+    animation: coOrbDriftC 22s ease-in-out infinite alternate paused;
+  }
+
+  #checkout-modal[aria-hidden='false'] .co-liquid-orb {
+    animation-play-state: running;
+  }
+
+  #checkout-modal[data-method='bkash'] .co-orb-1 {
+    background: radial-gradient(circle, #e2136e 0%, rgba(226, 19, 110, 0) 70%);
+  }
+  #checkout-modal[data-method='bkash'] .co-orb-2 {
+    background: radial-gradient(circle, #a5b4fc 0%, rgba(165, 180, 252, 0) 70%);
+  }
+  #checkout-modal[data-method='bkash'] .co-orb-3 {
+    background: radial-gradient(circle, #6366f1 0%, rgba(99, 102, 241, 0) 70%);
+  }
+
+  #checkout-modal[data-method='nagad'] .co-orb-1 {
+    background: radial-gradient(circle, #f6921e 0%, rgba(246, 146, 30, 0) 70%);
+  }
+  #checkout-modal[data-method='nagad'] .co-orb-2 {
+    background: radial-gradient(circle, #e6cfa8 0%, rgba(230, 207, 168, 0) 70%);
+  }
+  #checkout-modal[data-method='nagad'] .co-orb-3 {
+    background: radial-gradient(circle, #b45309 0%, rgba(180, 83, 9, 0) 70%);
+  }
+
+  /* Interactive Frosted Liquid Glass Payment Pass */
+  .co-payment-pass {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    background: linear-gradient(
+      135deg,
+      rgba(226, 19, 110, 0.14) 0%,
+      rgba(12, 12, 18, 0.65) 55%,
+      rgba(165, 180, 252, 0.08) 100%
+    );
+    transition: background 500ms ease, border-color 400ms ease;
+  }
+
+  #checkout-modal[data-method='nagad'] .co-payment-pass {
+    background: linear-gradient(
+      135deg,
+      rgba(246, 146, 30, 0.14) 0%,
+      rgba(12, 12, 18, 0.65) 55%,
+      rgba(230, 207, 168, 0.08) 100%
+    );
+  }
+
+  /* Subtle Diagonal Gloss Sweep on Primary CTA */
+  .co-liquid-cta::after {
+    content: "";
+    position: absolute;
+    inset: -30% auto -30% -60%;
+    width: 45%;
+    transform: skewX(-24deg) translate3d(0, 0, 0);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .co-liquid-cta:hover::after {
+    transform: skewX(-24deg) translate3d(380%, 0, 0);
+  }
+
+  @keyframes coOrbDriftA {
+    0% {
+      transform: translate3d(-4%, -3%, 0) scale(0.95);
+    }
+    50% {
+      transform: translate3d(8%, 6%, 0) scale(1.07);
+    }
+    100% {
+      transform: translate3d(-2%, 9%, 0) scale(0.98);
+    }
+  }
+
+  @keyframes coOrbDriftB {
+    0% {
+      transform: translate3d(4%, 4%, 0) scale(1.02);
+    }
+    50% {
+      transform: translate3d(-9%, -5%, 0) scale(0.94);
+    }
+    100% {
+      transform: translate3d(6%, -7%, 0) scale(1.08);
+    }
+  }
+
+  @keyframes coOrbDriftC {
+    0% {
+      transform: translate3d(-50%, -50%, 0) scale(0.92);
+    }
+    50% {
+      transform: translate3d(-42%, -56%, 0) scale(1.08);
+    }
+    100% {
+      transform: translate3d(-56%, -44%, 0) scale(0.96);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .co-liquid-orb {
+      animation: none !important;
+    }
+    .co-seg-thumb,
+    .co-liquid-cta::after {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+
+  const VTEN_PAYMENT_CONFIG = {
+    bkash: {
+      label: 'bKash',
+      accountType: 'Send Money (Personal)',
+      number: '01700-000000', // Replace with official VTEN bKash number
+      accent: '#E2136E'
+    },
+    nagad: {
+      label: 'Nagad',
+      accountType: 'Send Money (Personal)',
+      number: '01700-000000', // Replace with official VTEN Nagad number
+      accent: '#F6921E'
+    },
+    delivery: {
+      insideDhaka: { label: 'Inside Dhaka', fee: 80 },
+      outsideDhaka: { label: 'Outside Dhaka', fee: 150 }
+    }
+  };
+
+  type PaymentKey = 'bkash' | 'nagad';
+  type DeliveryKey = 'insideDhaka' | 'outsideDhaka';
+  type FieldKey = 'name' | 'phone' | 'address' | 'sender' | 'trx';
+
+  interface ProductItem {
+    id: string;
+    name: string;
+    price: number;
+    frontImage: string;
+  }
+
+  interface CartEntry {
+    id: string;
+    size: string;
+    quantity: number;
+  }
+
+  interface RawCartEntry {
+    id?: unknown;
+    size?: unknown;
+    quantity?: unknown;
+    qty?: unknown;
+  }
+
+  function initCheckoutModal() {
+    const modal = document.getElementById('checkout-modal');
+    const liquidBackdrop = document.getElementById('co-liquid-backdrop');
+    const card = document.getElementById('checkout-card');
+    const closeBtn = document.getElementById('checkout-close-btn');
+    const form = document.getElementById('checkout-form') as HTMLFormElement | null;
+    const successView = document.getElementById('checkout-success-view');
+
+    if (!modal || !card || !form) return;
+
+    const STORAGE_KEY = 'vten_cart_v1';
+    const ORDERS_KEY = 'vten_orders';
+    const CONFIG_KEY = 'vten_payment_config';
+    const MAX_ITEM_QTY = 10;
+    const BD_MOBILE_RE = /^01[3-9]\d{8}$/;
+    const products: ProductItem[] = JSON.parse(modal.dataset.products || '[]');
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+
+    function cloneDefaultConfig() {
+      return {
+        bkash: { ...VTEN_PAYMENT_CONFIG.bkash },
+        nagad: { ...VTEN_PAYMENT_CONFIG.nagad },
+        delivery: {
+          insideDhaka: { ...VTEN_PAYMENT_CONFIG.delivery.insideDhaka },
+          outsideDhaka: { ...VTEN_PAYMENT_CONFIG.delivery.outsideDhaka },
+        },
+      };
+    }
+
+    let liveConfig = cloneDefaultConfig();
+
+    function loadLiveConfig() {
+      const merged = cloneDefaultConfig();
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.bkash && typeof parsed.bkash === 'object') {
+              if (typeof parsed.bkash.number === 'string' && parsed.bkash.number.trim()) {
+                merged.bkash.number = parsed.bkash.number.trim();
+              }
+              if (typeof parsed.bkash.accountType === 'string' && parsed.bkash.accountType.trim()) {
+                merged.bkash.accountType = parsed.bkash.accountType.trim();
+              }
+            }
+            if (parsed.nagad && typeof parsed.nagad === 'object') {
+              if (typeof parsed.nagad.number === 'string' && parsed.nagad.number.trim()) {
+                merged.nagad.number = parsed.nagad.number.trim();
+              }
+              if (typeof parsed.nagad.accountType === 'string' && parsed.nagad.accountType.trim()) {
+                merged.nagad.accountType = parsed.nagad.accountType.trim();
+              }
+            }
+            if (parsed.delivery && typeof parsed.delivery === 'object') {
+              const inFee = Number(parsed.delivery.insideDhaka?.fee);
+              if (Number.isFinite(inFee) && inFee >= 0) merged.delivery.insideDhaka.fee = Math.round(inFee);
+              const outFee = Number(parsed.delivery.outsideDhaka?.fee);
+              if (Number.isFinite(outFee) && outFee >= 0) merged.delivery.outsideDhaka.fee = Math.round(outFee);
+            }
+          }
+        }
+      } catch {
+        // Fallback silently to default VTEN_PAYMENT_CONFIG
+      }
+      liveConfig = merged;
+      if (insideFeeEl) insideFeeEl.textContent = formatBDT(liveConfig.delivery.insideDhaka.fee);
+      if (outsideFeeEl) outsideFeeEl.textContent = formatBDT(liveConfig.delivery.outsideDhaka.fee);
+    }
+
+    const itemsListEl = document.getElementById('co-items-list');
+    const itemCountEl = document.getElementById('co-item-count');
+    const subtotalEl = document.getElementById('co-subtotal');
+    const deliveryLabelEl = document.getElementById('co-delivery-label');
+    const deliveryFeeEl = document.getElementById('co-delivery-fee');
+    const totalEl = document.getElementById('co-total');
+    const submitTotalEl = document.getElementById('co-submit-total');
+    const insideFeeEl = document.getElementById('co-zone-inside-fee');
+    const outsideFeeEl = document.getElementById('co-zone-outside-fee');
+    const zoneInsideBtn = document.getElementById('co-zone-inside');
+    const zoneOutsideBtn = document.getElementById('co-zone-outside');
+    const zoneThumb = document.getElementById('co-zone-thumb');
+
+    const methodBkashBtn = document.getElementById('co-method-bkash');
+    const methodNagadBtn = document.getElementById('co-method-nagad');
+    const methodThumb = document.getElementById('co-method-thumb');
+
+    const passDotEl = document.getElementById('co-pass-dot');
+    const passProviderEl = document.getElementById('co-pass-provider');
+    const passAccountTypeEl = document.getElementById('co-pass-account-type');
+    const payNumberEl = document.getElementById('co-pay-number');
+    const passAmountEl = document.getElementById('co-pass-amount');
+    const senderLabelEl = document.getElementById('co-sender-label');
+    const copyNumberBtn = document.getElementById('co-copy-number-btn');
+    const errorMsgEl = document.getElementById('co-error-msg');
+
+    const nameInput = document.getElementById('co-name') as HTMLInputElement | null;
+    const phoneInput = document.getElementById('co-phone') as HTMLInputElement | null;
+    const addressInput = document.getElementById('co-address') as HTMLTextAreaElement | null;
+    const senderInput = document.getElementById('co-sender-number') as HTMLInputElement | null;
+    const trxInput = document.getElementById('co-trxid') as HTMLInputElement | null;
+
+    const fieldErrors: Record<FieldKey, HTMLElement | null> = {
+      name: modal.querySelector('[data-co-err="name"]'),
+      phone: modal.querySelector('[data-co-err="phone"]'),
+      address: modal.querySelector('[data-co-err="address"]'),
+      sender: modal.querySelector('[data-co-err="sender"]'),
+      trx: modal.querySelector('[data-co-err="trx"]'),
+    };
+
+    const recRefEl = document.getElementById('co-rec-ref');
+    const recMethodEl = document.getElementById('co-rec-method');
+    const recTrxEl = document.getElementById('co-rec-trx');
+    const recTotalEl = document.getElementById('co-rec-total');
+    const recRecipientEl = document.getElementById('co-rec-recipient');
+    const recItemsEl = document.getElementById('co-rec-items');
+    const recCopyBtn = document.getElementById('co-rec-copy-btn');
+    const recDoneBtn = document.getElementById('co-rec-done-btn');
+
+    let selectedZone: DeliveryKey = 'insideDhaka';
+    let selectedMethod: PaymentKey = 'bkash';
+    let isOpen = false;
+    let modalSessionId = 0;
+    let lastFocused: HTMLElement | null = null;
+    let lastReceiptText = '';
+    let copyTimer: number | undefined;
+
+    loadLiveConfig();
+
+    function normalizeBdPhone(raw: string): string {
+      const digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('8801') && digits.length === 13) return digits.slice(2);
+      return digits;
+    }
+
+    function readNormalizedCart(): CartEntry[] {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+
+        const merged = new Map<string, CartEntry>();
+        parsed.forEach((item) => {
+          if (!item || typeof item !== 'object') return;
+          const rawEntry = item as RawCartEntry;
+          const id = typeof rawEntry.id === 'string' ? rawEntry.id : '';
+          if (!id || !productMap.has(id)) return;
+          const rawSize = typeof rawEntry.size === 'string' && rawEntry.size.trim() ? rawEntry.size.trim() : 'L';
+          const size = rawSize === 'XXL' ? 'XL' : rawSize;
+          const num = Number(rawEntry.quantity ?? rawEntry.qty ?? 1);
+          const quantity = Math.min(MAX_ITEM_QTY, Math.max(1, Number.isFinite(num) ? Math.floor(num) : 1));
+          const key = `${id}::${size}`;
+          const prev = merged.get(key);
+          if (prev) {
+            prev.quantity = Math.min(MAX_ITEM_QTY, prev.quantity + quantity);
+          } else {
+            merged.set(key, { id, size, quantity });
+          }
+        });
+        return Array.from(merged.values());
+      } catch {
+        return [];
+      }
+    }
+
+    function calculateTotals(entries: CartEntry[]) {
+      const totalQty = entries.reduce((acc, item) => acc + item.quantity, 0);
+      const subtotal = entries.reduce((acc, item) => {
+        const prod = productMap.get(item.id);
+        return acc + (prod ? prod.price * item.quantity : 0);
+      }, 0);
+      const zoneCfg = liveConfig.delivery[selectedZone];
+      const deliveryFee = entries.length > 0 ? zoneCfg.fee : 0;
+      const total = subtotal + deliveryFee;
+      return { totalQty, subtotal, zoneCfg, deliveryFee, total };
+    }
+
+    function updateMethodUI() {
+      const cfg = liveConfig[selectedMethod];
+      const isNagad = selectedMethod === 'nagad';
+
+      modal?.setAttribute('data-method', selectedMethod);
+      if (methodThumb) {
+        methodThumb.style.transform = isNagad ? 'translate3d(100%, 0, 0)' : 'translate3d(0%, 0, 0)';
+      }
+
+      methodBkashBtn?.setAttribute('aria-checked', String(!isNagad));
+      methodNagadBtn?.setAttribute('aria-checked', String(isNagad));
+      const bkText = methodBkashBtn?.querySelector('span:last-child');
+      const ngText = methodNagadBtn?.querySelector('span:last-child');
+      bkText?.classList.toggle('text-white', !isNagad);
+      bkText?.classList.toggle('text-zinc-300', isNagad);
+      ngText?.classList.toggle('text-white', isNagad);
+      ngText?.classList.toggle('text-zinc-300', !isNagad);
+
+      if (passDotEl) {
+        passDotEl.style.backgroundColor = cfg.accent;
+        passDotEl.style.boxShadow = `0 0 10px ${cfg.accent}`;
+      }
+      if (passProviderEl) passProviderEl.textContent = cfg.label;
+      if (passAccountTypeEl) passAccountTypeEl.textContent = cfg.accountType.toUpperCase().replace(' (', ' · ').replace(')', '');
+      if (payNumberEl) payNumberEl.textContent = cfg.number;
+      if (senderLabelEl) senderLabelEl.textContent = `Sender ${cfg.label} Number *`;
+      if (copyNumberBtn) copyNumberBtn.textContent = 'COPY';
+    }
+
+    function updateZoneUI() {
+      const isOutside = selectedZone === 'outsideDhaka';
+      if (zoneThumb) {
+        zoneThumb.style.transform = isOutside ? 'translate3d(100%, 0, 0)' : 'translate3d(0%, 0, 0)';
+      }
+
+      zoneInsideBtn?.setAttribute('aria-checked', String(!isOutside));
+      zoneOutsideBtn?.setAttribute('aria-checked', String(isOutside));
+
+      const inTitle = zoneInsideBtn?.querySelector('span:first-child');
+      const inFee = zoneInsideBtn?.querySelector('span:last-child');
+      const outTitle = zoneOutsideBtn?.querySelector('span:first-child');
+      const outFee = zoneOutsideBtn?.querySelector('span:last-child');
+
+      inTitle?.classList.toggle('text-white', !isOutside);
+      inTitle?.classList.toggle('text-zinc-300', isOutside);
+      inFee?.classList.toggle('text-zinc-200', !isOutside);
+      inFee?.classList.toggle('text-zinc-400', isOutside);
+
+      outTitle?.classList.toggle('text-white', isOutside);
+      outTitle?.classList.toggle('text-zinc-300', !isOutside);
+      outFee?.classList.toggle('text-zinc-200', isOutside);
+      outFee?.classList.toggle('text-zinc-400', !isOutside);
+    }
+
+    function renderSummary() {
+      const entries = readNormalizedCart();
+      const { totalQty, subtotal, zoneCfg, deliveryFee, total } = calculateTotals(entries);
+
+      if (itemCountEl) itemCountEl.textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+      if (subtotalEl) subtotalEl.textContent = formatBDT(subtotal);
+      if (deliveryLabelEl) deliveryLabelEl.textContent = `Delivery (${zoneCfg.label})`;
+      if (deliveryFeeEl) deliveryFeeEl.textContent = formatBDT(deliveryFee);
+      if (totalEl) totalEl.textContent = formatBDT(total);
+      if (passAmountEl) passAmountEl.textContent = formatBDT(total);
+      if (submitTotalEl) submitTotalEl.textContent = formatBDT(total);
+
+      if (itemsListEl) {
+        itemsListEl.replaceChildren();
+        if (entries.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'font-sans text-xs text-zinc-300 py-4';
+          empty.textContent = 'Your cart is empty. Add items before checking out.';
+          itemsListEl.appendChild(empty);
+        } else {
+          entries.forEach((entry) => {
+            const prod = productMap.get(entry.id);
+            if (!prod) return;
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3 p-2.5 rounded-xl border border-white/[0.1] bg-black/35';
+
+            const thumb = document.createElement('div');
+            thumb.className = 'w-11 h-14 rounded-lg bg-black/50 border border-white/[0.1] flex items-center justify-center p-1 shrink-0';
+            const img = document.createElement('img');
+            img.src = prod.frontImage;
+            img.alt = prod.name;
+            img.className = 'max-w-full max-h-full w-auto h-auto object-contain';
+            thumb.appendChild(img);
+
+            const mid = document.createElement('div');
+            mid.className = 'flex-1 min-w-0';
+            const title = document.createElement('p');
+            title.className = 'font-display text-[12px] font-semibold uppercase tracking-[0.06em] text-zinc-50 truncate';
+            title.textContent = prod.name;
+            const badge = document.createElement('span');
+            badge.className = 'inline-flex items-center mt-1 px-2 py-0.5 rounded-full border border-white/15 bg-white/[0.04] font-sans text-[11px] font-medium text-zinc-200 tabular-nums';
+            badge.textContent = `Size ${entry.size} · × ${entry.quantity}`;
+            mid.append(title, badge);
+
+            const lineTotal = document.createElement('span');
+            lineTotal.className = 'font-sans text-[13px] font-semibold text-white tabular-nums shrink-0';
+            lineTotal.textContent = formatBDT(prod.price * entry.quantity);
+
+            row.append(thumb, mid, lineTotal);
+            itemsListEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function setFieldError(key: FieldKey, msg: string | null) {
+      const errEl = fieldErrors[key];
+      if (!errEl) return;
+      if (msg) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function clearAllErrors() {
+      (Object.keys(fieldErrors) as FieldKey[]).forEach((k) => setFieldError(k, null));
+      if (errorMsgEl) {
+        errorMsgEl.textContent = '';
+        errorMsgEl.classList.add('hidden');
+      }
+    }
+
+    function showGeneralError(msg: string) {
+      if (!errorMsgEl) return;
+      errorMsgEl.textContent = msg;
+      errorMsgEl.classList.remove('hidden');
+    }
+
+    function buildOrderId(): string {
+      const now = new Date();
+      const y = String(now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const rand = String(Math.floor(1000 + Math.random() * 9000));
+      return `VTEN-${y}${m}${d}-${rand}`;
+    }
+
+    function submitVtenOrder() {
+      clearAllErrors();
+
+      const entries = readNormalizedCart();
+      if (entries.length === 0) {
+        showGeneralError('Your cart is empty. Add a piece before placing an order.');
+        return false;
+      }
+
+      const name = (nameInput?.value || '').trim();
+      const rawPhone = (phoneInput?.value || '').trim();
+      const phone = normalizeBdPhone(rawPhone);
+      const address = (addressInput?.value || '').trim();
+      const rawSender = (senderInput?.value || '').trim();
+      const senderNumber = normalizeBdPhone(rawSender);
+      const trxId = (trxInput?.value || '').trim().toUpperCase();
+      if (trxInput) trxInput.value = trxId;
+
+      let firstInvalid: HTMLElement | null = null;
+
+      if (name.length < 2) {
+        setFieldError('name', 'Please enter your full name.');
+        firstInvalid ||= nameInput;
+      }
+      if (!BD_MOBILE_RE.test(phone)) {
+        setFieldError('phone', 'Enter a valid 11-digit BD number (013–019XXXXXXXX).');
+        firstInvalid ||= phoneInput;
+      }
+      if (address.length < 6) {
+        setFieldError('address', 'Enter full delivery address (house, road, area, district).');
+        firstInvalid ||= addressInput;
+      }
+      if (!BD_MOBILE_RE.test(senderNumber)) {
+        setFieldError('sender', `Enter valid ${liveConfig[selectedMethod].label} wallet number (01XXXXXXXXX).`);
+        firstInvalid ||= senderInput;
+      }
+      if (!/^[A-Z0-9]{5,24}$/.test(trxId)) {
+        setFieldError('trx', 'Enter a valid Transaction ID (5–24 alphanumeric chars).');
+        firstInvalid ||= trxInput;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return false;
+      }
+
+      const { subtotal, zoneCfg, deliveryFee, total } = calculateTotals(entries);
+      const orderId = buildOrderId();
+      const activeMethodCfg = liveConfig[selectedMethod];
+      const methodLabel = activeMethodCfg.label;
+
+      const itemsSummary = entries.map((entry) => {
+        const prod = productMap.get(entry.id);
+        const unitPrice = prod?.price || 0;
+        return {
+          id: entry.id,
+          name: prod?.name || entry.id,
+          size: entry.size,
+          quantity: entry.quantity,
+          unitPrice,
+          lineTotal: unitPrice * entry.quantity,
+        };
+      });
+
+      const orderRecord = {
+        orderId,
+        status: 'pending_verification',
+        createdAt: new Date().toISOString(),
+        customer: { name, phone, address },
+        deliveryZone: zoneCfg.label,
+        deliveryFee,
+        subtotal,
+        total,
+        payment: {
+          method: methodLabel,
+          accountType: activeMethodCfg.accountType,
+          receiverNumber: activeMethodCfg.number,
+          senderNumber,
+          trxId,
+        },
+        items: itemsSummary,
+      };
+
+      try {
+        const existingRaw = localStorage.getItem(ORDERS_KEY);
+        const existingOrders = existingRaw ? JSON.parse(existingRaw) : [];
+        const nextOrders = Array.isArray(existingOrders) ? [orderRecord, ...existingOrders].slice(0, 20) : [orderRecord];
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(nextOrders));
+      } catch {
+        // Ignore storage write issues
+      }
+
+      if (recRefEl) recRefEl.textContent = orderId;
+      if (recMethodEl) recMethodEl.textContent = `${methodLabel} (${senderNumber})`;
+      if (recTrxEl) recTrxEl.textContent = trxId;
+      if (recTotalEl) recTotalEl.textContent = formatBDT(total);
+      if (recRecipientEl) recRecipientEl.textContent = `${name} · ${phone} · ${address} (${zoneCfg.label})`;
+
+      if (recItemsEl) {
+        recItemsEl.replaceChildren();
+        itemsSummary.forEach((it) => {
+          const line = document.createElement('div');
+          line.className = 'flex items-center justify-between gap-3';
+          const left = document.createElement('span');
+          left.textContent = `${it.name} (Size ${it.size}) × ${it.quantity}`;
+          const right = document.createElement('span');
+          right.className = 'text-white font-semibold';
+          right.textContent = formatBDT(it.lineTotal);
+          line.append(left, right);
+          recItemsEl.appendChild(line);
+        });
+      }
+
+      lastReceiptText = [
+        `VTEN ORDER ${orderId}`,
+        `Customer: ${name} (${phone})`,
+        `Address: ${address} [${zoneCfg.label}]`,
+        `Payment: ${methodLabel} | Sender: ${senderNumber} | TrxID: ${trxId}`,
+        `Items:\n${itemsSummary.map((i) => `- ${i.name} (Size ${i.size}) x ${i.quantity} = ${formatBDT(i.lineTotal)}`).join('\n')}`,
+        `Subtotal: ${formatBDT(subtotal)} | Delivery: ${formatBDT(deliveryFee)} | Total: ${formatBDT(total)}`,
+      ].join('\n');
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      } catch {
+        // Ignore storage issues
+      }
+      window.dispatchEvent(new CustomEvent('vten:cart-cleared'));
+      form.reset();
+
+      form.classList.add('hidden');
+      successView?.classList.remove('hidden');
+      successView?.classList.add('flex');
+      card.scrollTop = 0;
+      return true;
+    }
+
+    function openCheckout() {
+      if (!modal || !card || !form) return;
+      lastFocused = document.activeElement as HTMLElement | null;
+
+      loadLiveConfig();
+      clearAllErrors();
+      form.classList.remove('hidden');
+      successView?.classList.add('hidden');
+      successView?.classList.remove('flex');
+      updateZoneUI();
+      updateMethodUI();
+      renderSummary();
+
+      isOpen = true;
+      const sessionId = ++modalSessionId;
+      modal.inert = false;
+      modal.classList.remove('hidden', 'pointer-events-none');
+      modal.classList.add('flex', 'pointer-events-auto');
+      modal.setAttribute('aria-hidden', 'false');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      gsap.killTweensOf([modal, card]);
+      gsap.set(modal, { opacity: 0 });
+      gsap.set(card, { opacity: 0, scale: 0.96, y: 10 });
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!isOpen || modalSessionId !== sessionId) return;
+          gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+          gsap.to(card, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' });
+        });
+      });
+
+      window.setTimeout(() => nameInput?.focus(), 70);
+    }
+
+    function closeCheckout() {
+      if (!isOpen || !modal || !card) return;
+      isOpen = false;
+      const closeSessionId = ++modalSessionId;
+      modal.inert = true;
+      modal.classList.add('pointer-events-none');
+      modal.classList.remove('pointer-events-auto');
+
+      gsap.killTweensOf([modal, card]);
+      gsap.to(card, { opacity: 0, scale: 0.96, y: 10, duration: 0.18, ease: 'power2.in' });
+      gsap.to(modal, {
+        opacity: 0,
+        duration: 0.18,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (isOpen || modalSessionId !== closeSessionId) return;
+          modal.setAttribute('aria-hidden', 'true');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+          lastFocused?.focus();
+        },
+      });
+    }
+
+    // Pointer-Tracked Specular Glass Sheen on Desktop
+    card.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch' || !isOpen) return;
+        const rect = card.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+        card.style.setProperty('--my', `${y.toFixed(1)}%`);
+      },
+      { passive: true }
+    );
+
+    // Delivery Zone Events
+    [zoneInsideBtn, zoneOutsideBtn].forEach((btn) => {
+      btn?.addEventListener('click', () => {
+        const key = btn.dataset.coZone as DeliveryKey | undefined;
+        if (!key || !liveConfig.delivery[key]) return;
+        selectedZone = key;
+        updateZoneUI();
+        renderSummary();
+      });
+    });
+
+    // Payment Method Events
+    [methodBkashBtn, methodNagadBtn].forEach((btn) => {
+      btn?.addEventListener('click', () => {
+        const key = btn.dataset.coMethod as PaymentKey | undefined;
+        if (!key || !liveConfig[key]) return;
+        selectedMethod = key;
+        updateMethodUI();
+      });
+    });
+
+    // One-tap Copy Wallet Number
+    copyNumberBtn?.addEventListener('click', async () => {
+      const digits = liveConfig[selectedMethod].number.replace(/[^0-9+]/g, '');
+      try {
+        await navigator.clipboard.writeText(digits);
+        copyNumberBtn.textContent = 'COPIED ✓';
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          if (copyNumberBtn) copyNumberBtn.textContent = 'COPY';
+        }, 1800);
+      } catch {
+        copyNumberBtn.textContent = digits;
+      }
+    });
+
+    // Clear per-field error on input + auto-uppercase TrxID
+    nameInput?.addEventListener('input', () => setFieldError('name', null));
+    phoneInput?.addEventListener('input', () => setFieldError('phone', null));
+    addressInput?.addEventListener('input', () => setFieldError('address', null));
+    senderInput?.addEventListener('input', () => setFieldError('sender', null));
+    trxInput?.addEventListener('input', () => {
+      trxInput.value = trxInput.value.toUpperCase();
+      setFieldError('trx', null);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitVtenOrder();
+    });
+
+    recCopyBtn?.addEventListener('click', async () => {
+      if (!lastReceiptText) return;
+      try {
+        await navigator.clipboard.writeText(lastReceiptText);
+        recCopyBtn.textContent = 'COPIED ✓';
+        window.setTimeout(() => {
+          if (recCopyBtn) recCopyBtn.textContent = 'Copy Order Summary';
+        }, 1800);
+      } catch {
+        // Ignore clipboard failure
+      }
+    });
+
+    recDoneBtn?.addEventListener('click', closeCheckout);
+    closeBtn?.addEventListener('click', closeCheckout);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target === liquidBackdrop) closeCheckout();
+    });
+
+    window.addEventListener('vten:open-checkout', openCheckout);
+    window.addEventListener('storage', (e) => {
+      if (e.key === CONFIG_KEY && isOpen) {
+        loadLiveConfig();
+        updateMethodUI();
+        renderSummary();
+      }
+    });
+
+    // Capture-phase Escape ensures CheckoutModal closes cleanly without closing underlying modals
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          closeCheckout();
+        }
+      },
+      true
+    );
+  }
+
+  initCheckoutModal();
+</script>

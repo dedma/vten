@@ -1,0 +1,101 @@
+---
+const reviews = [
+  {
+    handle: '@rafi.dhk',
+    location: 'Dhaka',
+    item: 'Black Gothic Castle Tee',
+    quote: '280 GSM weight feels heavy straight out the bag. Boxy drop shoulder sits clean without clinging.',
+  },
+  {
+    handle: '@zarif_09',
+    location: 'Chattogram',
+    item: 'One of One Butterfly Long-Sleeve',
+    quote: 'Sleeve calligraphy and silver butterfly print hit crazy under street lights. Zero cracking after wash.',
+  },
+  {
+    handle: '@nabiha.v',
+    location: 'Dhaka',
+    item: 'Bone Gothic Arch Tee',
+    quote: 'Zero see-through on the bone-white fabric and the gothic spire ink pops crisp at night.',
+  },
+  {
+    handle: '@taimur.x',
+    location: 'Sylhet',
+    item: 'Black Fallen Angel Tee',
+    quote: 'Ordered XL for an oversized drape—collar ribbing stays tight and the angel print turns heads.',
+  },
+  {
+    handle: '@arafat.stl',
+    location: 'Narayanganj',
+    item: 'Desire Blood Rose Long-Sleeve',
+    quote: 'Crimson thorns against the crisp white long-sleeve hits different. Best local streetwear drop in BD.',
+  },
+  {
+    handle: '@saadman_k',
+    location: 'Dhaka',
+    item: 'Black Gothic Castle Tee',
+    quote: 'Fast WhatsApp confirmation and clean packaging. Literally wears like a luxury archive piece.',
+  },
+];
+
+const loopReviews = [...reviews, ...reviews];
+---
+
+<section id="reviews" class="relative z-10 bg-[#050507] border-t border-white/10 py-16 lg:py-22 overflow-hidden">
+  <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 xl:px-16 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <p class="text-[11px] uppercase tracking-[0.26em] text-white/50 mb-2">
+        Street Proof
+      </p>
+      <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-none">
+        Reviews 2.0
+      </h2>
+    </div>
+    <p class="text-xs sm:text-sm text-white/55 tracking-wide">
+      Verified VTEN wearers across Bangladesh · IG Highlights Archive
+    </p>
+  </div>
+
+  <!-- Infinite Horizontal GPU Marquee -->
+  <div class="vten-marquee-wrap relative w-full overflow-hidden">
+    <!-- Subtle left/right edge fade -->
+    <div
+      aria-hidden="true"
+      class="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-20 z-10 bg-gradient-to-r from-[#050507] to-transparent"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-20 z-10 bg-gradient-to-l from-[#050507] to-transparent"
+    ></div>
+
+    <div class="vten-marquee-track flex gap-4 sm:gap-6 w-max px-4">
+      {
+        loopReviews.map((rev, idx) => (
+          <article
+            aria-hidden={idx >= reviews.length ? 'true' : undefined}
+            class="w-[290px] sm:w-[340px] shrink-0 rounded-xl border border-white/10 bg-[#0b0c10] p-5 sm:p-6 flex flex-col justify-between gap-5"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] uppercase tracking-[0.18em] text-white/55">
+                  {rev.item}
+                </span>
+                <span class="text-xs tracking-widest text-white/85" aria-label="5 out of 5 stars">
+                  ★★★★★
+                </span>
+              </div>
+              <p class="text-sm leading-relaxed text-white/85">
+                “{rev.quote}”
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs">
+              <span class="font-semibold text-white">{rev.handle}</span>
+              <span class="text-white/50">{rev.location} · Verified</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

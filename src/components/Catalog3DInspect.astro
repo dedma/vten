@@ -1,0 +1,1497 @@
+---
+import products from '../data/products.json';
+
+interface Product {
+  id: string;
+  name: string;
+  category: string;
+  headline: string;
+  tagline: string;
+  specs: string;
+  description: string;
+  price: number;
+  comparePrice?: number;
+  sizes: string[];
+  hasHanger?: boolean;
+  frontImage: string;
+  inspectImages?: string[];
+  theme: {
+    vaultColor: string;
+    bgCenter: string;
+    bgEdge: string;
+  };
+}
+
+const catalogProducts = products as Product[];
+---
+
+<div
+  id="catalog-3d-inspect"
+  data-products={JSON.stringify(catalogProducts)}
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="c3d-title"
+  class="hidden fixed inset-0 z-50 h-dvh w-full overflow-hidden bg-[#050507] opacity-0 pointer-events-none select-none flex-col justify-between pt-4 pb-5 px-6 lg:pt-18 lg:pb-8 lg:px-12"
+>
+  <!-- Dedicated Three.js 3D Canvas (RAF paused/stopped when closed) -->
+  <canvas
+    id="catalog-3d-canvas"
+    class="absolute inset-0 w-full h-full max-w-full max-h-full z-0 block cursor-pointer"
+    aria-label="3D Garment Inspection Stage"
+  ></canvas>
+
+  <!-- Subtle 35mm Film Grain Matching Hero -->
+  <div
+    aria-hidden="true"
+    class="vten-film-grain absolute inset-0 pointer-events-none z-[15] opacity-[0.04] mix-blend-overlay"
+  ></div>
+
+  <!-- Mobile Top-Right Utility Row (Wishlist + Cart only; tap dark space or press Esc to close) -->
+  <div class="relative z-20 flex items-center justify-end gap-2 lg:hidden pointer-events-none">
+    <button
+      type="button"
+      id="c3d-open-wishlist"
+      data-c3d-stagger
+      data-c3d-interactive
+      aria-label="Open wishlist"
+      class="relative min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/50 backdrop-blur-md hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer opacity-0"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      </svg>
+      <span
+        data-wishlist-count
+        style="display: none;"
+        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black font-sans text-[10px] font-bold items-center justify-center leading-none tabular-nums"
+      >
+        0
+      </span>
+    </button>
+
+    <button
+      type="button"
+      id="c3d-open-cart"
+      data-c3d-stagger
+      data-c3d-interactive
+      aria-label="Open cart"
+      class="relative min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/50 backdrop-blur-md hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer opacity-0"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="21" r="1" />
+        <circle cx="20" cy="21" r="1" />
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+      </svg>
+      <span
+        data-cart-count
+        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black font-sans text-[10px] font-bold flex items-center justify-center leading-none tabular-nums"
+      >
+        0
+      </span>
+    </button>
+  </div>
+
+  <!-- Borderless Editorial Inspector Layout (Mirrors Hero Inspect Grid) -->
+  <div class="relative z-20 flex-1 w-full flex flex-col lg:grid lg:grid-cols-[minmax(230px,28%)_1fr_minmax(130px,24%)] lg:items-center gap-3 lg:gap-6 pointer-events-none">
+    <!-- Center / Mobile Top Clear Viewport over Live 3D Garment(s) -->
+    <div class="order-1 lg:order-2 h-[41dvh] min-h-[240px] sm:h-[44dvh] lg:h-[64dvh] pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Left-Side Borderless Editorial Details (PC Left Third, Mobile Lower Half) -->
+    <div
+      data-c3d-interactive
+      class="order-2 lg:order-1 flex flex-col gap-2.5 sm:gap-3 lg:gap-3.5 w-full max-w-md lg:max-w-[300px] xl:max-w-[360px] 2xl:max-w-[420px] mx-auto lg:mx-0"
+    >
+      <p
+        id="c3d-eyebrow"
+        data-c3d-stagger
+        class="font-sans text-[11px] uppercase tracking-[0.26em] text-white/55 font-medium tabular-nums opacity-0"
+      ></p>
+
+      <h2
+        id="c3d-title"
+        data-c3d-stagger
+        class="font-display-bold text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.6rem] uppercase text-white opacity-0"
+      ></h2>
+
+      <p
+        id="c3d-description"
+        data-c3d-stagger
+        class="text-xs sm:text-sm lg:text-[15px] leading-relaxed text-white/75 opacity-0"
+      ></p>
+
+      <p
+        id="c3d-specs"
+        data-c3d-stagger
+        class="font-sans text-[11px] uppercase tracking-[0.14em] text-white/50 tabular-nums border-l-2 border-white/25 pl-3 opacity-0"
+      ></p>
+
+      <!-- Price Row -->
+      <div data-c3d-stagger class="flex items-baseline gap-3 pt-0.5 opacity-0">
+        <span id="c3d-price" class="font-sans text-2xl sm:text-3xl lg:text-[2rem] font-medium text-white tabular-nums tracking-tight"></span>
+        <span id="c3d-compare" class="font-sans text-sm sm:text-base font-normal text-white/50 line-through tabular-nums hidden"></span>
+      </div>
+
+      <!-- M / L / XL Size Pills + Quiet Size Chart Link -->
+      <div data-c3d-stagger class="flex flex-wrap items-center gap-2.5 pt-0.5 opacity-0">
+        <div id="c3d-sizes" class="flex items-center gap-2" role="radiogroup" aria-label="Select size"></div>
+
+        <a
+          href="/size-chart"
+          class="min-h-11 px-2 inline-flex items-center font-sans text-[11px] uppercase tracking-[0.18em] text-white/75 hover:text-white underline underline-offset-4 transition-colors"
+        >
+          Size Chart
+        </a>
+      </div>
+
+      <!-- High-Contrast White Add to Cart Pill + Synced Circular Wishlist Toggle -->
+      <div data-c3d-stagger class="pt-1 flex items-center gap-3 opacity-0">
+        <button
+          type="button"
+          id="c3d-add-cart"
+          class="flex-1 lg:flex-initial min-h-12 h-12 px-8 bg-white text-[#050507] hover:bg-white/90 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+        >
+          <span id="c3d-add-label">Add to Cart &#8594;</span>
+        </button>
+
+        <button
+          type="button"
+          id="c3d-wishlist"
+          data-card-wishlist=""
+          aria-label="Save to wishlist"
+          aria-pressed="false"
+          class="min-h-12 min-w-12 w-12 h-12 rounded-full border border-white/25 bg-black/45 backdrop-blur-md hover:border-white/70 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+        >
+          <svg
+            class="w-5 h-5 transition-colors"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Third Negative Space (PC only) -->
+    <div class="hidden lg:block lg:order-3 pointer-events-none" aria-hidden="true"></div>
+  </div>
+
+  <!-- Minimal Icon-Only Circular Back Arrow Centered Higher Below Inspected Garment(s) -->
+  <div class="relative z-20 flex justify-center pb-5 sm:pb-6 lg:pb-8 pointer-events-none">
+    <button
+      type="button"
+      id="c3d-inspect-back"
+      data-c3d-stagger
+      data-c3d-interactive
+      aria-label="Back"
+      class="group min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/55 backdrop-blur-md hover:border-white/40 hover:bg-black/75 text-zinc-200 hover:text-white inline-flex items-center justify-center transition-colors duration-200 cursor-pointer opacity-0 shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+    >
+      <svg
+        class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  import * as THREE from 'three';
+  import gsap from 'gsap';
+
+  interface Catalog3DProduct {
+    id: string;
+    name: string;
+    category?: string;
+    hasHanger?: boolean;
+    tagline: string;
+    specs: string;
+    description: string;
+    price: number;
+    comparePrice?: number;
+    sizes: string[];
+    frontImage: string;
+    inspectImages?: string[];
+    theme: {
+      vaultColor: string;
+    };
+  }
+
+  interface InspectPieceSlot {
+    index: number;
+    phase: number;
+    pivot: THREE.Group;
+    clothGeo: THREE.PlaneGeometry;
+    clothMat: THREE.ShaderMaterial;
+    clothMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+    shadowGeo: THREE.PlaneGeometry;
+    shadowMat: THREE.ShaderMaterial;
+    shadowMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+    garmentTex: THREE.Texture | null;
+    shadowTex: THREE.CanvasTexture | null;
+    clothUniforms: {
+      uMap: { value: THREE.Texture | null };
+      uHasTex: { value: number };
+      uTime: { value: number };
+      uPhase: { value: number };
+      uHover: { value: number };
+      uInspect: { value: number };
+      uOpacity: { value: number };
+      uRippleBoost: { value: number };
+      uHoverUv: { value: THREE.Vector2 };
+    };
+    shadowUniforms: {
+      uMap: { value: THREE.Texture | null };
+      uHasTex: { value: number };
+      uOpacity: { value: number };
+    };
+    baseX: number;
+    baseY: number;
+    baseScale: number;
+    tiltSmooth: { x: number; y: number };
+    tiltVel: { x: number; y: number };
+    focusZ: number;
+  }
+
+  let cleanupCatalog3DGlobal: (() => void) | null = null;
+
+  function initCatalog3DInspect() {
+    cleanupCatalog3DGlobal?.();
+    cleanupCatalog3DGlobal = null;
+
+    const overlay = document.getElementById('catalog-3d-inspect');
+    let canvas = document.getElementById('catalog-3d-canvas') as HTMLCanvasElement;
+    const eyebrowEl = document.getElementById('c3d-eyebrow');
+    const titleEl = document.getElementById('c3d-title');
+    const descEl = document.getElementById('c3d-description');
+    const specsEl = document.getElementById('c3d-specs');
+    const priceEl = document.getElementById('c3d-price');
+    const compareEl = document.getElementById('c3d-compare');
+    const sizesEl = document.getElementById('c3d-sizes');
+    const addCartBtn = document.getElementById('c3d-add-cart') as HTMLButtonElement | null;
+    const addLabelEl = document.getElementById('c3d-add-label');
+    const wishlistBtn = document.getElementById('c3d-wishlist') as HTMLButtonElement | null;
+    const inspectBackBtn = document.getElementById('c3d-inspect-back') as HTMLButtonElement | null;
+    const openCartBtn = document.getElementById('c3d-open-cart');
+    const openWishlistBtn = document.getElementById('c3d-open-wishlist');
+
+    if (!overlay || !canvas) return;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    const products: Catalog3DProduct[] = JSON.parse(overlay.dataset.products || '[]');
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    const staggerEls = Array.from(overlay.querySelectorAll<HTMLElement>('[data-c3d-stagger]'));
+
+    const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+
+    let isOpen = false;
+    let isDualMode = false;
+    let isDesktop = window.innerWidth >= 1024;
+    let activeProduct: Catalog3DProduct | null = null;
+    let selectedSize = 'L';
+    let feedbackTimer: number | undefined;
+    let isDisposed = false;
+    let rafId = 0;
+    let lastFrameTime = 0;
+    let openSessionId = 0;
+    let focusedSlotIdx = 0;
+    let activeSlotOpacityUniforms: Array<{ value: number }> = [];
+    let canvasRect = { left: 0, top: 0, width: 1, height: 1 };
+
+    // Lazy WebGL state (created once on first 3D open; RAF strictly stopped when closed)
+    let renderer: THREE.WebGLRenderer | null = null;
+    let scene: THREE.Scene | null = null;
+    let camera: THREE.PerspectiveCamera | null = null;
+    let liquidUniforms: {
+      uResolution: { value: THREE.Vector2 };
+      uPhasesA: { value: THREE.Vector4 };
+      uPhasesB: { value: THREE.Vector3 };
+      uDpr: { value: number };
+      uFlowPhase: { value: number };
+      uShiftOffset: { value: THREE.Vector2 };
+      uTint: { value: THREE.Color };
+      uInspectFocus: { value: number };
+      uInspectSpread: { value: number };
+      uStageCenterUv: { value: THREE.Vector2 };
+      uPointer: { value: THREE.Vector2 };
+    } | null = null;
+    let c3dPh1 = 0;
+    let c3dPh2 = 0;
+    let c3dPh3 = 0;
+    let c3dPh4 = 0;
+    let c3dPh5 = 0;
+    let c3dPh6 = 0;
+    let c3dPh7 = 0;
+    let c3dOrbitPhase = 0;
+    let c3dSweepPhase = 0;
+    let textureLoader: THREE.TextureLoader | null = null;
+    let maxAniso = 4;
+
+    const slots: InspectPieceSlot[] = [];
+    const currentTintColor = new THREE.Color('#F8FAFC');
+    const targetTintColor = new THREE.Color('#F8FAFC');
+
+    // Global pointer/drag tilt targets
+    const raycaster = new THREE.Raycaster();
+    const raycastMeshes: THREE.Mesh[] = [];
+    const raycastHits: THREE.Intersection[] = [];
+    const pointerNdc = new THREE.Vector2(0, 0);
+    const tiltTarget = { x: 0, y: 0 };
+    const pointerNorm = { x: 0, y: 0 };
+    const pointerSmooth = { x: 0, y: 0 };
+    const camRig = { z: 6.2, x: 0, y: 0.05, lookX: 0, lookY: -0.05, focus: 0 };
+
+    const GARMENT_H = 2.32;
+    const BASE_ASPECT = 0.7467;
+    const SHADOW_CANVAS_SIZE = 512;
+    const SHADOW_PAD_RATIO = 0.18;
+    const SHADOW_PLANE_SIZE = GARMENT_H / (1 - SHADOW_PAD_RATIO * 2);
+    const MESH_OFFSET_Y = 0.02;
+
+    const clothVertexShader = /* glsl */ `
+      uniform float uTime;
+      uniform float uPhase;
+      uniform float uHover;
+      uniform float uInspect;
+      uniform float uRippleBoost;
+      uniform vec2 uHoverUv;
+
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying float vFold;
+
+      float clothDisplacement(vec2 uvPos) {
+        float pin = smoothstep(0.94, 0.18, uvPos.y);
+        float hemWeight = pow(max(0.0, 1.0 - uvPos.y), 1.55);
+        float amp = 0.036 + 0.014 * max(uHover, uInspect * 0.7) + uRippleBoost * 0.024;
+
+        float wave1 = sin(uvPos.x * 4.6 + uTime * 1.12 + uPhase) * amp;
+        float wave2 = cos(uvPos.y * 3.5 - uTime * 0.88 + uPhase * 0.7) * (amp * 0.68);
+        float foldCrease = sin((uvPos.x * 7.2 - uvPos.y * 2.6) + 0.9 + uPhase * 1.2) * 0.015;
+        float swayZ = sin(uTime * 0.82 + uPhase) * 0.02 * hemWeight;
+
+        float dCursor = length(uvPos - uHoverUv);
+        float hoverRipple = (uHover * 0.022 + uRippleBoost * 0.02)
+          * exp(-dCursor * dCursor * 15.0)
+          * sin(dCursor * 22.0 - uTime * 7.5);
+
+        return (wave1 + wave2 + foldCrease + swayZ + hoverRipple) * pin;
+      }
+
+      void main() {
+        vUv = uv;
+        vec3 pos = position;
+        float dz = clothDisplacement(uv);
+        pos.z += dz;
+        vFold = dz;
+
+        float eps = 0.018;
+        float dzX = clothDisplacement(uv + vec2(eps, 0.0)) - dz;
+        float dzY = clothDisplacement(uv + vec2(0.0, eps)) - dz;
+        vec3 localN = normalize(vec3(-dzX * 18.0, -dzY * 18.0, 1.0));
+        vNormalView = normalize(normalMatrix * localN);
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      }
+    `;
+
+    const clothFragmentShader = /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uHasTex;
+      uniform float uHover;
+      uniform float uInspect;
+      uniform float uOpacity;
+
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying float vFold;
+
+      void main() {
+        if (uHasTex < 0.5 || uOpacity <= 0.01) discard;
+        vec4 texel = texture2D(uMap, vUv);
+        if (texel.a < 0.01) discard;
+
+        // Raw photographic colors, crisp deep blacks & gentle natural top-to-bottom lighting falloff
+        float topToBot = mix(0.86, 1.0, smoothstep(0.05, 0.88, vUv.y));
+        vec3 N = normalize(gl_FrontFacing ? vNormalView : -vNormalView);
+        vec3 L = normalize(vec3(0.14, 0.72, 0.68));
+        vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+
+        float waveCrest = clamp(dot(N, L) - 0.55, 0.0, 1.0) * 0.06;
+        float waveSheen = pow(max(dot(N, H), 0.0), 18.0) * 0.05 * (0.65 + 0.35 * max(uHover, uInspect));
+        float foldDepth = clamp(1.0 + vFold * 0.85, 0.94, 1.05);
+
+        vec3 col = texel.rgb * (topToBot * foldDepth + waveCrest) + texel.rgb * waveSheen;
+        float edgeAlpha = smoothstep(0.04, 0.16, texel.a);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), edgeAlpha * uOpacity);
+        #include <colorspace_fragment>
+      }
+    `;
+
+    const shadowVertexShader = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const shadowFragmentShader = /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uHasTex;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      void main() {
+        if (uHasTex < 0.5 || uOpacity <= 0.005) discard;
+        float alpha = texture2D(uMap, vUv).a;
+        if (alpha < 0.005) discard;
+        gl_FragColor = vec4(0.0, 0.0, 0.0, clamp(alpha * uOpacity, 0.0, 1.0));
+      }
+    `;
+
+    function createBlurredShadowTexture(image: HTMLImageElement, maskHangerHook: boolean): THREE.CanvasTexture | null {
+      const size = SHADOW_CANVAS_SIZE;
+      const pad = size * SHADOW_PAD_RATIO;
+      const innerH = size - pad * 2;
+      const aspect = image.width / Math.max(image.height, 1);
+      const innerW = innerH * aspect;
+      const dx = (size - innerW) / 2;
+      const dy = pad;
+
+      // Canvas A: clean #000000 silhouette (mask out top ~11.5% hanger hook ONLY for hanger-mounted tops)
+      const canvasA = document.createElement('canvas');
+      canvasA.width = size;
+      canvasA.height = size;
+      const ctxA = canvasA.getContext('2d');
+      if (!ctxA) return null;
+
+      ctxA.drawImage(image, dx, dy, innerW, innerH);
+      if (maskHangerHook) {
+        ctxA.globalCompositeOperation = 'destination-out';
+        const hookErase = ctxA.createLinearGradient(0, dy, 0, dy + innerH * 0.115);
+        hookErase.addColorStop(0, 'rgba(0,0,0,1)');
+        hookErase.addColorStop(0.75, 'rgba(0,0,0,1)');
+        hookErase.addColorStop(1, 'rgba(0,0,0,0)');
+        ctxA.fillStyle = hookErase;
+        ctxA.fillRect(0, 0, size, dy + innerH * 0.12);
+      }
+
+      ctxA.globalCompositeOperation = 'source-in';
+      ctxA.fillStyle = '#000000';
+      ctxA.fillRect(0, 0, size, size);
+
+      // Canvas B: dual soft blur spread
+      const canvasB = document.createElement('canvas');
+      canvasB.width = size;
+      canvasB.height = size;
+      const ctxB = canvasB.getContext('2d');
+      if (!ctxB) return null;
+
+      ctxB.globalCompositeOperation = 'source-over';
+      ctxB.filter = 'blur(18px)';
+      ctxB.globalAlpha = 0.85;
+      ctxB.drawImage(canvasA, 0, 0);
+
+      ctxB.filter = 'blur(7px)';
+      ctxB.globalAlpha = 0.65;
+      ctxB.drawImage(canvasA, 0, 0);
+
+      const shadowTexture = new THREE.CanvasTexture(canvasB);
+      shadowTexture.colorSpace = THREE.NoColorSpace;
+      shadowTexture.minFilter = THREE.LinearFilter;
+      shadowTexture.magFilter = THREE.LinearFilter;
+      shadowTexture.generateMipmaps = false;
+      shadowTexture.needsUpdate = true;
+      return shadowTexture;
+    }
+
+    function ensureThreeStage(): boolean {
+      if (renderer && scene && camera) return true;
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvas!,
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        return false;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = window.innerWidth || 1280;
+      const height = window.innerHeight || 720;
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color('#050507');
+
+      camera = new THREE.PerspectiveCamera(42, width / Math.max(height, 1), 0.1, 45);
+      camera.position.set(0, camRig.y, camRig.z);
+      camera.lookAt(0, camRig.lookY, 0);
+
+      // 1. Original Textured Obsidian Halftone Backplane (matches GothicLiquidBg with bounded zero-drift phases)
+      liquidUniforms = {
+        uResolution: { value: new THREE.Vector2(width * dpr, height * dpr) },
+        uPhasesA: { value: new THREE.Vector4(c3dPh1, c3dPh2, c3dPh3, c3dPh4) },
+        uPhasesB: { value: new THREE.Vector3(c3dPh5, c3dPh6, c3dPh7) },
+        uDpr: { value: dpr },
+        uFlowPhase: { value: 0 },
+        uShiftOffset: { value: new THREE.Vector2(0, 0) },
+        uTint: { value: currentTintColor },
+        uInspectFocus: { value: 0.0 },
+        uInspectSpread: { value: 1.0 },
+        uStageCenterUv: { value: new THREE.Vector2(isDesktop ? 0.57 : 0.5, isDesktop ? 0.49 : 0.34) },
+        uPointer: { value: new THREE.Vector2(0, 0) },
+      };
+
+      const liquidMaterial = new THREE.ShaderMaterial({
+        uniforms: liquidUniforms,
+        depthWrite: false,
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision highp float;
+          uniform vec2 uResolution;
+          uniform vec4 uPhasesA;
+          uniform vec3 uPhasesB;
+          uniform float uDpr;
+          uniform float uFlowPhase;
+          uniform vec2 uShiftOffset;
+          uniform vec3 uTint;
+          uniform float uInspectFocus;
+          uniform float uInspectSpread;
+          uniform vec2 uStageCenterUv;
+          uniform vec2 uPointer;
+          varying vec2 vUv;
+
+          float liquidHeight(vec2 p, vec4 pa, vec3 pb, float flowX) {
+            vec2 q = vec2(
+              sin(p.x * 1.42 + p.y * 0.92 + pa.x - flowX) + 0.56 * cos(p.y * 2.05 - pa.y),
+              cos(p.x * 1.08 - p.y * 1.52 - pa.z + flowX * 0.5) + 0.56 * sin(p.x * 1.95 + pa.w - flowX)
+            );
+            vec2 r = vec2(
+              sin(p.x * 1.82 + q.x * 1.32 + pb.x - flowX),
+              cos(p.y * 1.72 + q.y * 1.32 - pb.y)
+            );
+            float f1 = sin(p.x * 1.15 + p.y * 1.38 + dot(q, vec2(0.82)) + r.x * 0.92 - flowX);
+            float f2 = cos(p.x * 0.88 - p.y * 1.58 + r.y * 1.12 - pb.z + flowX * 0.5);
+            return 0.5 + 0.31 * f1 + 0.21 * f2;
+          }
+
+          void main() {
+            vec2 screenUv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+            float aspect = uResolution.x / max(uResolution.y, 1.0);
+            float minDim = max(min(uResolution.x, uResolution.y), 1.0);
+            vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / minDim;
+            p = p * 2.15 + clamp(uShiftOffset, vec2(-0.85), vec2(0.85)) + uPointer * 0.10;
+
+            float flowX = mod(uFlowPhase, 12.5663706);
+            float eps = 0.016;
+            float h0 = liquidHeight(p, uPhasesA, uPhasesB, flowX);
+            float hx = liquidHeight(p + vec2(eps, 0.0), uPhasesA, uPhasesB, flowX);
+            float hy = liquidHeight(p + vec2(0.0, eps), uPhasesA, uPhasesB, flowX);
+
+            vec3 normal = normalize(vec3((h0 - hx) / eps, (h0 - hy) / eps, 2.4));
+            vec3 lightDir = normalize(vec3(-0.42, 0.64, 0.72));
+            vec3 halfVec = normalize(lightDir + vec3(0.0, 0.0, 1.0));
+
+            float ndotl = max(dot(normal, lightDir), 0.0);
+            float spec = pow(max(dot(normal, halfVec), 0.0), 9.0);
+            float fresnel = pow(1.0 - max(normal.z, 0.0), 2.3);
+
+            float chrome = smoothstep(0.28, 0.92, ndotl * 0.64 + spec * 0.58 + fresnel * 0.34);
+            float folds = smoothstep(0.16, 0.78, h0);
+            float mercury = mix(chrome * 0.22, chrome, folds);
+
+            float angle = 0.610865;
+            mat2 rot = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+            vec2 cssCoord = gl_FragCoord.xy / max(uDpr, 1.0);
+            vec2 grid = (rot * cssCoord) / 5.0;
+            vec2 cell = fract(grid) - 0.5;
+            float dist = length(cell);
+
+            float dotRadius = clamp(mercury * 0.50, 0.02, 0.48);
+            float halftone = 1.0 - smoothstep(dotRadius - 0.13, dotRadius + 0.13, dist);
+            float pattern = mix(mercury * 0.34, mercury * halftone * 1.08, 0.68);
+
+            vec2 radialCenter = vec2(uStageCenterUv.x, 0.49) + clamp(uShiftOffset * 0.055, vec2(-0.08), vec2(0.08));
+            vec2 d = screenUv - radialCenter;
+            d.x *= (aspect * 0.56) / max(uInspectSpread, 1.0);
+            float radial = 1.0 - smoothstep(0.12, 0.84, length(d));
+            float leftProtect = aspect >= 1.15 ? smoothstep(0.06, 0.38, screenUv.x) : 1.0;
+
+            vec3 obsidian = vec3(0.0196, 0.0196, 0.0275);
+            float lum = pattern * (0.20 + 0.80 * radial) * (0.36 + 0.64 * leftProtect) * (0.55 + 0.45 * uInspectFocus) * 0.64;
+            vec3 col = obsidian + uTint * lum;
+
+            gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+          }
+        `,
+      });
+      const backplaneMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 22, 1, 1), liquidMaterial);
+      backplaneMesh.position.set(0, 0, -4.4);
+      backplaneMesh.renderOrder = 0;
+      scene.add(backplaneMesh);
+
+      textureLoader = new THREE.TextureLoader();
+      maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return true;
+    }
+
+    function disposeSlots() {
+      if (activeSlotOpacityUniforms.length > 0) {
+        gsap.killTweensOf(activeSlotOpacityUniforms);
+      }
+      activeSlotOpacityUniforms.length = 0;
+      raycastMeshes.length = 0;
+      raycastHits.length = 0;
+
+      while (slots.length > 0) {
+        const s = slots.pop()!;
+        if (scene) scene.remove(s.pivot);
+        s.clothGeo.dispose();
+        s.clothMat.dispose();
+        s.shadowGeo.dispose();
+        s.shadowMat.dispose();
+        s.garmentTex?.dispose();
+        s.shadowTex?.dispose();
+      }
+    }
+
+    function disposeThreeStage() {
+      stopRenderLoop();
+      disposeSlots();
+
+      if (scene) {
+        const geometries = new Set<THREE.BufferGeometry>();
+        const materials = new Set<THREE.Material>();
+        const textures = new Set<THREE.Texture>();
+
+        scene.traverse((object) => {
+          const mesh = object as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          if (mesh.geometry) geometries.add(mesh.geometry);
+
+          const meshMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          meshMaterials.forEach((material) => {
+            if (!material) return;
+            materials.add(material);
+
+            Object.values(material).forEach((value) => {
+              if (value instanceof THREE.Texture) textures.add(value);
+            });
+
+            const shaderMaterial = material as THREE.ShaderMaterial;
+            if (shaderMaterial.uniforms) {
+              Object.values(shaderMaterial.uniforms).forEach((uniform) => {
+                if (uniform.value instanceof THREE.Texture) textures.add(uniform.value);
+              });
+            }
+          });
+        });
+
+        geometries.forEach((geometry) => geometry.dispose());
+        materials.forEach((material) => material.dispose());
+        textures.forEach((texture) => texture.dispose());
+        scene.clear();
+      }
+
+      if (renderer) {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      }
+
+      renderer = null;
+      scene = null;
+      camera = null;
+      liquidUniforms = null;
+      textureLoader = null;
+      maxAniso = 4;
+    }
+
+    function replaceCatalogCanvas() {
+      const staleCanvas = canvas;
+      const freshCanvas = staleCanvas.cloneNode(false) as HTMLCanvasElement;
+      staleCanvas.replaceWith(freshCanvas);
+      canvas = freshCanvas;
+      bindCanvasListeners();
+    }
+
+    function getPieceLayout(pieceIndex: number, count: number) {
+      isDesktop = window.innerWidth >= 1024;
+      if (count <= 1) {
+        return { baseX: 0, baseY: 0, baseScale: 1.0 };
+      }
+      if (isDesktop) {
+        return pieceIndex === 0
+          ? { baseX: -0.82, baseY: 0.02, baseScale: 1.0 }
+          : { baseX: 0.82, baseY: -0.02, baseScale: 0.94 };
+      }
+      return pieceIndex === 0
+        ? { baseX: -0.58, baseY: 0.02, baseScale: 0.84 }
+        : { baseX: 0.58, baseY: -0.02, baseScale: 0.80 };
+    }
+
+    function buildProductSlots(product: Catalog3DProduct, sessionId: number) {
+      if (!scene || !textureLoader) return;
+
+      disposeSlots();
+
+      const pieceUrls =
+        product.inspectImages && product.inspectImages.length >= 2
+          ? product.inspectImages.slice(0, 2)
+          : [product.frontImage];
+
+      isDualMode = pieceUrls.length === 2;
+      focusedSlotIdx = 0;
+
+      if (liquidUniforms) liquidUniforms.uInspectSpread.value = isDualMode ? 1.38 : 1.0;
+
+      const maskHangerHook =
+        product.category !== 'sweatpants' &&
+        product.category !== 'outfits' &&
+        product.hasHanger !== false;
+
+      pieceUrls.forEach((url, idx) => {
+        const layout = getPieceLayout(idx, pieceUrls.length);
+        const pivot = new THREE.Group();
+        pivot.position.set(layout.baseX, layout.baseY, 0);
+        pivot.scale.setScalar(layout.baseScale);
+        scene!.add(pivot);
+
+        const clothUniforms = {
+          uMap: { value: null as THREE.Texture | null },
+          uHasTex: { value: 0 },
+          uTime: { value: 0 },
+          uPhase: { value: idx === 0 ? 0.0 : 1.9 },
+          uHover: { value: 0 },
+          uInspect: { value: 1.0 },
+          uOpacity: { value: 0.35 },
+          uRippleBoost: { value: 0 },
+          uHoverUv: { value: new THREE.Vector2(0.5, 0.5) },
+        };
+
+        const clothGeo = new THREE.PlaneGeometry(GARMENT_H * BASE_ASPECT, GARMENT_H, 36, 48);
+        const clothMat = new THREE.ShaderMaterial({
+          uniforms: clothUniforms,
+          vertexShader: clothVertexShader,
+          fragmentShader: clothFragmentShader,
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+
+        const clothMesh = new THREE.Mesh(clothGeo, clothMat);
+        clothMesh.position.set(0, MESH_OFFSET_Y, 0);
+        clothMesh.renderOrder = 4;
+        clothMesh.userData = { slotIndex: idx };
+        pivot.add(clothMesh);
+
+        const shadowUniforms = {
+          uMap: { value: null as THREE.Texture | null },
+          uHasTex: { value: 0 },
+          uOpacity: { value: 0.72 },
+        };
+        const shadowGeo = new THREE.PlaneGeometry(SHADOW_PLANE_SIZE, SHADOW_PLANE_SIZE, 1, 1);
+        const shadowMat = new THREE.ShaderMaterial({
+          uniforms: shadowUniforms,
+          vertexShader: shadowVertexShader,
+          fragmentShader: shadowFragmentShader,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.NormalBlending,
+        });
+
+        const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+        shadowMesh.position.set(0, MESH_OFFSET_Y - 0.1, -0.14);
+        shadowMesh.renderOrder = 2;
+        pivot.add(shadowMesh);
+
+        const slot: InspectPieceSlot = {
+          index: idx,
+          phase: clothUniforms.uPhase.value,
+          pivot,
+          clothGeo,
+          clothMat,
+          clothMesh,
+          shadowGeo,
+          shadowMat,
+          shadowMesh,
+          garmentTex: null,
+          shadowTex: null,
+          clothUniforms,
+          shadowUniforms,
+          baseX: layout.baseX,
+          baseY: layout.baseY,
+          baseScale: layout.baseScale,
+          tiltSmooth: { x: 0, y: 0 },
+          tiltVel: { x: 0, y: 0 },
+          focusZ: 0,
+        };
+        slots.push(slot);
+
+        textureLoader!.load(url, (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.generateMipmaps = true;
+          tex.anisotropy = maxAniso;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.needsUpdate = true;
+
+          // Discard texture if user switched products or closed modal before load finished
+          if (openSessionId !== sessionId || !isOpen || activeProduct?.id !== product.id) {
+            tex.dispose();
+            return;
+          }
+
+          const img = tex.image as HTMLImageElement;
+          const aspect = img && img.height > 0 ? img.width / img.height : BASE_ASPECT;
+          const shadowTex = img ? createBlurredShadowTexture(img, maskHangerHook) : null;
+
+          slot.garmentTex = tex;
+          slot.shadowTex = shadowTex;
+          slot.clothMesh.scale.x = aspect / BASE_ASPECT;
+          slot.clothUniforms.uMap.value = tex;
+          slot.clothUniforms.uHasTex.value = 1;
+          slot.shadowUniforms.uMap.value = shadowTex;
+          slot.shadowUniforms.uHasTex.value = shadowTex ? 1 : 0;
+        });
+      });
+
+      slots.forEach((slot) => raycastMeshes.push(slot.clothMesh));
+      activeSlotOpacityUniforms = slots.map((slot) => slot.clothUniforms.uOpacity);
+    }
+
+    function getInspectPose() {
+      isDesktop = window.innerWidth >= 1024;
+      const asp = window.innerWidth / Math.max(window.innerHeight, 1);
+
+      if (isDualMode) {
+        if (isDesktop) {
+          // Ensure full left/right clearance on laptops (>=1024px) & wide monitors without touching left text panel
+          const zNeeded = Math.max(4.95, 5.25 / Math.max(asp / 1.35, 1));
+          return { z: zNeeded, x: -0.68, y: 0.04, lookX: -0.62, lookY: -0.02 };
+        }
+        return { z: asp < 0.56 ? 7.55 : 6.25, x: 0, y: -0.18, lookX: 0, lookY: -1.05 };
+      }
+
+      if (isDesktop) {
+        return { z: 3.95, x: -0.52, y: 0.04, lookX: -0.45, lookY: -0.02 };
+      }
+      return { z: asp < 0.56 ? 4.95 : 4.45, x: 0, y: -0.22, lookX: 0, lookY: -0.48 };
+    }
+
+    function resizeThreeStage() {
+      if (!renderer || !camera || !liquidUniforms) return;
+      const w = window.innerWidth || 1280;
+      const h = window.innerHeight || 720;
+      canvasRect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(h, 1);
+      camera.updateProjectionMatrix();
+      liquidUniforms.uResolution.value.set(w * dpr, h * dpr);
+      liquidUniforms.uDpr.value = dpr;
+      liquidUniforms.uStageCenterUv.value.set(
+        w >= 1024 ? (isDualMode ? 0.57 : 0.56) : 0.5,
+        w >= 1024 ? 0.49 : 0.34
+      );
+
+      if (isOpen) {
+        slots.forEach((slot) => {
+          const layout = getPieceLayout(slot.index, slots.length);
+          slot.baseX = layout.baseX;
+          slot.baseY = layout.baseY;
+          slot.baseScale = layout.baseScale;
+          slot.pivot.position.x = layout.baseX;
+          slot.pivot.position.y = layout.baseY;
+          slot.pivot.scale.setScalar(layout.baseScale);
+        });
+
+        const pose = getInspectPose();
+        camRig.z = pose.z;
+        camRig.x = pose.x;
+        camRig.y = pose.y;
+        camRig.lookX = pose.lookX;
+        camRig.lookY = pose.lookY;
+      }
+    }
+
+    function tick(now: number) {
+      if (!isOpen || !renderer || !scene || !camera) {
+        rafId = 0;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+
+      const dt = Math.min(0.033, Math.max(0.001, (now - lastFrameTime) * 0.001));
+      lastFrameTime = now;
+
+      currentTintColor.lerp(targetTintColor, 0.08);
+
+      pointerSmooth.x += (pointerNorm.x - pointerSmooth.x) * Math.min(1, dt * 6.0);
+      pointerSmooth.y += (pointerNorm.y - pointerSmooth.y) * Math.min(1, dt * 6.0);
+
+      if (liquidUniforms) {
+        const TWO_PI = Math.PI * 2;
+        const FOUR_PI = Math.PI * 4;
+        const wrapA = (x: number, m = TWO_PI) => ((x % m) + m) % m;
+        const tStep = dt * 0.14;
+        c3dPh1 = wrapA(c3dPh1 + tStep * 0.85);
+        c3dPh2 = wrapA(c3dPh2 + tStep * 0.62);
+        c3dPh3 = wrapA(c3dPh3 + tStep * 0.74);
+        c3dPh4 = wrapA(c3dPh4 + tStep * 0.58);
+        c3dPh5 = wrapA(c3dPh5 + tStep * 0.48);
+        c3dPh6 = wrapA(c3dPh6 + tStep * 0.42);
+        c3dPh7 = wrapA(c3dPh7 + tStep * 0.36);
+        c3dOrbitPhase = wrapA(c3dOrbitPhase + dt * 0.28);
+        c3dSweepPhase = camRig.focus * 2.1;
+
+        liquidUniforms.uPhasesA.value.set(c3dPh1, c3dPh2, c3dPh3, c3dPh4);
+        liquidUniforms.uPhasesB.value.set(c3dPh5, c3dPh6, c3dPh7);
+        liquidUniforms.uFlowPhase.value = wrapA(c3dSweepPhase, FOUR_PI);
+        liquidUniforms.uShiftOffset.value.set(
+          0.11 * Math.sin(c3dOrbitPhase) + camRig.focus * 0.44,
+          0.07 * Math.sin(c3dOrbitPhase * 2.0 + 0.6) - camRig.focus * 0.16
+        );
+        liquidUniforms.uInspectFocus.value = camRig.focus;
+        liquidUniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
+      }
+
+      const tiltK = 95.0;
+      const tiltC = 14.0;
+
+      for (let slotIndex = 0; slotIndex < slots.length; slotIndex++) {
+        const slot = slots[slotIndex];
+        slot.clothUniforms.uTime.value += dt;
+        slot.clothUniforms.uRippleBoost.value = Math.max(0, slot.clothUniforms.uRippleBoost.value - dt * 1.4);
+
+        const isFocused = !isDualMode || slot.index === focusedSlotIdx;
+        const tiltWeight = isDualMode ? (isFocused ? 1.0 : 0.72) : 1.0;
+        const targetZ = isDualMode && isFocused && slot.clothUniforms.uHover.value > 0.5 ? 0.16 : 0.0;
+        slot.focusZ += (targetZ - slot.focusZ) * Math.min(1, dt * 8.5);
+        slot.pivot.position.z = slot.focusZ;
+
+        const tgtX = tiltTarget.x * tiltWeight;
+        const tgtY = tiltTarget.y * tiltWeight;
+
+        if (isDesktop) {
+          slot.tiltVel.y += ((tgtY - slot.tiltSmooth.y) * tiltK - slot.tiltVel.y * tiltC) * dt;
+          slot.tiltVel.x += ((tgtX - slot.tiltSmooth.x) * tiltK - slot.tiltVel.x * tiltC) * dt;
+          slot.tiltSmooth.y += slot.tiltVel.y * dt;
+          slot.tiltSmooth.x += slot.tiltVel.x * dt;
+        } else {
+          slot.tiltSmooth.x += (tgtX - slot.tiltSmooth.x) * 0.16;
+          slot.tiltSmooth.y += (tgtY - slot.tiltSmooth.y) * 0.16;
+        }
+
+        slot.pivot.rotation.y = slot.tiltSmooth.y;
+        slot.pivot.rotation.x = slot.tiltSmooth.x;
+
+        slot.shadowMesh.position.x = -slot.tiltSmooth.y * 0.16;
+        slot.shadowMesh.position.y = MESH_OFFSET_Y - 0.1 + slot.tiltSmooth.x * 0.12;
+      }
+
+      camera.position.set(camRig.x, camRig.y, camRig.z);
+      camera.lookAt(camRig.lookX, camRig.lookY, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    function startRenderLoop() {
+      if (rafId !== 0) return;
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopRenderLoop() {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function getSavedWishlist(): string[] {
+      try {
+        const raw = localStorage.getItem('vten_wishlist_v1');
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function syncWishlistButton(productId: string, savedIds?: string[]) {
+      if (!wishlistBtn) return;
+      const list = savedIds ?? getSavedWishlist();
+      const saved = list.includes(productId);
+      wishlistBtn.dataset.cardWishlist = productId;
+      wishlistBtn.setAttribute('aria-pressed', String(saved));
+      wishlistBtn.classList.toggle('border-[#EF4444]/60', saved);
+      wishlistBtn.classList.toggle('bg-[#EF4444]/15', saved);
+      wishlistBtn.classList.toggle('border-white/25', !saved);
+      wishlistBtn.classList.toggle('bg-black/45', !saved);
+      const svg = wishlistBtn.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('fill', saved ? '#EF4444' : 'none');
+        svg.setAttribute('stroke', saved ? '#EF4444' : 'currentColor');
+      }
+    }
+
+    function renderEditorialSizes(product: Catalog3DProduct, initialSize?: string) {
+      if (!sizesEl) return;
+      sizesEl.replaceChildren();
+
+      const validSizes = product.sizes.filter((s) => s !== 'XXL');
+      selectedSize =
+        (initialSize && validSizes.includes(initialSize) ? initialSize : undefined) ??
+        (validSizes.includes('L') ? 'L' : validSizes[0] || 'M');
+
+      validSizes.forEach((size) => {
+        const isActive = size === selectedSize;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(isActive));
+        btn.dataset.c3dSize = size;
+        btn.textContent = size;
+        btn.className = isActive
+          ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-white text-black border border-white'
+          : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-transparent text-white border border-white/30 hover:border-white/75';
+
+        btn.addEventListener('click', () => {
+          selectedSize = size;
+          sizesEl.querySelectorAll<HTMLButtonElement>('[data-c3d-size]').forEach((pill) => {
+            const active = pill === btn;
+            pill.setAttribute('aria-checked', String(active));
+            pill.className = active
+              ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-white text-black border border-white'
+              : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-xs font-medium tracking-wider transition-colors cursor-pointer flex items-center justify-center bg-transparent text-white border border-white/30 hover:border-white/75';
+          });
+        });
+
+        sizesEl.appendChild(btn);
+      });
+    }
+
+    function open3DInspect(productId: string, preferredSize?: string) {
+      const product = productMap.get(productId);
+      if (!product || !overlay) return;
+      if (!ensureThreeStage()) return;
+
+      openSessionId += 1;
+      const sessionId = openSessionId;
+
+      activeProduct = product;
+      overlay.dataset.activeCategory = product.category || 'tees';
+      targetTintColor.set(product.theme.vaultColor);
+      currentTintColor.set('#F8FAFC');
+
+      // Populate borderless editorial metadata
+      if (eyebrowEl) {
+        eyebrowEl.textContent = product.tagline;
+        eyebrowEl.style.color = product.theme.vaultColor;
+      }
+      if (titleEl) {
+        const words = product.name.split(' ');
+        const lastWord = words.pop() ?? '';
+        titleEl.replaceChildren();
+        titleEl.appendChild(document.createTextNode(`${words.join(' ')} `));
+        const accentSpan = document.createElement('span');
+        accentSpan.style.color = product.theme.vaultColor;
+        accentSpan.textContent = lastWord;
+        titleEl.appendChild(accentSpan);
+      }
+      if (descEl) descEl.textContent = product.description;
+      if (specsEl) specsEl.textContent = product.specs;
+      if (priceEl) priceEl.textContent = formatBDT(product.price);
+      if (compareEl) {
+        if (product.comparePrice && product.comparePrice > product.price) {
+          compareEl.textContent = formatBDT(product.comparePrice);
+          compareEl.classList.remove('hidden');
+        } else {
+          compareEl.classList.add('hidden');
+        }
+      }
+
+      renderEditorialSizes(product, preferredSize);
+      syncWishlistButton(product.id);
+      if (addLabelEl) addLabelEl.innerHTML = 'Add to Cart &#8594;';
+
+      tiltTarget.x = 0;
+      tiltTarget.y = 0;
+
+      isOpen = true;
+      overlay.classList.remove('hidden', 'pointer-events-none');
+      overlay.classList.add('flex', 'pointer-events-auto');
+      overlay.setAttribute('aria-hidden', 'false');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      buildProductSlots(product, sessionId);
+
+      const pose = getInspectPose();
+      camRig.z = pose.z + 2.3;
+      camRig.x = 0;
+      camRig.y = pose.y + 0.1;
+      camRig.lookX = 0;
+      camRig.lookY = pose.lookY;
+      camRig.focus = 0;
+
+      (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(1);
+      resizeThreeStage();
+      startRenderLoop();
+
+      const slotOpacityUniforms = activeSlotOpacityUniforms;
+      gsap.killTweensOf([overlay, camRig, ...slotOpacityUniforms, ...staggerEls]);
+      gsap.set(overlay, { opacity: 0 });
+      gsap.set(staggerEls, { opacity: 0, y: 14 });
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!isOpen || openSessionId !== sessionId) return;
+          gsap.to(overlay, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+          gsap.to(camRig, {
+            z: pose.z,
+            x: pose.x,
+            y: pose.y,
+            lookX: pose.lookX,
+            lookY: pose.lookY,
+            focus: 1,
+            duration: 0.68,
+            ease: 'power3.out',
+          });
+          if (slotOpacityUniforms.length > 0) {
+            gsap.fromTo(
+              slotOpacityUniforms,
+              { value: 0.3 },
+              { value: 1, duration: 0.5, stagger: 0.06, ease: 'power2.out' }
+            );
+          }
+          gsap.to(staggerEls, { opacity: 1, y: 0, duration: 0.32, stagger: 0.04, ease: 'power3.out', delay: 0.12 });
+        });
+      });
+    }
+
+    function close3DInspect() {
+      if (!isOpen || !overlay) return;
+      isOpen = false;
+      openSessionId += 1;
+
+      gsap.killTweensOf([overlay, camRig, ...staggerEls, ...activeSlotOpacityUniforms]);
+      stopRenderLoop();
+      disposeThreeStage();
+      replaceCatalogCanvas();
+      activeProduct = null;
+      if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
+      if (feedbackTimer) {
+        window.clearTimeout(feedbackTimer);
+        feedbackTimer = undefined;
+      }
+      if (addLabelEl) addLabelEl.innerHTML = 'Add to Cart &#8594;';
+      overlay.classList.add('pointer-events-none');
+      overlay.classList.remove('pointer-events-auto');
+
+      gsap.to(staggerEls, { opacity: 0, y: 10, duration: 0.16, ease: 'power2.in' });
+      gsap.to(camRig, { z: camRig.z + 1.8, focus: 0, duration: 0.2, ease: 'power2.in' });
+      gsap.to(overlay, {
+        opacity: 0,
+        duration: 0.18,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (isOpen) return;
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.classList.add('hidden', 'pointer-events-none');
+          overlay.classList.remove('flex', 'pointer-events-auto');
+          (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+          (window as unknown as { __vtenBg?: { triggerInspectShift?: (d: number) => void } }).__vtenBg?.triggerInspectShift?.(-1);
+          window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+        },
+      });
+    }
+
+    // Global open listener (stays on /catalog)
+    const onCatalog3DOpen = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ id?: string; size?: string }>).detail;
+      if (detail?.id) open3DInspect(detail.id, detail.size);
+    };
+
+    const onWishlistUpdated = (ev: Event) => {
+      if (!activeProduct) return;
+      const ids = (ev as CustomEvent<{ ids?: string[] }>).detail?.ids;
+      syncWishlistButton(activeProduct.id, ids);
+    };
+
+    let resizeTimer: number | null = null;
+    const onResize = () => {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        if (isOpen) resizeThreeStage();
+      }, 150);
+    };
+
+    const onVisibilityChange = () => {
+      if (!isOpen) return;
+      if (document.hidden) {
+        stopRenderLoop();
+      } else {
+        startRenderLoop();
+      }
+    };
+
+    // Cursor 3D drape angle + click-empty-space exit (< 6px pointer travel)
+    let downX = 0;
+    let downY = 0;
+    let dragStartTiltY = 0;
+    let pointerDownActive = false;
+
+    const onCanvasPointerMove = (e: PointerEvent) => {
+      if (!isOpen) return;
+      if (canvasRect.width <= 0 || canvasRect.height <= 0) return;
+
+      pointerNorm.x = ((e.clientX - canvasRect.left) / canvasRect.width) * 2 - 1;
+      pointerNorm.y = ((e.clientY - canvasRect.top) / canvasRect.height) * 2 - 1;
+      pointerNdc.set(pointerNorm.x, -pointerNorm.y);
+
+      if (isDesktop) {
+        const maxY = THREE.MathUtils.degToRad(20);
+        const maxX = THREE.MathUtils.degToRad(8);
+        tiltTarget.y = pointerNorm.x * maxY;
+        tiltTarget.x = -pointerNorm.y * maxX;
+      } else if (pointerDownActive) {
+        const dx = e.clientX - downX;
+        const maxY = THREE.MathUtils.degToRad(20);
+        tiltTarget.y = THREE.MathUtils.clamp(dragStartTiltY + (dx / 150) * maxY, -maxY, maxY);
+      }
+
+      if (camera && slots.length > 0) {
+        raycastHits.length = 0;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(raycastMeshes, false, raycastHits);
+
+        if (hits.length > 0) {
+          const hitMesh = hits[0].object;
+          const hitSlotIdx = (hitMesh.userData.slotIndex as number) ?? 0;
+          focusedSlotIdx = hitSlotIdx;
+
+          for (let slotIndex = 0; slotIndex < slots.length; slotIndex++) {
+            const slot = slots[slotIndex];
+            if (slot.index === hitSlotIdx && hits[0].uv) {
+              slot.clothUniforms.uHover.value = 1;
+              slot.clothUniforms.uHoverUv.value.copy(hits[0].uv);
+              slot.clothUniforms.uRippleBoost.value = 1;
+            } else {
+              slot.clothUniforms.uHover.value = 0;
+            }
+          }
+        } else {
+          // Track nearest piece horizontally in dual mode for subtle depth focus feel
+          if (isDualMode) {
+            focusedSlotIdx = pointerNorm.x < (isDesktop ? 0.14 : 0) ? 0 : 1;
+          }
+          for (let slotIndex = 0; slotIndex < slots.length; slotIndex++) {
+            slots[slotIndex].clothUniforms.uHover.value = 0;
+          }
+        }
+      }
+    };
+
+    const onCanvasPointerDown = (e: PointerEvent) => {
+      if (!isOpen) return;
+      pointerDownActive = true;
+      downX = e.clientX;
+      downY = e.clientY;
+      dragStartTiltY = tiltTarget.y;
+    };
+
+    const onCanvasPointerUp = (e: PointerEvent) => {
+      if (!isOpen || !pointerDownActive) return;
+      pointerDownActive = false;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist >= 6) return;
+
+      pointerNdc.set(
+        ((e.clientX - canvasRect.left) / canvasRect.width) * 2 - 1,
+        -(((e.clientY - canvasRect.top) / canvasRect.height) * 2 - 1)
+      );
+
+      if (camera && slots.length > 0) {
+        raycastHits.length = 0;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(raycastMeshes, false, raycastHits);
+        if (hits.length > 0) {
+          const hitIdx = (hits[0].object.userData.slotIndex as number) ?? 0;
+          const hitSlot = slots[hitIdx];
+          if (hitSlot) hitSlot.clothUniforms.uRippleBoost.value = 1.4;
+          focusedSlotIdx = hitIdx;
+          return;
+        }
+      }
+
+      // Empty dark backdrop click (< 6px drag) cleanly exits back to /catalog
+      close3DInspect();
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !isOpen) return;
+      const cartOpen = document.querySelector('[data-cart-drawer]')?.getAttribute('aria-hidden') === 'false';
+      const wishOpen = document.getElementById('wishlist-drawer')?.getAttribute('aria-hidden') === 'false';
+      if (!cartOpen && !wishOpen) {
+        close3DInspect();
+      }
+    };
+
+    const onCanvasPointerCancel = () => {
+      pointerDownActive = false;
+    };
+
+    const onCanvasPointerLeave = () => {
+      pointerDownActive = false;
+      for (let slotIndex = 0; slotIndex < slots.length; slotIndex++) {
+        slots[slotIndex].clothUniforms.uHover.value = 0;
+      }
+    };
+
+    const bindCanvasListeners = () => {
+      canvas.addEventListener('pointermove', onCanvasPointerMove, { passive: true });
+      canvas.addEventListener('pointerdown', onCanvasPointerDown, { passive: true });
+      canvas.addEventListener('pointerup', onCanvasPointerUp, { passive: true });
+      canvas.addEventListener('pointercancel', onCanvasPointerCancel, { passive: true });
+      canvas.addEventListener('pointerleave', onCanvasPointerLeave, { passive: true });
+    };
+
+    const unbindCanvasListeners = () => {
+      canvas.removeEventListener('pointermove', onCanvasPointerMove);
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+      canvas.removeEventListener('pointerup', onCanvasPointerUp);
+      canvas.removeEventListener('pointercancel', onCanvasPointerCancel);
+      canvas.removeEventListener('pointerleave', onCanvasPointerLeave);
+    };
+
+    window.addEventListener('vten:catalog-3d-open', onCatalog3DOpen, { signal });
+    window.addEventListener('vten:wishlist-updated', onWishlistUpdated, { signal });
+    window.addEventListener('resize', onResize, { passive: true, signal });
+    document.addEventListener('visibilitychange', onVisibilityChange, { signal });
+    bindCanvasListeners();
+    document.addEventListener('keydown', onKeyDown, { signal });
+
+    const cleanupCatalog3DInspect = () => {
+      if (isDisposed) return;
+      isDisposed = true;
+      isOpen = false;
+      stopRenderLoop();
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
+      if (feedbackTimer) {
+        window.clearTimeout(feedbackTimer);
+        feedbackTimer = undefined;
+      }
+
+      unbindCanvasListeners();
+      ac.abort();
+
+      gsap.killTweensOf([overlay, camRig, ...staggerEls, ...activeSlotOpacityUniforms]);
+      disposeThreeStage();
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.classList.add('hidden', 'pointer-events-none');
+      overlay.classList.remove('flex', 'pointer-events-auto');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+    };
+
+    cleanupCatalog3DGlobal = cleanupCatalog3DInspect;
+    window.addEventListener('pagehide', cleanupCatalog3DInspect, { signal });
+
+    addCartBtn?.addEventListener(
+      'click',
+      () => {
+        if (!activeProduct || !selectedSize) return;
+        window.dispatchEvent(
+          new CustomEvent('vten:add-to-cart', {
+            detail: { id: activeProduct.id, size: selectedSize },
+          })
+        );
+        if (addLabelEl) {
+          addLabelEl.textContent = 'Added to Cart \u2713';
+          if (feedbackTimer) window.clearTimeout(feedbackTimer);
+          feedbackTimer = window.setTimeout(() => {
+            if (addLabelEl) addLabelEl.innerHTML = 'Add to Cart &#8594;';
+          }, 1300);
+        }
+      },
+      { signal }
+    );
+
+    wishlistBtn?.addEventListener(
+      'click',
+      () => {
+        if (!activeProduct) return;
+        window.dispatchEvent(
+          new CustomEvent('vten:toggle-wishlist', {
+            detail: { id: activeProduct.id },
+          })
+        );
+      },
+      { signal }
+    );
+
+    inspectBackBtn?.addEventListener(
+      'click',
+      () => {
+        close3DInspect();
+      },
+      { signal }
+    );
+
+    openCartBtn?.addEventListener(
+      'click',
+      () => {
+        window.dispatchEvent(new CustomEvent('vten:open-cart'));
+      },
+      { signal }
+    );
+
+    openWishlistBtn?.addEventListener(
+      'click',
+      () => {
+        window.dispatchEvent(new CustomEvent('vten:open-wishlist'));
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initCatalog3DInspect);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupCatalog3DGlobal?.();
+    cleanupCatalog3DGlobal = null;
+  });
+</script>

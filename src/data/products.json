@@ -1,0 +1,191 @@
+[
+  {
+    "id": "one-of-one-butterfly-ls",
+    "name": "One of One Butterfly Long-Sleeve",
+    "category": "long-sleeves",
+    "headline": "ONE OF\nONE.",
+    "tagline": "HEAVY 260 GSM — DROP 01 / ICE SILVER",
+    "specs": "260 GSM Combed Jersey · Boxy Long-Sleeve · Gothic Sleeve Script",
+    "description": "Pitch-black boxy long-sleeve cut from 260 GSM combed cotton. Detailed with distressed silver butterfly filigree and gothic sleeve calligraphy.",
+    "price": 1450,
+    "comparePrice": 1850,
+    "sizes": ["M", "L", "XL"],
+    "frontImage": "/images/drops/Drop1.png",
+    "sideImage": "/images/drops/Drop1.png",
+    "backImage": "/images/drops/Drop1.png",
+    "theme": {
+      "vaultColor": "#A5B4FC",
+      "bgCenter": "#22252C",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "desire-blood-rose-ls",
+    "name": "Desire Blood Rose Long-Sleeve",
+    "category": "long-sleeves",
+    "headline": "DESIRE &\nTHORNS.",
+    "tagline": "HEAVY 260 GSM — DROP 02 / CRIMSON NEON",
+    "specs": "260 GSM Heavyweight Cotton · Boxy Long-Sleeve · Blood Rose Ink",
+    "description": "Crisp white heavyweight long-sleeve contrasting sweeping black Desire script down the chest and sleeves with deep crimson blood-rose blooms.",
+    "price": 1450,
+    "comparePrice": 1850,
+    "sizes": ["M", "L", "XL"],
+    "frontImage": "/images/drops/drop2.png",
+    "sideImage": "/images/drops/drop2.png",
+    "backImage": "/images/drops/drop2.png",
+    "theme": {
+      "vaultColor": "#EF4444",
+      "bgCenter": "#2B1012",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "black-gothic-castle-tee",
+    "name": "Black Gothic Castle Tee",
+    "category": "tees",
+    "headline": "WEAR THE\nFEAR.",
+    "tagline": "HEAVY 280 GSM — DROP 03 / NOCTURNAL STEEL",
+    "specs": "280 GSM Enzyme-Washed Jersey · Drop-Shoulder · Silver Citadel Print",
+    "description": "Boxy drop-shoulder silhouette cut from combed 280 GSM cotton jersey. Anchored by distressed silver-white gothic cathedral spires and cross artwork.",
+    "price": 1650,
+    "comparePrice": 2100,
+    "sizes": ["M", "L", "XL"],
+    "frontImage": "/images/drops/drop3.png",
+    "sideImage": "/images/drops/drop3.png",
+    "backImage": "/images/drops/drop3.png",
+    "theme": {
+      "vaultColor": "#38BDF8",
+      "bgCenter": "#18222A",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "bone-gothic-arch-tee",
+    "name": "Bone Gothic Arch Tee",
+    "category": "tees",
+    "headline": "ASH AND\nIRON.",
+    "tagline": "HEAVY 280 GSM — DROP 04 / GHOST ASH",
+    "specs": "280 GSM Enzyme-Washed Bone · Boxy Fit · Charcoal Cathedral Print",
+    "description": "Bone-ivory heavyweight boxy tee washed for a vintage handfeel. Finished with razor-sharp charcoal gothic spires, crosses, and nocturnal bat motifs.",
+    "price": 1650,
+    "comparePrice": 2100,
+    "sizes": ["M", "L", "XL"],
+    "frontImage": "/images/drops/drop4.png",
+    "sideImage": "/images/drops/drop4.png",
+    "backImage": "/images/drops/drop4.png",
+    "theme": {
+      "vaultColor": "#E6CFA8",
+      "bgCenter": "#262420",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "black-fallen-angel-tee",
+    "name": "Black Fallen Angel Tee",
+    "category": "tees",
+    "headline": "FALLEN NOT\nBROKEN.",
+    "tagline": "HEAVY 280 GSM — DROP 05 / COLD STEEL",
+    "specs": "280 GSM Washed Obsidian · Oversized Block · Monochrome Seraph Print",
+    "description": "Oversized streetwear block in enzyme-washed obsidian black. Features wide-span monochrome fallen seraph puff-ink print with thorn detailing.",
+    "price": 1650,
+    "comparePrice": 2100,
+    "sizes": ["M", "L", "XL"],
+    "frontImage": "/images/drops/drop5.png",
+    "sideImage": "/images/drops/drop5.png",
+    "backImage": "/images/drops/drop5.png",
+    "theme": {
+      "vaultColor": "#67E8F9",
+      "bgCenter": "#0F222E",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "dying-for-something-real-white-ls",
+    "name": "Dying For Something Real Chalk Long-Sleeve",
+    "category": "long-sleeves",
+    "headline": "DYING FOR\nSOMETHING.",
+    "tagline": "HEAVY 260 GSM — DROP 06 / CHALK & IRON",
+    "specs": "260 GSM Combed Jersey · Boxy Long-Sleeve · Broadsword & Death Script",
+    "description": "Chalk-white 260 GSM heavyweight long-sleeve inked with an entwined floral broadsword, twin flanking scorpions, and calligraphic Death sleeve typography.",
+    "price": 1450,
+    "comparePrice": 1850,
+    "sizes": ["M", "L", "XL"],
+    "addedAt": "2026-12-02T16:24:00Z",
+    "frontImage": "/images/drops/1796204065810-Photoroom.png",
+    "sideImage": "/images/drops/1796204065810-Photoroom.png",
+    "backImage": "/images/drops/1796204065810-Photoroom.png",
+    "theme": {
+      "vaultColor": "#E6CFA8",
+      "bgCenter": "#262420",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "dying-for-something-real-black-ls",
+    "name": "Dying For Something Real Obsidian Long-Sleeve",
+    "category": "long-sleeves",
+    "headline": "FORGED IN\nOBSIDIAN.",
+    "tagline": "HEAVY 260 GSM — DROP 07 / SILVER NOCTURNE",
+    "specs": "260 GSM Heavyweight Cotton · Boxy Long-Sleeve · Contrast Sword Ink",
+    "description": "Deep obsidian 260 GSM combed cotton cut in our signature boxy drape, pairing razor-sharp monochrome broadsword artwork and twin scorpions with gothic sleeve script.",
+    "price": 1450,
+    "comparePrice": 1850,
+    "sizes": ["M", "L", "XL"],
+    "addedAt": "2026-12-02T16:24:30Z",
+    "frontImage": "/images/drops/1796204144550-Photoroom.png",
+    "sideImage": "/images/drops/1796204144550-Photoroom.png",
+    "backImage": "/images/drops/1796204144550-Photoroom.png",
+    "theme": {
+      "vaultColor": "#A5B4FC",
+      "bgCenter": "#22252C",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "seraph-claymore-white-ls",
+    "name": "Seraph & Claymore Chalk Long-Sleeve",
+    "category": "long-sleeves",
+    "headline": "STEEL\nASCENSION.",
+    "tagline": "HEAVY 260 GSM — DROP 08 / NOCTURNAL STEEL",
+    "specs": "260 GSM Heavyweight Jersey · Boxy Long-Sleeve · Seraph & Twin Claymores",
+    "description": "Crisp white heavyweight jersey anchored by an expansive distressed seraph ink study down the chest and thorny twin gothic claymores running along both sleeves.",
+    "price": 1450,
+    "comparePrice": 1850,
+    "sizes": ["M", "L", "XL"],
+    "addedAt": "2026-12-02T16:25:00Z",
+    "frontImage": "/images/drops/1796204219565-Photoroom.png",
+    "sideImage": "/images/drops/1796204219565-Photoroom.png",
+    "backImage": "/images/drops/1796204219565-Photoroom.png",
+    "theme": {
+      "vaultColor": "#38BDF8",
+      "bgCenter": "#18222A",
+      "bgEdge": "#050507"
+    }
+  },
+  {
+    "id": "desire-grateful-full-outfit",
+    "name": "Desire & Grateful Full Outfit",
+    "category": "outfits",
+    "headline": "DESIRE &\nGRATEFUL.",
+    "tagline": "ARCHIVE SET — DROP 09 / BLOOD ROSE CRIMSON",
+    "specs": "260 GSM Boxy Long-Sleeve + 380 GSM Wide-Leg Sweatpants · Full Archive Set",
+    "description": "Complete two-piece Dhaka archive pairing combining the Desire Blood Rose heavyweight boxy long-sleeve with the Grateful distressed cross wide-leg sweatpants.",
+    "price": 2950,
+    "comparePrice": 3400,
+    "sizes": ["M", "L", "XL"],
+    "hasHanger": false,
+    "addedAt": "2026-12-02T17:02:00Z",
+    "frontImage": "/images/drops/1796208741894-Photoroom.png",
+    "sideImage": "/images/drops/1796208741894-Photoroom.png",
+    "backImage": "/images/drops/1796208741894-Photoroom.png",
+    "inspectImages": [
+      "/images/drops/1796208857961-Photoroom.png",
+      "/images/drops/1796208828011-Photoroom.png"
+    ],
+    "theme": {
+      "vaultColor": "#EF4444",
+      "bgCenter": "#2B1012",
+      "bgEdge": "#050507"
+    }
+  }
+]

@@ -1,0 +1,569 @@
+---
+interface Props {
+  initialTint?: string;
+  canvasOpacity?: number;
+}
+
+const { initialTint = '#F8FAFC', canvasOpacity = 1 } = Astro.props;
+---
+
+<div
+  id="gothic-liquid-bg"
+  aria-hidden="true"
+  class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden bg-[#050507]"
+  data-initial-tint={initialTint}
+  data-canvas-opacity={String(canvasOpacity)}
+>
+  <canvas
+    id="gothic-liquid-canvas"
+    class="block w-full h-full opacity-0 transition-opacity duration-700"
+  ></canvas>
+</div>
+
+<script>
+  const bgContainer = document.getElementById('gothic-liquid-bg');
+  const canvas = document.getElementById('gothic-liquid-canvas') as HTMLCanvasElement | null;
+
+  function hexToRgb(hex: string): [number, number, number] {
+    const clean = hex.replace('#', '');
+    const full =
+      clean.length === 3
+        ? clean
+            .split('')
+            .map((c) => c + c)
+            .join('')
+        : clean;
+    const num = parseInt(full, 16);
+    if (Number.isNaN(num)) return [0.89, 0.91, 0.94];
+    return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
+  }
+
+  if (bgContainer && canvas) {
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'low-power',
+    });
+
+    if (gl) {
+      const vertexSource = `#version 300 es
+        precision highp float;
+        void main() {
+          vec2 pos = vec2(
+            (gl_VertexID == 1) ? 3.0 : -1.0,
+            (gl_VertexID == 2) ? 3.0 : -1.0
+          );
+          gl_Position = vec4(pos, 0.0, 1.0);
+        }
+      `;
+
+      const fragmentSource = `#version 300 es
+        precision highp float;
+
+        uniform sampler2D u_wallTex;
+        uniform vec2 u_resolution;
+        uniform vec2 u_wallSize;
+        uniform float u_wallLoaded;
+        uniform vec2 u_smokeAdvect;
+        uniform float u_smokeCurl;
+        uniform vec2 u_shiftOffset;
+        uniform float u_inspectAmt;
+        uniform vec3 u_tint;
+
+        out vec4 outColor;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        // Seamlessly periodic lattice noise for Layer B smoke (zero drift, infinite loop safety)
+        float periodicNoise(vec2 p, float period) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+
+          vec2 i00 = mod(i, period);
+          vec2 i10 = mod(i + vec2(1.0, 0.0), period);
+          vec2 i01 = mod(i + vec2(0.0, 1.0), period);
+          vec2 i11 = mod(i + vec2(1.0, 1.0), period);
+
+          float a = hash21(i00);
+          float b = hash21(i10);
+          float c = hash21(i01);
+          float d = hash21(i11);
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        float smokeFbm(vec2 p, float basePeriod) {
+          float v = 0.0;
+          float a = 0.54;
+          float per = basePeriod;
+          for (int i = 0; i < 3; i++) {
+            v += a * periodicNoise(p, per);
+            p *= 2.0;
+            per *= 2.0;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy / max(u_resolution, vec2(1.0));
+          float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+          float wallAspect = u_wallSize.x / max(u_wallSize.y, 1.0);
+
+          // =====================================================================
+          // LAYER A: 100% STATIC PHOTOGRAPHIC CONCRETE WALL (/images/studio-wall.jpeg)
+          // =====================================================================
+          vec2 coverUv = uv;
+          if (aspect > wallAspect) {
+            float scale = wallAspect / aspect;
+            coverUv.y = (uv.y - 0.5) * scale + 0.5;
+          } else {
+            float scale = aspect / wallAspect;
+            coverUv.x = (uv.x - 0.5) * scale + 0.5;
+          }
+          coverUv = clamp(coverUv, 0.0, 1.0);
+
+          // 3-tap finite-difference luminance heightfield for live micro-normal surface relief
+          vec2 texelStep = vec2(1.5) / max(u_wallSize, vec2(1.0));
+          vec3 c0 = texture(u_wallTex, coverUv).rgb;
+          vec3 cx = texture(u_wallTex, clamp(coverUv + vec2(texelStep.x, 0.0), 0.0, 1.0)).rgb;
+          vec3 cy = texture(u_wallTex, clamp(coverUv + vec2(0.0, texelStep.y), 0.0, 1.0)).rgb;
+
+          const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+          float h0 = dot(c0, LUMA);
+          float hx = dot(cx, LUMA);
+          float hy = dot(cy, LUMA);
+
+          vec3 wallNormal = normalize(vec3((h0 - hx) * 7.5, (h0 - hy) * 7.5, 1.0));
+
+          // Virtual overhead linear studio light aligned top-center at (0.5, 0.88, 0.25)
+          vec3 toLight = vec3((0.5 - uv.x) * aspect * 0.75, 0.88 - uv.y, 0.25);
+          vec3 lightDir = normalize(toLight);
+          float ndotl = max(dot(wallNormal, lightDir), 0.0);
+          float grazing = mix(0.68, 1.38, ndotl) * smoothstep(0.04, 0.52, h0 + 0.14);
+
+          // Studio overhead cone + boosted center spotlight hotspot (outer dark wall untouched)
+          vec2 coneDelta = vec2((uv.x - 0.5) * aspect * 0.52, uv.y - 0.80);
+          float coneWidth = mix(0.66, 0.25, smoothstep(0.06, 0.94, uv.y));
+          float coneBeam = exp(-pow(coneDelta.x / coneWidth, 2.0) * 1.38);
+          float vertPool = smoothstep(0.02, 0.44, uv.y) * smoothstep(1.06, 0.34, uv.y);
+          float topSplash = exp(-pow((uv.x - 0.5) * aspect * 0.78, 2.0) * 1.9) * exp(-pow((uv.y - 0.84) * 3.1, 2.0));
+          float studioLight = clamp(coneBeam * (0.34 + 0.88 * vertPool) + topSplash * 0.84, 0.0, 1.24);
+          float beamHotspot = topSplash * 0.24;
+
+          vec2 vigDelta = vec2((uv.x - 0.5) * 1.12, (uv.y - 0.49) * 1.04);
+          float edgeFalloff = 1.0 - smoothstep(0.32, 0.85, length(vigDelta));
+
+          vec3 obsidian = vec3(0.0196, 0.0196, 0.0275);
+          // Blend active garment accent ~32% into reflected grazing overhead studio light
+          vec3 wallLightTint = mix(vec3(0.98, 0.99, 1.02), u_tint, 0.32);
+          vec3 relitWall = c0 * grazing * wallLightTint * (0.28 + 1.18 * studioLight + beamHotspot) * edgeFalloff;
+          vec3 staticWall = mix(obsidian, max(obsidian, relitWall), u_wallLoaded);
+
+          // =====================================================================
+          // LAYER B: TRANSLUCENT MOVING VOLUMETRIC SMOKE (ONLY THIS LAYER MOVES)
+          // =====================================================================
+          float minDim = max(min(u_resolution.x, u_resolution.y), 1.0);
+          vec2 smokeBaseP = (gl_FragCoord.xy - 0.5 * u_resolution) / minDim;
+
+          float S_PER = 16.0;
+          vec2 smokeCoord = mod(smokeBaseP * 1.54 + u_smokeAdvect + u_shiftOffset * 0.65, S_PER);
+
+          float warpA = smokeFbm(smokeCoord, S_PER);
+          float warpB = smokeFbm(mod(smokeCoord + vec2(4.3, 6.1) + vec2(warpA * 2.2, -u_smokeCurl * 0.48), S_PER), S_PER);
+          vec2 curledCoord = mod(smokeCoord + vec2(warpA * 1.85 + u_smokeCurl * 0.25, warpB * 1.55), S_PER);
+          float wisps = smokeFbm(curledCoord, S_PER);
+
+          // Densest along lower 35-40% (behind "The fear collection" & lower hems) + wispy overhead beam curls
+          float lowerThird = smoothstep(0.46, 0.02, uv.y);
+          float beamWisps = exp(-pow((uv.x - 0.5) * aspect * 0.62, 2.0) * 1.55) * smoothstep(0.92, 0.14, uv.y) * 0.48;
+          float wispDensity = smoothstep(0.26, 0.84, wisps * 0.68 + warpB * 0.32);
+
+          float inspectBoost = 1.0 + u_inspectAmt * 0.28;
+          float smokeAlpha = clamp(wispDensity * (lowerThird * 0.28 + beamWisps * 0.18) * inspectBoost * edgeFalloff, 0.0, 0.34);
+
+          float smokeLit = 0.36 + 0.72 * max(studioLight, lowerThird * 0.56);
+          vec3 smokeColor = mix(vec3(0.58, 0.63, 0.72), u_tint * 0.88, 0.48) * smokeLit;
+
+          vec3 col = mix(staticWall, max(staticWall, smokeColor), smokeAlpha);
+          outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      function compileShader(type: number, source: string): WebGLShader | null {
+        if (!gl) return null;
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.warn('VTEN shader compile warning:', gl.getShaderInfoLog(shader));
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      const vert = compileShader(gl.VERTEX_SHADER, vertexSource);
+      const frag = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+      const program = vert && frag ? gl.createProgram() : null;
+
+      if (program && vert && frag) {
+        gl.attachShader(program, vert);
+        gl.attachShader(program, frag);
+        gl.linkProgram(program);
+
+        if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          gl.useProgram(program);
+
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+
+          const wallTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, wallTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([5, 5, 7, 255]));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          const uWallTex = gl.getUniformLocation(program, 'u_wallTex');
+          const uResolution = gl.getUniformLocation(program, 'u_resolution');
+          const uWallSize = gl.getUniformLocation(program, 'u_wallSize');
+          const uWallLoaded = gl.getUniformLocation(program, 'u_wallLoaded');
+          const uSmokeAdvect = gl.getUniformLocation(program, 'u_smokeAdvect');
+          const uSmokeCurl = gl.getUniformLocation(program, 'u_smokeCurl');
+          const uShiftOffset = gl.getUniformLocation(program, 'u_shiftOffset');
+          const uInspectAmt = gl.getUniformLocation(program, 'u_inspectAmt');
+          const uTint = gl.getUniformLocation(program, 'u_tint');
+
+          let wallWidth = 1920;
+          let wallHeight = 1080;
+          let wallLoadedVal = 0;
+          let wallFadeStartMs = 0;
+          let isWallReady = false;
+          let isDisposed = false;
+
+          gl.uniform1i(uWallTex, 0);
+          gl.uniform2f(uWallSize, wallWidth, wallHeight);
+
+          const wallImg = new Image();
+          wallImg.decoding = 'async';
+          wallImg.onload = () => {
+            if (isDisposed || !wallTex) return;
+            wallWidth = wallImg.naturalWidth || 1920;
+            wallHeight = wallImg.naturalHeight || 1080;
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, wallTex);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wallImg);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            isWallReady = true;
+            wallFadeStartMs = performance.now();
+          };
+          wallImg.src = '/images/studio-wall.jpeg';
+
+          const TWO_PI = Math.PI * 2;
+          const SMOKE_PERIOD = 16.0;
+          const wrapVal = (x: number, modVal: number) => ((x % modVal) + modVal) % modVal;
+
+          // Wrapped periodic accumulators keep smoke motion strictly bounded forever (zero drift, static wall untouched)
+          let smokeX = 0;
+          let smokeY = 0;
+          let smokeCurl = 0;
+          let idleOrbitPhase = 0;
+
+          // Reactive controller state (zero per-frame allocations)
+          let slideVelTarget = 0;
+          let slideVelSmooth = 0;
+          let hoverPosX = 0;
+          let hoverPosY = 0;
+          let hoverVelX = 0;
+          let hoverVelY = 0;
+          let hoverSwirlBoost = 0;
+          let lastNudgeAt = 0;
+
+          let inspectPos = 0;
+          let inspectVel = 0;
+          let inspectTarget = 0;
+          let inspectSweepVel = 0;
+
+          let dpr = Math.min(window.devicePixelRatio || 1, 0.85);
+          let width = 1;
+          let height = 1;
+
+          const applyResize = () => {
+            dpr = Math.min(window.devicePixelRatio || 1, 0.85);
+            const w = bgContainer.clientWidth || window.innerWidth;
+            const h = bgContainer.clientHeight || window.innerHeight;
+            width = Math.max(1, Math.floor(w * dpr));
+            height = Math.max(1, Math.floor(h * dpr));
+            canvas.width = width;
+            canvas.height = height;
+            gl.viewport(0, 0, width, height);
+          };
+
+          let resizeTimer: number | null = null;
+          const onResize = () => {
+            if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(() => {
+              resizeTimer = null;
+              applyResize();
+            }, 150);
+          };
+
+          applyResize();
+          window.addEventListener('resize', onResize, { passive: true });
+
+          const initialHex = bgContainer.dataset.initialTint || '#E2E8F0';
+          const initialTint = hexToRgb(initialHex);
+          let currentTintR = initialTint[0];
+          let currentTintG = initialTint[1];
+          let currentTintB = initialTint[2];
+          let startTintR = currentTintR;
+          let startTintG = currentTintG;
+          let startTintB = currentTintB;
+          let targetTintR = currentTintR;
+          let targetTintG = currentTintG;
+          let targetTintB = currentTintB;
+          let tintLerpStart = 0;
+          let isLerpingTint = false;
+          const TINT_DURATION_MS = 1200;
+
+          const setColorTarget = (hex: string) => {
+            startTintR = currentTintR;
+            startTintG = currentTintG;
+            startTintB = currentTintB;
+            const nextTint = hexToRgb(hex);
+            targetTintR = nextTint[0];
+            targetTintG = nextTint[1];
+            targetTintB = nextTint[2];
+            tintLerpStart = performance.now();
+            isLerpingTint = true;
+          };
+
+          const bgApi = {
+            setSlideVelocity(v: number) {
+              if (!Number.isFinite(v)) return;
+              slideVelTarget = Math.max(-22, Math.min(22, v));
+            },
+            nudgeHover(dir = 1) {
+              const now = performance.now();
+              if (now - lastNudgeAt < 50) return;
+              lastNudgeAt = now;
+              const s = dir >= 0 ? 1 : -1;
+              hoverVelX += s * 1.18;
+              hoverVelY += -s * 0.42;
+              hoverSwirlBoost = Math.min(1.6, hoverSwirlBoost + 0.72);
+            },
+            triggerInspectShift(dir: number) {
+              const entering = dir >= 0;
+              inspectTarget = entering ? 1 : 0;
+              inspectSweepVel += entering ? 3.8 : -3.6;
+            },
+            setColor(hex: string) {
+              if (hex) setColorTarget(hex);
+            },
+            setCanvasOpacity(opacity: number) {
+              if (Number.isFinite(opacity)) {
+                canvas.style.opacity = String(Math.max(0, Math.min(1, opacity)));
+              }
+            },
+          };
+
+          (window as unknown as { __vtenBg?: typeof bgApi }).__vtenBg = bgApi;
+
+          let lastThemeHex = initialHex.toUpperCase();
+          const onThemeChange = (ev: Event) => {
+            const detail = (ev as CustomEvent<{ vaultColor?: string }>).detail;
+            if (!detail?.vaultColor) return;
+            const upper = detail.vaultColor.toUpperCase();
+            setColorTarget(detail.vaultColor);
+            if (upper !== lastThemeHex) {
+              const isNeutralReset = upper === '#F8FAFC' || upper === '#E2E8F0';
+              if (!isNeutralReset && performance.now() - lastNudgeAt > 80) {
+                bgApi.nudgeHover(1);
+              }
+              lastThemeHex = upper;
+            }
+          };
+
+          window.addEventListener('vten:theme-change', onThemeChange);
+
+          const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          let rafId: number | null = null;
+          let lastFrameMs = performance.now();
+          const pauseReasons = new Set<string>();
+
+          const stopLoop = () => {
+            if (rafId !== null) {
+              window.cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          };
+
+          const startLoop = () => {
+            if (isDisposed || rafId !== null || document.hidden || pauseReasons.size > 0 || prefersReducedMotion) {
+              return;
+            }
+            lastFrameMs = performance.now();
+            rafId = window.requestAnimationFrame(loop);
+          };
+
+          const renderFrame = (nowMs: number) => {
+            const dt = Math.min(0.033, Math.max(0, (nowMs - lastFrameMs) / 1000));
+            lastFrameMs = nowMs;
+
+            if (isLerpingTint) {
+              const p = Math.min(1, (nowMs - tintLerpStart) / TINT_DURATION_MS);
+              const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+              currentTintR = startTintR + (targetTintR - startTintR) * eased;
+              currentTintG = startTintG + (targetTintG - startTintG) * eased;
+              currentTintB = startTintB + (targetTintB - startTintB) * eased;
+              if (p >= 1) isLerpingTint = false;
+            }
+
+            if (!prefersReducedMotion) {
+              // 1. Damped rack slide velocity smoothly streams smoke horizontally in the drag direction
+              slideVelSmooth += (slideVelTarget - slideVelSmooth) * (1 - Math.exp(-9.5 * dt));
+              hoverSwirlBoost *= Math.exp(-3.2 * dt);
+
+              // 2. Damped hover nudge spring (tactile smoke curl impulse settling cleanly)
+              const hK = 22.0;
+              const hC = 6.0;
+              hoverVelX += (-hoverPosX * hK - hoverVelX * hC) * dt;
+              hoverVelY += (-hoverPosY * hK - hoverVelY * hC) * dt;
+              hoverPosX = Math.max(-0.42, Math.min(0.42, hoverPosX + hoverVelX * dt));
+              hoverPosY = Math.max(-0.22, Math.min(0.22, hoverPosY + hoverVelY * dt));
+
+              // 3. Big spring-eased Inspect 3D billowing sweep (~0.95s enter/exit surge)
+              const iK = 18.0;
+              const iC = 7.4;
+              inspectVel += ((inspectTarget - inspectPos) * iK - inspectVel * iC) * dt;
+              inspectPos = Math.max(-0.15, Math.min(1.15, inspectPos + inspectVel * dt));
+              inspectSweepVel *= Math.exp(-2.6 * dt);
+
+              const dragDrive = slideVelSmooth * 0.24 + inspectSweepVel * 0.42;
+              const swirlRate = 0.085 + Math.min(0.42, Math.abs(slideVelSmooth) * 0.032) + hoverSwirlBoost * 0.14 + Math.abs(inspectSweepVel) * 0.09;
+
+              smokeX = wrapVal(smokeX + (0.045 - dragDrive) * dt, SMOKE_PERIOD);
+              smokeY = wrapVal(smokeY - (0.055 + hoverSwirlBoost * 0.04) * dt, SMOKE_PERIOD);
+              smokeCurl = wrapVal(smokeCurl + swirlRate * dt, SMOKE_PERIOD);
+              idleOrbitPhase = wrapVal(idleOrbitPhase + dt * 0.26, TWO_PI);
+            }
+
+            // Strictly bounded Lissajous idle sway + hover nudge + Inspect sweep offset on smoke layer only
+            const shiftX =
+              0.14 * Math.sin(idleOrbitPhase) +
+              hoverPosX +
+              inspectPos * 0.48;
+            const shiftY =
+              0.08 * Math.sin(idleOrbitPhase * 2.0 + 0.6) +
+              hoverPosY -
+              inspectPos * 0.18;
+
+            if (isWallReady && wallLoadedVal < 1) {
+              wallLoadedVal = Math.min(1, (nowMs - wallFadeStartMs) / 250);
+            }
+
+            gl.uniform2f(uResolution, width, height);
+            gl.uniform2f(uWallSize, wallWidth, wallHeight);
+            gl.uniform1f(uWallLoaded, wallLoadedVal);
+            gl.uniform2f(uSmokeAdvect, smokeX, smokeY);
+            gl.uniform1f(uSmokeCurl, smokeCurl);
+            gl.uniform2f(uShiftOffset, shiftX, shiftY);
+            gl.uniform1f(uInspectAmt, Math.max(0, Math.min(1, inspectPos)));
+            gl.uniform3f(uTint, currentTintR, currentTintG, currentTintB);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          };
+
+          function loop(nowMs: number) {
+            rafId = null;
+            if (isDisposed || document.hidden || pauseReasons.size > 0) return;
+            renderFrame(nowMs);
+            rafId = window.requestAnimationFrame(loop);
+          }
+
+          const onVisibilityChange = () => {
+            if (document.hidden) {
+              stopLoop();
+            } else {
+              startLoop();
+            }
+          };
+
+          const onBgPause = (ev: Event) => {
+            const reason = (ev as CustomEvent<{ reason?: string }>).detail?.reason || 'overlay';
+            pauseReasons.add(reason);
+            stopLoop();
+          };
+
+          const onBgResume = (ev: Event) => {
+            const reason = (ev as CustomEvent<{ reason?: string }>).detail?.reason || 'overlay';
+            pauseReasons.delete(reason);
+            startLoop();
+          };
+
+          const onContextLost = (e: Event) => {
+            e.preventDefault();
+            stopLoop();
+          };
+
+          const disposeBackground = () => {
+            if (isDisposed) return;
+            isDisposed = true;
+            stopLoop();
+            if (resizeTimer !== null) {
+              window.clearTimeout(resizeTimer);
+              resizeTimer = null;
+            }
+            window.removeEventListener('resize', onResize);
+            window.removeEventListener('vten:theme-change', onThemeChange);
+            if ((window as unknown as { __vtenBg?: typeof bgApi }).__vtenBg === bgApi) {
+              delete (window as unknown as { __vtenBg?: typeof bgApi }).__vtenBg;
+            }
+            window.removeEventListener('vten:bg-pause', onBgPause);
+            window.removeEventListener('vten:bg-resume', onBgResume);
+            window.removeEventListener('pagehide', disposeBackground);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            canvas.removeEventListener('webglcontextlost', onContextLost);
+            wallImg.onload = null;
+            gl.bindTexture(gl.TEXTURE_2D, null);
+            if (wallTex) gl.deleteTexture(wallTex);
+            gl.bindVertexArray(null);
+            gl.deleteVertexArray(vao);
+            gl.detachShader(program, vert);
+            gl.detachShader(program, frag);
+            gl.deleteShader(vert);
+            gl.deleteShader(frag);
+            gl.deleteProgram(program);
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+          };
+
+          window.addEventListener('vten:bg-pause', onBgPause);
+          window.addEventListener('vten:bg-resume', onBgResume);
+          document.addEventListener('visibilitychange', onVisibilityChange);
+          canvas.addEventListener('webglcontextlost', onContextLost);
+          window.addEventListener('pagehide', disposeBackground);
+
+          const targetOpacity = bgContainer.dataset.canvasOpacity || '0.72';
+          renderFrame(performance.now());
+          canvas.classList.remove('opacity-0');
+          canvas.style.opacity = targetOpacity;
+          startLoop();
+        }
+      }
+    }
+  }
+</script>
+

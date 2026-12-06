@@ -1,0 +1,852 @@
+---
+import products from '../data/products.json';
+
+interface Product {
+  id: string;
+  name: string;
+  category: string;
+  headline: string;
+  tagline: string;
+  specs: string;
+  description: string;
+  price: number;
+  comparePrice?: number;
+  sizes: Array<string | { size: string; available?: boolean; inStock?: boolean }>;
+  disabledSizes?: string[];
+  soldOutSizes?: string[];
+  frontImage: string;
+  theme: {
+    vaultColor: string;
+    bgCenter: string;
+    bgEdge: string;
+  };
+}
+
+const catalogProducts = products as Product[];
+---
+
+<div
+  id="catalog-inspect-modal"
+  data-products={JSON.stringify(catalogProducts)}
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="catalog-modal-title"
+  style="--modal-accent: #F8FAFC;"
+  class="hidden fixed inset-0 z-50 items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#050507]/82 backdrop-blur-xl opacity-0 pointer-events-none"
+>
+  <!-- Unified Borderless Obsidian Modal Surface -->
+  <div
+    id="catalog-modal-panel"
+    class="catalog-modal-panel relative w-full max-w-5xl rounded-3xl bg-[#060609]/96 border border-white/[0.08] overflow-hidden"
+  >
+    <!-- Soft Neon Edge Rim Reflection Directly Above Light Fixture (fades to 0% well before corners) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 left-1/2 lg:left-[26%] -translate-x-1/2 w-[240px] sm:w-[290px] h-px z-30 opacity-40"
+      style="background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--modal-accent) 55%, rgba(255,255,255,0.6)) 34%, rgba(255,255,255,0.92) 50%, color-mix(in srgb, var(--modal-accent) 55%, rgba(255,255,255,0.6)) 66%, transparent 100%);"
+    />
+
+    <!-- Full-Width Showroom Lighting Layer (Zero Center Seam or Top Border Clipping) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
+    >
+      <!-- 1. Sleek Overhead Neon Light Tube (inset top: 22px above garment hanger) -->
+      <div
+        class="absolute top-[22px] left-1/2 lg:left-[26%] -translate-x-1/2 w-[205px] sm:w-[230px] h-[2.5px] rounded-full"
+        style="background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 20%, #FFFFFF 50%, rgba(255, 255, 255, 0.85) 80%, transparent 100%); box-shadow: 0 0 8px 1px #ffffff88, 0 0 18px 4px var(--modal-accent), 0 4px 48px 14px color-mix(in srgb, var(--modal-accent) 65%, transparent);"
+      />
+
+      <!-- 2A. Volumetric Downward Neon Spotlight Cone (Desktop & Mobile) -->
+      <div
+        class="hidden lg:block absolute inset-0 blur-[22px]"
+        style="background: radial-gradient(ellipse 32% 68% at 26% 14%, color-mix(in srgb, var(--modal-accent) 34%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 16%, transparent) 38%, transparent 78%);"
+      />
+      <div
+        class="lg:hidden absolute inset-0 blur-[20px]"
+        style="background: radial-gradient(ellipse 58% 46% at 50% 10%, color-mix(in srgb, var(--modal-accent) 34%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 16%, transparent) 38%, transparent 78%);"
+      />
+
+      <!-- 2B. Garment Torso Backlight Aura + Subtle White Core (separates pitch-black cotton cleanly) -->
+      <div
+        class="hidden lg:block absolute inset-0"
+        style="background: radial-gradient(circle 210px at 26% 48%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 35%, transparent 64%), radial-gradient(ellipse 38% 48% at 26% 48%, color-mix(in srgb, var(--modal-accent) 26%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 9%, transparent) 44%, transparent 78%);"
+      />
+      <div
+        class="lg:hidden absolute inset-0"
+        style="background: radial-gradient(circle 175px at 50% 34%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 35%, transparent 64%), radial-gradient(ellipse 68% 36% at 50% 34%, color-mix(in srgb, var(--modal-accent) 26%, transparent) 0%, color-mix(in srgb, var(--modal-accent) 9%, transparent) 44%, transparent 78%);"
+      />
+
+      <!-- 2C. Subtle Floor Neon Reflection Glow Beneath Garment -->
+      <div
+        class="absolute bottom-[12px] left-1/2 lg:left-[26%] -translate-x-1/2 w-[320px] sm:w-[360px] h-[36px] rounded-full opacity-[0.22] blur-[40px]"
+        style="background: radial-gradient(ellipse at center, var(--modal-accent) 0%, transparent 72%);"
+      />
+    </div>
+
+    <!-- Minimal Close Button -->
+    <button
+      type="button"
+      id="catalog-modal-close"
+      aria-label="Close piece inspector"
+      class="absolute top-4 right-4 z-40 min-h-11 min-w-11 w-11 h-11 rounded-full bg-black/55 border border-white/15 backdrop-blur-md text-white/75 hover:text-white hover:border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
+    <!-- Inner Scrollable Layout Container (Unified Surface, Zero Vertical Divider) -->
+    <div class="relative z-10 max-h-[92dvh] overflow-y-auto lg:overflow-visible grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Stage: Floating Raw Garment + Masked Cast Shadows -->
+      <div class="lg:col-span-6 relative min-h-[320px] sm:min-h-[380px] lg:min-h-[560px] flex items-center justify-center p-6 sm:p-10">
+        <!-- Desktop 3D Tilt Stage -->
+        <div
+          id="catalog-modal-tilt-stage"
+          class="relative w-full h-[270px] sm:h-[340px] lg:h-[460px] flex items-center justify-center select-none will-change-transform"
+          style="transform-style: preserve-3d;"
+        >
+          <!-- Layer 1: Tight Masked Cast Shadow (top ~11.5% hook region masked out) -->
+          <img
+            id="catalog-modal-shadow-tight"
+            src=""
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-60 blur-[8px] will-change-transform"
+            style="transform: translate3d(0, 10px, 6px) scale(0.99); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
+          />
+
+          <!-- Layer 2: Wide Soft Diffused Masked Shadow -->
+          <img
+            id="catalog-modal-shadow-wide"
+            src=""
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 m-auto w-[80%] h-[80%] object-contain brightness-0 opacity-50 blur-[22px] will-change-transform"
+            style="transform: translate3d(0, 22px, 2px) scale(0.98); mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%);"
+          />
+
+          <!-- Raw SRGB Garment Cutout Floating Forward -->
+          <div
+            id="catalog-modal-garment"
+            class="relative z-10 w-full h-full flex items-center justify-center will-change-transform"
+            style="transform: translate3d(0, 0, 34px);"
+          >
+            <img
+              id="catalog-modal-img"
+              src=""
+              alt=""
+              class="w-full h-full object-contain pointer-events-none select-none"
+            />
+          </div>
+
+          <!-- Radial Light Sheen -->
+          <div
+            id="catalog-modal-sheen"
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-1/3 z-20 opacity-0 will-change-[transform,opacity]"
+            style="background: radial-gradient(circle 220px at 50% 50%, rgba(255, 255, 255, 0.1) 0%, color-mix(in srgb, var(--modal-accent) 12%, transparent) 38%, transparent 72%); mix-blend-mode: screen;"
+          />
+        </div>
+      </div>
+
+      <!-- Right Editorial Panel -->
+      <div class="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-center gap-5">
+      <p
+        id="catalog-modal-tagline"
+        data-modal-stagger
+        class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300/85 pr-10"
+      ></p>
+
+      <h2
+        id="catalog-modal-title"
+        data-modal-stagger
+        class="font-display-bold text-2xl sm:text-3xl lg:text-[2.05rem] uppercase text-zinc-50"
+      ></h2>
+
+      <p
+        id="catalog-modal-description"
+        data-modal-stagger
+        class="font-sans text-[14px] leading-[1.65] text-zinc-300"
+      ></p>
+
+      <p
+        id="catalog-modal-specs"
+        data-modal-stagger
+        class="font-sans text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3"
+      ></p>
+
+      <!-- Price Row -->
+      <div data-modal-stagger class="flex items-baseline gap-3 pt-1">
+        <span
+          id="catalog-modal-price"
+          class="font-sans text-[24px] font-semibold text-white tabular-nums tracking-tight"
+        ></span>
+        <span
+          id="catalog-modal-compare"
+          class="font-sans text-[14px] font-normal text-zinc-400 line-through tabular-nums hidden"
+        ></span>
+      </div>
+
+      <!-- Available Sizes + Size Chart Link -->
+      <div data-modal-stagger class="flex flex-col gap-3 pt-1">
+        <div class="flex items-center justify-between gap-4">
+          <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+            Select Size
+          </span>
+          <a
+            href="/size-chart"
+            class="min-h-11 inline-flex items-center font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors"
+          >
+            <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
+          </a>
+        </div>
+
+        <div
+          id="catalog-modal-sizes"
+          role="radiogroup"
+          aria-label="Select size"
+          class="flex flex-wrap items-center gap-2.5"
+        ></div>
+
+        <!-- Crisp High-Contrast Obsidian Quantity Row -->
+        <div class="flex items-center justify-between py-2.5 border-y border-white/[0.08] mt-1">
+          <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+            QUANTITY
+          </span>
+          <div
+            class="min-h-11 sm:min-h-10 sm:h-10 px-1.5 rounded-full bg-white/[0.05] border border-white/20 flex items-center gap-1 font-sans tabular-nums"
+            role="group"
+            aria-label="Quantity selector"
+          >
+            <button
+              type="button"
+              id="catalog-modal-qty-dec"
+              aria-label="Decrease quantity"
+              class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[16px] font-medium text-zinc-100 hover:bg-white/10 transition cursor-pointer"
+            >
+              &minus;
+            </button>
+            <span
+              id="catalog-modal-qty-val"
+              class="min-w-[2.25rem] text-center text-[14px] font-sans font-semibold text-white tabular-nums select-none"
+            >
+              1
+            </span>
+            <button
+              type="button"
+              id="catalog-modal-qty-inc"
+              aria-label="Increase quantity"
+              class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[16px] font-medium text-zinc-100 hover:bg-white/10 transition cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Actions: Add to Cart + Wishlist + Inspect in 3D -->
+      <div data-modal-stagger class="flex flex-col gap-3 pt-1">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="catalog-modal-add-cart"
+            class="flex-1 min-h-12 h-12 px-7 rounded-full bg-white text-[#050507] hover:bg-white/90 font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+          >
+            <span id="catalog-modal-add-label">Add to Cart &#8594;</span>
+          </button>
+
+          <button
+            type="button"
+            id="catalog-modal-wishlist"
+            data-card-wishlist=""
+            aria-label="Save to wishlist"
+            aria-pressed="false"
+            class="min-h-12 min-w-12 w-12 h-12 rounded-full border border-white/20 bg-black/60 hover:border-white/50 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+          >
+            <svg
+              class="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="catalog-modal-inspect-3d"
+          class="catalog-inspect-3d-btn h-12 px-5 rounded-full border border-white/20 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/40 font-sans text-[12px] font-medium uppercase tracking-[0.18em] text-zinc-100 hover:text-white inline-flex items-center justify-center gap-2 transition-[border-color,background-color,box-shadow,color] duration-200 cursor-pointer"
+        >
+          <span>Inspect 3D</span>
+          <span aria-hidden="true">&#8599;</span>
+        </button>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .catalog-modal-panel {
+    box-shadow:
+      0 36px 120px rgba(0, 0, 0, 0.94),
+      0 0 85px -24px color-mix(in srgb, var(--modal-accent, #f8fafc) 24%, transparent);
+  }
+
+  .catalog-inspect-3d-btn:hover {
+    border-color: color-mix(in srgb, var(--modal-accent, #f8fafc) 65%, transparent);
+    box-shadow: 0 0 22px -4px color-mix(in srgb, var(--modal-accent, #f8fafc) 45%, transparent);
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+
+  interface SizeOption {
+    size: string;
+    available: boolean;
+  }
+
+  interface ModalProduct {
+    id: string;
+    name: string;
+    category?: string;
+    hasHanger?: boolean;
+    tagline: string;
+    specs: string;
+    description: string;
+    price: number;
+    comparePrice?: number;
+    sizes: Array<string | { size: string; available?: boolean; inStock?: boolean }>;
+    disabledSizes?: string[];
+    soldOutSizes?: string[];
+    frontImage: string;
+    theme: {
+      vaultColor: string;
+    };
+  }
+
+  let cleanupInspectModal: (() => void) | null = null;
+
+  function initCatalogInspectModal() {
+    cleanupInspectModal?.();
+    cleanupInspectModal = null;
+
+    const modal = document.getElementById('catalog-inspect-modal');
+    const panel = document.getElementById('catalog-modal-panel');
+    const closeBtn = document.getElementById('catalog-modal-close');
+    const tiltStage = document.getElementById('catalog-modal-tilt-stage');
+    const garmentWrap = document.getElementById('catalog-modal-garment');
+    const imgEl = document.getElementById('catalog-modal-img') as HTMLImageElement | null;
+    const shadowTight = document.getElementById('catalog-modal-shadow-tight') as HTMLImageElement | null;
+    const shadowWide = document.getElementById('catalog-modal-shadow-wide') as HTMLImageElement | null;
+    const sheenEl = document.getElementById('catalog-modal-sheen');
+    const taglineEl = document.getElementById('catalog-modal-tagline');
+    const titleEl = document.getElementById('catalog-modal-title');
+    const descEl = document.getElementById('catalog-modal-description');
+    const specsEl = document.getElementById('catalog-modal-specs');
+    const priceEl = document.getElementById('catalog-modal-price');
+    const compareEl = document.getElementById('catalog-modal-compare');
+    const sizesContainer = document.getElementById('catalog-modal-sizes');
+    const qtyDecBtn = document.getElementById('catalog-modal-qty-dec') as HTMLButtonElement | null;
+    const qtyIncBtn = document.getElementById('catalog-modal-qty-inc') as HTMLButtonElement | null;
+    const qtyValEl = document.getElementById('catalog-modal-qty-val');
+    const addCartBtn = document.getElementById('catalog-modal-add-cart') as HTMLButtonElement | null;
+    const addLabel = document.getElementById('catalog-modal-add-label');
+    const wishlistBtn = document.getElementById('catalog-modal-wishlist') as HTMLButtonElement | null;
+    const inspectBtn = document.getElementById('catalog-modal-inspect-3d') as HTMLButtonElement | null;
+
+    if (!modal || !panel) return;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    const products: ModalProduct[] = JSON.parse(modal.dataset.products || '[]');
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    const staggerEls = Array.from(panel.querySelectorAll<HTMLElement>('[data-modal-stagger]'));
+
+    const MAX_QTY = 10;
+    let activeProduct: ModalProduct | null = null;
+    let selectedSize = 'L';
+    let selectedQty = 1;
+    let isOpen = false;
+    let modalSessionId = 0;
+    let feedbackTimer: number | undefined;
+    let lastFocusedEl: HTMLElement | null = null;
+
+    const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+
+    function updateQtyUI() {
+      const hasStock = Boolean(selectedSize);
+      selectedQty = Math.min(MAX_QTY, Math.max(1, selectedQty));
+      if (qtyValEl) qtyValEl.textContent = String(selectedQty);
+
+      if (qtyDecBtn) {
+        const decDisabled = !hasStock || selectedQty <= 1;
+        qtyDecBtn.disabled = decDisabled;
+        qtyDecBtn.classList.toggle('opacity-30', decDisabled);
+        qtyDecBtn.classList.toggle('cursor-not-allowed', decDisabled);
+        qtyDecBtn.classList.toggle('cursor-pointer', !decDisabled);
+      }
+
+      if (qtyIncBtn) {
+        const incDisabled = !hasStock || selectedQty >= MAX_QTY;
+        qtyIncBtn.disabled = incDisabled;
+        qtyIncBtn.classList.toggle('opacity-30', incDisabled);
+        qtyIncBtn.classList.toggle('cursor-not-allowed', incDisabled);
+        qtyIncBtn.classList.toggle('cursor-pointer', !incDisabled);
+      }
+    }
+
+    function getSavedWishlist(): string[] {
+      try {
+        const raw = localStorage.getItem('vten_wishlist_v1');
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function applyModalWishlistState(productId: string, savedIds?: string[]) {
+      if (!wishlistBtn) return;
+      const list = savedIds ?? getSavedWishlist();
+      const isSaved = list.includes(productId);
+      wishlistBtn.dataset.cardWishlist = productId;
+      wishlistBtn.setAttribute('aria-pressed', String(isSaved));
+      wishlistBtn.setAttribute(
+        'aria-label',
+        isSaved ? `Remove ${activeProduct?.name ?? 'piece'} from wishlist` : `Save ${activeProduct?.name ?? 'piece'} to wishlist`
+      );
+      wishlistBtn.classList.toggle('border-[#EF4444]/60', isSaved);
+      wishlistBtn.classList.toggle('bg-[#EF4444]/15', isSaved);
+      wishlistBtn.classList.toggle('border-white/15', !isSaved);
+      wishlistBtn.classList.toggle('bg-black/60', !isSaved);
+      const svg = wishlistBtn.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('fill', isSaved ? '#EF4444' : 'none');
+        svg.setAttribute('stroke', isSaved ? '#EF4444' : 'currentColor');
+      }
+    }
+
+    function normalizeSizes(product: ModalProduct): SizeOption[] {
+      const disabledSet = new Set([
+        ...(product.disabledSizes ?? []),
+        ...(product.soldOutSizes ?? []),
+      ]);
+
+      return product.sizes
+        .map((entry) => {
+          if (typeof entry === 'string') {
+            return { size: entry, available: !disabledSet.has(entry) };
+          }
+          const avail = entry.available !== false && entry.inStock !== false && !disabledSet.has(entry.size);
+          return { size: entry.size, available: avail };
+        })
+        .filter((opt) => opt.size !== 'XXL');
+    }
+
+    function renderSizes(product: ModalProduct) {
+      if (!sizesContainer) return;
+      sizesContainer.replaceChildren();
+
+      const options = normalizeSizes(product);
+      const defaultOpt =
+        options.find((o) => o.size === 'L' && o.available) ??
+        options.find((o) => o.available);
+      selectedSize = defaultOpt?.size || '';
+
+      options.forEach((opt) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.setAttribute('role', 'radio');
+        pill.textContent = opt.size;
+        pill.dataset.modalSize = opt.size;
+
+        if (!opt.available) {
+          pill.disabled = true;
+          pill.setAttribute('aria-checked', 'false');
+          pill.className =
+            'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider border border-white/10 text-zinc-500 line-through cursor-not-allowed flex items-center justify-center';
+        } else {
+          const isActive = opt.size === selectedSize;
+          pill.setAttribute('aria-checked', isActive ? 'true' : 'false');
+          pill.className = isActive
+            ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-semibold tracking-wider border border-white bg-white text-black transition-colors cursor-pointer flex items-center justify-center'
+            : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider border border-white/20 bg-white/[0.03] text-zinc-200 hover:border-white/50 transition-colors cursor-pointer flex items-center justify-center';
+
+          pill.addEventListener('click', () => {
+            selectedSize = opt.size;
+            sizesContainer
+              .querySelectorAll<HTMLButtonElement>('[data-modal-size]:not(:disabled)')
+              .forEach((btn) => {
+                const active = btn === pill;
+                btn.setAttribute('aria-checked', active ? 'true' : 'false');
+                btn.className = active
+                  ? 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-semibold tracking-wider border border-white bg-white text-black transition-colors cursor-pointer flex items-center justify-center'
+                  : 'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] font-medium tracking-wider border border-white/20 bg-white/[0.03] text-zinc-200 hover:border-white/50 transition-colors cursor-pointer flex items-center justify-center';
+              });
+          });
+        }
+
+        sizesContainer.appendChild(pill);
+      });
+
+      if (addCartBtn) {
+        const hasStock = Boolean(selectedSize);
+        addCartBtn.disabled = !hasStock;
+        addCartBtn.classList.toggle('opacity-40', !hasStock);
+        addCartBtn.classList.toggle('cursor-not-allowed', !hasStock);
+        if (addLabel) {
+          addLabel.textContent = hasStock ? 'Add to Cart \u2192' : 'Sold Out';
+        }
+      }
+      updateQtyUI();
+    }
+
+    function openModal(productId: string) {
+      const product = productMap.get(productId);
+      if (!product || !modal || !panel) return;
+
+      activeProduct = product;
+      selectedQty = 1;
+      lastFocusedEl = document.activeElement as HTMLElement | null;
+
+      modal.style.setProperty('--modal-accent', product.theme.vaultColor);
+      modal.dataset.activeCategory = product.category || 'tees';
+      window.dispatchEvent(
+        new CustomEvent('vten:theme-change', {
+          detail: { vaultColor: product.theme.vaultColor },
+        })
+      );
+
+      if (imgEl) {
+        imgEl.src = product.frontImage;
+        imgEl.alt = product.name;
+      }
+      const maskCss =
+        product.category !== 'sweatpants' &&
+        product.category !== 'outfits' &&
+        product.hasHanger !== false
+          ? 'linear-gradient(to bottom, transparent 0%, transparent 11.5%, #000 17%, #000 100%)'
+          : 'none';
+
+      if (shadowTight) {
+        shadowTight.src = product.frontImage;
+        shadowTight.style.maskImage = maskCss;
+        shadowTight.style.webkitMaskImage = maskCss;
+      }
+      if (shadowWide) {
+        shadowWide.src = product.frontImage;
+        shadowWide.style.maskImage = maskCss;
+        shadowWide.style.webkitMaskImage = maskCss;
+      }
+      if (taglineEl) taglineEl.textContent = product.tagline;
+      if (titleEl) titleEl.textContent = product.name;
+      if (descEl) descEl.textContent = product.description;
+      if (specsEl) specsEl.textContent = product.specs;
+      if (priceEl) priceEl.textContent = formatBDT(product.price);
+
+      if (compareEl) {
+        if (product.comparePrice && product.comparePrice > product.price) {
+          compareEl.textContent = formatBDT(product.comparePrice);
+          compareEl.classList.remove('hidden');
+        } else {
+          compareEl.classList.add('hidden');
+        }
+      }
+
+      renderSizes(product);
+      applyModalWishlistState(product.id);
+
+      isOpen = true;
+      const sessionId = ++modalSessionId;
+      modal.classList.remove('hidden', 'pointer-events-none');
+      modal.classList.add('flex', 'pointer-events-auto');
+      modal.setAttribute('aria-hidden', 'false');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      gsap.killTweensOf([modal, panel, garmentWrap, ...staggerEls]);
+      gsap.set(modal, { opacity: 0 });
+      gsap.set(panel, { opacity: 0, y: 10, scale: 0.96 });
+      if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
+      gsap.set(staggerEls, { opacity: 0, y: 10 });
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!isOpen || modalSessionId !== sessionId) return;
+          gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+          gsap.to(panel, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: 'power3.out' });
+          if (garmentWrap) {
+            gsap.to(garmentWrap, { opacity: 1, scale: 1, z: 34, duration: 0.32, ease: 'power3.out' });
+          }
+          gsap.to(staggerEls, { opacity: 1, y: 0, duration: 0.26, stagger: 0.035, ease: 'power3.out', delay: 0.04 });
+        });
+      });
+
+      closeBtn?.focus();
+    }
+
+    function closeModal(handoffTo3D = false) {
+      if (!isOpen || !modal || !panel) return;
+      isOpen = false;
+      const closeSessionId = ++modalSessionId;
+      activeProduct = null;
+      modal.classList.add('pointer-events-none');
+      modal.classList.remove('pointer-events-auto');
+
+      window.dispatchEvent(
+        new CustomEvent('vten:theme-change', {
+          detail: { vaultColor: '#F8FAFC' },
+        })
+      );
+
+      gsap.killTweensOf([modal, panel, garmentWrap, tiltStage, shadowTight, shadowWide, sheenEl, ...staggerEls]);
+      gsap.to(panel, {
+        opacity: 0,
+        y: 10,
+        scale: 0.96,
+        duration: handoffTo3D ? 0.16 : 0.18,
+        ease: 'power2.in',
+      });
+      gsap.to(modal, {
+        opacity: 0,
+        duration: handoffTo3D ? 0.16 : 0.18,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (isOpen || modalSessionId !== closeSessionId) return;
+          if (garmentWrap) gsap.set(garmentWrap, { opacity: 0, scale: 0.95, z: 12 });
+          if (tiltStage) gsap.set(tiltStage, { rotationX: 0, rotationY: 0 });
+          if (shadowTight) gsap.set(shadowTight, { x: 0, y: 10, z: 6, scale: 0.99 });
+          if (shadowWide) gsap.set(shadowWide, { x: 0, y: 22, z: 2, scale: 0.98 });
+          if (sheenEl) gsap.set(sheenEl, { xPercent: 0, yPercent: 0, opacity: 0 });
+          modal.setAttribute('aria-hidden', 'true');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+          if (wishlistBtn) wishlistBtn.dataset.cardWishlist = '';
+          if (!handoffTo3D) lastFocusedEl?.focus();
+        },
+      });
+    }
+
+    // Event bindings
+    window.addEventListener(
+      'vten:catalog-inspect',
+      (ev: Event) => {
+        const id = (ev as CustomEvent<{ id?: string }>).detail?.id;
+        if (id) openModal(id);
+      },
+      { signal }
+    );
+
+    window.addEventListener(
+      'vten:wishlist-updated',
+      (ev: Event) => {
+        if (!activeProduct) return;
+        const ids = (ev as CustomEvent<{ ids?: string[] }>).detail?.ids;
+        applyModalWishlistState(activeProduct.id, ids);
+      },
+      { signal }
+    );
+
+    closeBtn?.addEventListener('click', () => closeModal(false), { signal });
+
+    // Click empty dark backdrop outside split panel to dismiss
+    modal.addEventListener(
+      'click',
+      (e) => {
+        if (e.target === modal) {
+          closeModal(false);
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape' || !isOpen) return;
+        const cartOpen = document.querySelector('[data-cart-drawer]')?.getAttribute('aria-hidden') === 'false';
+        const wishOpen = document.getElementById('wishlist-drawer')?.getAttribute('aria-hidden') === 'false';
+        const sizeOpen = document.querySelector('[data-size-modal]')?.getAttribute('aria-hidden') === 'false';
+        const checkoutOpen = document.getElementById('checkout-modal')?.getAttribute('aria-hidden') === 'false';
+        if (!cartOpen && !wishOpen && !sizeOpen && !checkoutOpen) {
+          closeModal(false);
+        }
+      },
+      { signal }
+    );
+
+    qtyDecBtn?.addEventListener(
+      'click',
+      () => {
+        if (selectedQty > 1) {
+          selectedQty -= 1;
+          updateQtyUI();
+        }
+      },
+      { signal }
+    );
+
+    qtyIncBtn?.addEventListener(
+      'click',
+      () => {
+        if (selectedQty < MAX_QTY) {
+          selectedQty += 1;
+          updateQtyUI();
+        }
+      },
+      { signal }
+    );
+
+    inspectBtn?.addEventListener(
+      'click',
+      () => {
+        if (!activeProduct) return;
+        const targetId = activeProduct.id;
+        const targetSize = selectedSize;
+        closeModal(true);
+        window.dispatchEvent(
+          new CustomEvent('vten:catalog-3d-open', {
+            detail: { id: targetId, size: targetSize },
+          })
+        );
+      },
+      { signal }
+    );
+
+    addCartBtn?.addEventListener(
+      'click',
+      () => {
+        if (!activeProduct || !selectedSize) return;
+        window.dispatchEvent(
+          new CustomEvent('vten:add-to-cart', {
+            detail: { id: activeProduct.id, size: selectedSize, quantity: selectedQty },
+          })
+        );
+
+        if (addLabel) {
+          addLabel.textContent = 'Added to Cart \u2713';
+          if (feedbackTimer) window.clearTimeout(feedbackTimer);
+          feedbackTimer = window.setTimeout(() => {
+            if (addLabel) addLabel.textContent = 'Add to Cart \u2192';
+          }, 1300);
+        }
+      },
+      { signal }
+    );
+
+    wishlistBtn?.addEventListener(
+      'click',
+      () => {
+        if (!activeProduct) return;
+        window.dispatchEvent(
+          new CustomEvent('vten:toggle-wishlist', {
+            detail: { id: activeProduct.id },
+          })
+        );
+      },
+      { signal }
+    );
+
+    let modalMm: gsap.MatchMedia | null = null;
+    if (tiltStage && shadowTight && shadowWide && sheenEl) {
+      modalMm = gsap.matchMedia();
+      modalMm.add('(min-width: 1024px) and (hover: hover)', () => {
+        const setStageRotX = gsap.quickTo(tiltStage, 'rotationX', { duration: 0.4, ease: 'power3.out' });
+        const setStageRotY = gsap.quickTo(tiltStage, 'rotationY', { duration: 0.4, ease: 'power3.out' });
+        const setTightX = gsap.quickTo(shadowTight, 'x', { duration: 0.44, ease: 'power3.out' });
+        const setTightY = gsap.quickTo(shadowTight, 'y', { duration: 0.44, ease: 'power3.out' });
+        const setWideX = gsap.quickTo(shadowWide, 'x', { duration: 0.52, ease: 'power3.out' });
+        const setWideY = gsap.quickTo(shadowWide, 'y', { duration: 0.52, ease: 'power3.out' });
+        const setSheenX = gsap.quickTo(sheenEl, 'xPercent', { duration: 0.34, ease: 'power2.out' });
+        const setSheenY = gsap.quickTo(sheenEl, 'yPercent', { duration: 0.34, ease: 'power2.out' });
+        const setSheenOpacity = gsap.quickTo(sheenEl, 'opacity', { duration: 0.28, ease: 'power2.out' });
+
+        gsap.set(tiltStage, {
+          transformPerspective: 900,
+          transformStyle: 'preserve-3d',
+          rotationX: 0,
+          rotationY: 0,
+        });
+        gsap.set(shadowTight, { x: 0, y: 10, z: 6, scale: 0.99 });
+        gsap.set(shadowWide, { x: 0, y: 22, z: 2, scale: 0.98 });
+
+        const stageHost = tiltStage.parentElement;
+        if (!stageHost) return;
+
+        const onEnter = () => setSheenOpacity(1);
+        const onMove = (e: PointerEvent) => {
+          const rect = stageHost.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+
+          setStageRotX(-ny * 12);
+          setStageRotY(nx * 12);
+
+          setTightX(-nx * 10);
+          setTightY(10 - ny * 8);
+          setWideX(-nx * 18);
+          setWideY(22 - ny * 15);
+
+          setSheenX(nx * 26);
+          setSheenY(ny * 26);
+        };
+        const onLeave = () => {
+          setStageRotX(0);
+          setStageRotY(0);
+          setTightX(0);
+          setTightY(10);
+          setWideX(0);
+          setWideY(22);
+          setSheenX(0);
+          setSheenY(0);
+          setSheenOpacity(0);
+        };
+
+        stageHost.addEventListener('pointerenter', onEnter);
+        stageHost.addEventListener('pointermove', onMove, { passive: true });
+        stageHost.addEventListener('pointerleave', onLeave);
+
+        return () => {
+          stageHost.removeEventListener('pointerenter', onEnter);
+          stageHost.removeEventListener('pointermove', onMove);
+          stageHost.removeEventListener('pointerleave', onLeave);
+          gsap.set([tiltStage, shadowTight, shadowWide, sheenEl], { clearProps: 'transform,opacity' });
+        };
+      });
+    }
+
+    cleanupInspectModal = () => {
+      window.clearTimeout(feedbackTimer);
+      ac.abort();
+      modalMm?.revert();
+      gsap.killTweensOf([modal, panel, ...staggerEls, garmentWrap, tiltStage, shadowTight, shadowWide, sheenEl]);
+      if (isOpen) {
+        isOpen = false;
+        modal.setAttribute('aria-hidden', 'true');
+        modal.classList.add('hidden', 'pointer-events-none');
+        modal.classList.remove('flex', 'pointer-events-auto');
+        (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+      }
+    };
+  }
+
+  document.addEventListener('astro:page-load', initCatalogInspectModal);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupInspectModal?.();
+    cleanupInspectModal = null;
+  });
+</script>

@@ -1,0 +1,307 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import GothicLiquidBg from '../components/GothicLiquidBg.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import WishlistDrawer from '../components/WishlistDrawer.astro';
+import SizeChartModal from '../components/SizeChartModal.astro';
+import CheckoutModal from '../components/CheckoutModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  includeNavbar?: boolean;
+  includeFooter?: boolean;
+  lockViewport?: boolean;
+}
+
+const {
+  title = 'VTEN — WEAR THE FEAR.',
+  description = 'Dark gothic streetwear showcase for VTEN (EST. 2025, Bangladesh).',
+  includeNavbar = true,
+  includeFooter = true,
+  lockViewport = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&family=Space+Mono:wght@400;700&family=UnifrakturMaguntia&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body
+    class:list={[
+      'bg-[#050507] text-white font-sans antialiased overflow-x-hidden selection:bg-white selection:text-black flex flex-col',
+      lockViewport ? 'h-dvh overflow-hidden' : 'min-h-dvh',
+    ]}
+  >
+    <!-- Zero-size SVG optical refraction filter for Liquid Glass pills -->
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      class="fixed w-0 h-0 overflow-hidden pointer-events-none"
+    >
+      <defs>
+        <filter id="vten-liquid-glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <feImage
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' width='200' height='60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='gx' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='rgb(255,128,128)'/%3E%3Cstop offset='16%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='84%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(0,128,128)'/%3E%3C/linearGradient%3E%3ClinearGradient id='gy' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='rgb(128,255,128)'/%3E%3Cstop offset='28%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='72%25' stop-color='rgb(128,128,128)'/%3E%3Cstop offset='100%25' stop-color='rgb(128,0,128)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='60' fill='url(%23gx)'/%3E%3Crect width='200' height='60' fill='url(%23gy)' style='mix-blend-mode:hard-light'/%3E%3C/svg%3E"
+            preserveAspectRatio="none"
+            result="lensMap"
+          />
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="19" xChannelSelector="R" yChannelSelector="G" result="dispR" />
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="16" xChannelSelector="R" yChannelSelector="G" result="dispG" />
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="13" xChannelSelector="R" yChannelSelector="G" result="dispB" />
+          <feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chanR" />
+          <feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="chanG" />
+          <feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="chanB" />
+          <feBlend in="chanR" in2="chanG" mode="screen" result="rg" />
+          <feBlend in="rg" in2="chanB" mode="screen" result="rgb" />
+          <feGaussianBlur in="rgb" stdDeviation="0.35" />
+        </filter>
+      </defs>
+    </svg>
+
+    <div transition:persist="vten-bg" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+      <GothicLiquidBg initialTint="#F8FAFC" canvasOpacity={1} />
+    </div>
+
+    {includeNavbar && (
+      <div transition:persist="vten-navbar">
+        <Navbar />
+      </div>
+    )}
+
+    <div transition:name="vten-page-content" class="flex-1 flex flex-col">
+      <slot />
+    </div>
+
+    <!-- Bottom-Right Floating Liquid Glass Wishlist & Cart Pill (persisted across ClientRouter swaps) -->
+    <div
+      transition:persist="vten-floating-actions"
+      data-floating-actions
+      style="right: calc(1rem + var(--vten-scrollbar-comp, 0px)); transform: translateZ(0); contain: layout style;"
+      class="fixed bottom-4 sm:bottom-6 sm:!right-[calc(1.5rem+var(--vten-scrollbar-comp,0px))] z-40 vten-liquid-glass h-12 px-2 rounded-full flex items-center gap-1.5"
+    >
+      <button
+        type="button"
+        id="floating-wishlist-trigger"
+        data-open-wishlist
+        aria-label="Open wishlist"
+        class="relative min-h-11 min-w-11 h-11 w-11 rounded-full inline-flex items-center justify-center text-zinc-200 hover:text-zinc-100 hover:bg-white/[0.1] transition-colors cursor-pointer"
+      >
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <span
+          data-wishlist-count
+          style="display: none;"
+          class="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-white text-black font-sans text-[10px] font-semibold items-center justify-center leading-none tabular-nums"
+        >
+          0
+        </span>
+      </button>
+
+      <span class="w-px h-5 bg-white/15 shrink-0" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        id="floating-cart-trigger"
+        data-open-cart
+        aria-label="Open cart"
+        class="relative min-h-11 min-w-11 h-11 px-2.5 rounded-full inline-flex items-center justify-center gap-1.5 text-zinc-100 hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
+      >
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg>
+        <span
+          data-cart-count
+          class="min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black font-sans text-[10px] font-semibold inline-flex items-center justify-center leading-none tabular-nums"
+        >
+          0
+        </span>
+      </button>
+    </div>
+
+    {includeFooter && <Footer />}
+    <div transition:persist="vten-cart-drawer">
+      <CartDrawer />
+    </div>
+    <div transition:persist="vten-wishlist-drawer">
+      <WishlistDrawer />
+    </div>
+    <div transition:persist="vten-size-chart">
+      <SizeChartModal />
+    </div>
+    <div transition:persist="vten-checkout">
+      <CheckoutModal />
+    </div>
+  </body>
+</html>
+
+<script>
+  // Unified scroll lock with scrollbar-width compensation (prevents 15px horizontal layout jitter)
+  const OVERLAY_SELECTORS = [
+    '#stage-inspector',
+    '#catalog-3d-inspect',
+    '#catalog-inspect-modal',
+    '#cart-drawer',
+    '#wishlist-drawer',
+    '#size-chart-modal',
+    '#checkout-modal',
+    '#mobile-nav-drawer',
+    '#review-lightbox',
+    '#order-drawer',
+  ].join(', ');
+
+  const BG_PAUSE_SELECTORS = '#catalog-3d-inspect, #checkout-modal';
+
+  let isScrollLocked = false;
+  let isBackgroundPaused = false;
+
+  function syncBackgroundPause() {
+    const shouldPause = Array.from(document.querySelectorAll<HTMLElement>(BG_PAUSE_SELECTORS)).some(
+      (el) => el.getAttribute('aria-hidden') === 'false'
+    );
+
+    if (shouldPause && !isBackgroundPaused) {
+      isBackgroundPaused = true;
+      window.dispatchEvent(
+        new CustomEvent('vten:bg-pause', {
+          detail: { reason: 'modal-overlay' },
+        })
+      );
+    } else if (!shouldPause && isBackgroundPaused) {
+      isBackgroundPaused = false;
+      window.dispatchEvent(
+        new CustomEvent('vten:bg-resume', {
+          detail: { reason: 'modal-overlay' },
+        })
+      );
+    }
+  }
+
+  function syncScrollLock() {
+    const anyOpen = Array.from(document.querySelectorAll<HTMLElement>(OVERLAY_SELECTORS)).some(
+      (el) => el.getAttribute('aria-hidden') === 'false'
+    );
+
+    syncBackgroundPause();
+
+    if (anyOpen && !isScrollLocked) {
+      const sw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.documentElement.style.setProperty('--vten-scrollbar-comp', `${sw}px`);
+      if (sw > 0) document.body.style.paddingRight = `${sw}px`;
+      document.body.style.overflow = 'hidden';
+      isScrollLocked = true;
+    } else if (!anyOpen && isScrollLocked) {
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+      document.documentElement.style.setProperty('--vten-scrollbar-comp', '0px');
+      isScrollLocked = false;
+    }
+  }
+
+  (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock = syncScrollLock;
+
+  const lockObserver = new MutationObserver(() => syncScrollLock());
+
+  function observePageOverlays() {
+    lockObserver.disconnect();
+    document.querySelectorAll<HTMLElement>(OVERLAY_SELECTORS).forEach((el) => {
+      lockObserver.observe(el, { attributes: true, attributeFilter: ['aria-hidden'] });
+    });
+    syncScrollLock();
+  }
+
+  function syncRouteShell() {
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    const bgApi = (window as unknown as {
+      __vtenBg?: {
+        setCanvasOpacity?: (o: number) => void;
+        setSlideVelocity?: (v: number) => void;
+        setColor?: (hex: string) => void;
+      };
+    }).__vtenBg;
+
+    bgApi?.setSlideVelocity?.(0);
+    bgApi?.setCanvasOpacity?.(cleanPath === '/about' ? 0.72 : 1.0);
+    bgApi?.setColor?.('#F8FAFC');
+    observePageOverlays();
+  }
+
+  document.addEventListener('astro:before-swap', () => {
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    document.documentElement.style.setProperty('--vten-scrollbar-comp', '0px');
+    isScrollLocked = false;
+
+    const bgApi = (window as unknown as {
+      __vtenBg?: { setSlideVelocity?: (v: number) => void; setColor?: (hex: string) => void };
+    }).__vtenBg;
+    bgApi?.setSlideVelocity?.(0);
+    bgApi?.setColor?.('#F8FAFC');
+    window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: '#F8FAFC' } }));
+  });
+
+  document.addEventListener('astro:page-load', syncRouteShell);
+  observePageOverlays();
+
+  // Global delegated trigger for Cart, Wishlist, and Size Chart buttons across pages/modals
+  document.addEventListener('click', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    if (!target) return;
+
+    if (target.closest('[data-open-cart]')) {
+      window.dispatchEvent(new CustomEvent('vten:open-cart'));
+      return;
+    }
+
+    if (target.closest('[data-open-wishlist]')) {
+      window.dispatchEvent(new CustomEvent('vten:open-wishlist'));
+      return;
+    }
+
+    const trigger = target.closest<HTMLElement>(
+      '[data-size-chart-trigger], #catalog-inspect-modal a[href="/size-chart"], #catalog-3d-inspect a[href="/size-chart"], #stage-inspector a[href="/size-chart"]'
+    );
+    if (!trigger) return;
+
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    let category = trigger.dataset.sizeChartCategory || '';
+    if (!category) {
+      const inspect3d = trigger.closest<HTMLElement>('#catalog-3d-inspect');
+      const inspectModal = trigger.closest<HTMLElement>('#catalog-inspect-modal');
+      if (inspect3d?.dataset.activeCategory) {
+        category = inspect3d.dataset.activeCategory;
+      } else if (inspectModal?.dataset.activeCategory) {
+        category = inspectModal.dataset.activeCategory;
+      }
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('vten:open-size-chart', {
+        detail: category ? { category } : {},
+      })
+    );
+  });
+</script>

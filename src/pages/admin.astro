@@ -1,0 +1,1820 @@
+---
+import '../styles/global.css';
+import rawProducts from '../data/products.json';
+
+const catalogNewestFirst = [...rawProducts]
+  .map((p, idx) => ({
+    ...p,
+    isFlagship: idx < 5,
+    isOutfit: Array.isArray((p as { inspectImages?: string[] }).inspectImages) && ((p as { inspectImages?: string[] }).inspectImages?.length ?? 0) > 0,
+  }))
+  .reverse();
+
+const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>VTEN Command — Dhaka Ops &amp; Dispatch Archive</title>
+  </head>
+
+  <body class="min-h-dvh bg-[#050507] text-white font-sans antialiased overflow-x-hidden selection:bg-white selection:text-black">
+    <!-- Subtle Ambient Drifting Backdrop (Pure GPU Transform; Low CPU Footprint) -->
+    <div id="adm-ambient" aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      <div class="adm-orb adm-orb-a"></div>
+      <div class="adm-orb adm-orb-b"></div>
+      <div class="adm-orb adm-orb-c"></div>
+    </div>
+
+    <!-- A. LIQUID-GLASS ACCESS GATE -->
+    <div id="admin-gate" class="relative z-20 min-h-dvh flex items-center justify-center p-4 sm:p-6">
+      <form id="admin-gate-form" novalidate class="adm-glass relative w-full max-w-[440px] rounded-[26px] p-7 sm:p-9 flex flex-col gap-6">
+        <div class="flex flex-col items-center text-center gap-3">
+          <img
+            src="/images/vten-logo.png"
+            alt="Vten"
+            width="1770"
+            height="702"
+            class="h-10 sm:h-11 w-auto object-contain opacity-95 select-none"
+          />
+          <div class="flex flex-col gap-1 mt-1">
+            <h1 class="font-display-bold text-2xl uppercase text-zinc-50">
+              VTEN COMMAND
+            </h1>
+            <p class="font-sans text-[11px] uppercase tracking-[0.18em] text-zinc-300">
+              RESTRICTED DISPATCH ARCHIVE
+            </p>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-2">
+          <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+            Access Passcode
+          </span>
+          <input
+            type="password"
+            id="admin-pin-input"
+            autocomplete="current-password"
+            placeholder="Enter archive PIN"
+            class="min-h-12 rounded-2xl border border-white/[0.14] bg-black/40 px-4 py-3 font-sans text-sm tracking-[0.2em] text-white placeholder:tracking-normal placeholder:font-sans placeholder:text-zinc-400/75 focus:border-white/40 focus:bg-black/55 focus:outline-none focus:ring-2 focus:ring-white/15 transition"
+          />
+          <span id="admin-pin-err" role="alert" class="hidden font-sans text-xs font-medium text-[#EF4444]"></span>
+        </label>
+
+        <button
+          type="submit"
+          class="w-full min-h-12 rounded-full bg-white text-black hover:bg-zinc-100 font-sans font-semibold text-sm tracking-[0.04em] shadow-[0_0_28px_rgba(255,255,255,0.16)] flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span>Enter Archive</span>
+          <span aria-hidden="true">&#8594;</span>
+        </button>
+
+        <div class="pt-3 border-t border-white/[0.1] flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p class="font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-300/80 text-center">
+            LOCAL ARCHIVE MODE &middot; READY FOR BACKEND SYNC
+          </p>
+          <a href="/" class="font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-300 hover:text-white transition-colors">
+            &#8592; Storefront
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- B. ADMIN DASHBOARD WORKSPACE -->
+    <div id="admin-app" class="hidden relative z-10 min-h-dvh flex-col">
+      <!-- Sleek Frosted Sticky Header -->
+      <header class="sticky top-0 z-30 border-b border-white/[0.12] bg-[#07070A]/80 backdrop-blur-xl px-4 sm:px-8 py-3.5">
+        <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
+          <!-- Left: Brand + Status -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src="/images/vten-logo.png"
+                alt="Vten"
+                width="1770"
+                height="702"
+                class="h-6 sm:h-7 w-auto object-contain opacity-95 shrink-0 select-none"
+              />
+              <span class="h-5 w-px bg-white/15 shrink-0" aria-hidden="true"></span>
+              <span class="font-display text-base sm:text-lg font-semibold uppercase tracking-[-0.01em] text-white truncate">
+                VTEN ADMIN
+              </span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" aria-hidden="true"></span>
+                DHAKA OPS
+              </span>
+            </div>
+
+            <!-- Mobile Right Actions -->
+            <div class="flex lg:hidden items-center gap-2">
+              <a
+                href="/"
+                class="min-h-11 px-3.5 rounded-full border border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.1] font-sans text-[11px] uppercase tracking-[0.12em] text-zinc-200 inline-flex items-center"
+              >
+                &#8592; Site
+              </a>
+              <button
+                type="button"
+                data-admin-lock
+                class="min-h-11 px-3.5 rounded-full border border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.1] font-sans text-[11px] uppercase tracking-[0.12em] text-zinc-200 cursor-pointer"
+              >
+                Lock
+              </button>
+            </div>
+          </div>
+
+          <!-- Center: Sliding Liquid-Glass 3-Tab Switcher -->
+          <nav
+            aria-label="Admin sections"
+            class="relative grid grid-cols-3 p-1 rounded-2xl bg-black/45 border border-white/[0.12] shadow-inner w-full lg:w-[440px]"
+          >
+            <div id="adm-nav-thumb" class="adm-nav-thumb" aria-hidden="true"></div>
+            <button
+              type="button"
+              data-adm-tab="orders"
+              aria-selected="true"
+              class="relative z-10 min-h-11 px-3 rounded-xl font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span>ORDERS</span>
+              <span
+                id="adm-pending-badge"
+                class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[11px] tabular-nums leading-none"
+              >
+                0
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-adm-tab="catalog"
+              aria-selected="false"
+              class="relative z-10 min-h-11 px-3 rounded-xl font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span>CATALOG</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-zinc-200 text-[11px] tabular-nums leading-none">
+                {catalogNewestFirst.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-adm-tab="settings"
+              aria-selected="false"
+              class="relative z-10 min-h-11 px-3 rounded-xl font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span>SETTINGS</span>
+            </button>
+          </nav>
+
+          <!-- Desktop Right Actions -->
+          <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+            <a
+              href="/"
+              class="min-h-11 px-4 rounded-full border border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/30 font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-200 hover:text-white inline-flex items-center transition-colors"
+            >
+              &#8592; Storefront
+            </a>
+            <button
+              type="button"
+              data-admin-lock
+              class="min-h-11 px-4 rounded-full border border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/30 font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-200 hover:text-white inline-flex items-center transition-colors cursor-pointer"
+            >
+              Lock
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Admin Content Container -->
+      <main class="flex-1 px-4 sm:px-8 py-6 sm:py-8">
+        <div class="max-w-[1440px] mx-auto flex flex-col gap-6">
+          <!-- =============================================================== -->
+          <!-- TAB 1: ORDERS & TrxID VERIFICATION DESK                         -->
+          <!-- =============================================================== -->
+          <section id="adm-panel-orders" class="flex flex-col gap-6">
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="adm-glass rounded-2xl p-5 flex flex-col gap-2">
+                <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+                  Total Revenue
+                </span>
+                <span id="kpi-revenue" class="font-sans text-2xl sm:text-[28px] font-semibold text-white tabular-nums">
+                  &#2547;0
+                </span>
+                <span id="kpi-orders-active" class="font-sans text-[11px] text-zinc-300 tabular-nums">
+                  0 active orders
+                </span>
+              </div>
+
+              <div class="adm-glass rounded-2xl p-5 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+                    Pending TrxID
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]" aria-hidden="true"></span>
+                </div>
+                <span id="kpi-pending" class="font-sans text-2xl sm:text-[28px] font-semibold text-white tabular-nums">
+                  0
+                </span>
+                <span class="font-sans text-[11px] text-zinc-300">Awaiting bKash / Nagad check</span>
+              </div>
+
+              <div class="adm-glass rounded-2xl p-5 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+                    Verified / Ready to Ship
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.75)]" aria-hidden="true"></span>
+                </div>
+                <span id="kpi-verified" class="font-sans text-2xl sm:text-[28px] font-semibold text-white tabular-nums">
+                  0
+                </span>
+                <span class="font-sans text-[11px] text-zinc-300">Confirmed for courier pickup</span>
+              </div>
+
+              <div class="adm-glass rounded-2xl p-5 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+                    Dispatched / Delivered
+                  </span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true"></span>
+                </div>
+                <span id="kpi-fulfilled" class="font-sans text-2xl sm:text-[28px] font-semibold text-white tabular-nums">
+                  0
+                </span>
+                <span id="kpi-zone-split" class="font-sans text-[11px] text-zinc-300 tabular-nums">
+                  Inside: 0 &middot; Outside: 0
+                </span>
+              </div>
+            </div>
+
+            <!-- Toolbar: Search + Status Pills + Seed / Export -->
+            <div class="adm-glass rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+              <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+                <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div class="relative flex-1 max-w-md">
+                    <input
+                      type="search"
+                      id="adm-order-search"
+                      placeholder="Search Order ID, Name, Phone, or TrxID..."
+                      class="w-full min-h-11 rounded-xl border border-white/[0.12] bg-black/40 pl-4 pr-3 py-2 font-sans text-[13.5px] text-white placeholder:text-zinc-400/75 focus:border-white/40 focus:outline-none transition"
+                    />
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter orders by status">
+                    <button type="button" data-adm-status="all" aria-pressed="true" class="adm-filter-pill min-h-11 sm:min-h-9 px-3 rounded-full border border-white bg-white text-black font-sans text-[11px] font-semibold uppercase tracking-[0.12em] cursor-pointer transition">ALL</button>
+                    <button type="button" data-adm-status="pending_verification" aria-pressed="false" class="adm-filter-pill min-h-11 sm:min-h-9 px-3 rounded-full border border-white/[0.14] bg-white/[0.04] text-zinc-300 hover:text-white font-sans text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer transition">PENDING</button>
+                    <button type="button" data-adm-status="verified" aria-pressed="false" class="adm-filter-pill min-h-11 sm:min-h-9 px-3 rounded-full border border-white/[0.14] bg-white/[0.04] text-zinc-300 hover:text-white font-sans text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer transition">VERIFIED</button>
+                    <button type="button" data-adm-status="dispatched" aria-pressed="false" class="adm-filter-pill min-h-11 sm:min-h-9 px-3 rounded-full border border-white/[0.14] bg-white/[0.04] text-zinc-300 hover:text-white font-sans text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer transition">DISPATCHED</button>
+                    <button type="button" data-adm-status="delivered" aria-pressed="false" class="adm-filter-pill min-h-11 sm:min-h-9 px-3 rounded-full border border-white/[0.14] bg-white/[0.04] text-zinc-300 hover:text-white font-sans text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer transition">DELIVERED</button>
+                    <button type="button" data-adm-status="cancelled" aria-pressed="false" class="adm-filter-pill min-h-11 sm:min-h-9 px-3 rounded-full border border-white/[0.14] bg-white/[0.04] text-zinc-300 hover:text-white font-sans text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer transition">CANCELLED</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    id="adm-seed-btn"
+                    class="min-h-11 sm:min-h-10 px-4 rounded-full border border-white/[0.16] bg-white/[0.05] hover:bg-white/[0.12] font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-100 hover:text-white transition cursor-pointer"
+                  >
+                    Seed Demo Orders
+                  </button>
+                  <button
+                    type="button"
+                    id="adm-export-csv"
+                    class="min-h-11 sm:min-h-10 px-4 rounded-full bg-white text-black hover:bg-zinc-100 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer"
+                  >
+                    Export CSV
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Orders Table Panel -->
+            <div class="adm-glass rounded-2xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[820px]">
+                  <thead>
+                    <tr class="border-b border-white/[0.1] bg-black/35 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300">
+                      <th class="py-3.5 px-4 sm:px-5">Order ID &amp; Time</th>
+                      <th class="py-3.5 px-4">Customer</th>
+                      <th class="py-3.5 px-4">Items</th>
+                      <th class="py-3.5 px-4">Payment &amp; TrxID</th>
+                      <th class="py-3.5 px-4">Total (&#2547;)</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 sm:px-5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-orders-tbody" class="divide-y divide-white/[0.08] font-sans text-[13.5px] text-zinc-100"></tbody>
+                </table>
+              </div>
+
+              <div id="adm-orders-empty" class="hidden py-14 px-6 text-center flex-col items-center gap-3">
+                <p class="font-display text-lg uppercase tracking-[-0.01em] text-zinc-100">No Matching Orders</p>
+                <p class="font-sans text-[13.5px] text-zinc-300 max-w-md">
+                  Orders placed via Checkout appear here automatically, or click <strong class="text-white">Seed Demo Orders</strong> to populate sample Dhaka records.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- TAB 2: CATALOG OVERVIEW & NEW DROP JSON BUILDER                 -->
+          <!-- =============================================================== -->
+          <section id="adm-panel-catalog" class="hidden grid-cols-1 xl:grid-cols-[1.35fr_0.95fr] gap-6 items-start">
+            <!-- Live Catalog Table -->
+            <div class="adm-glass rounded-2xl overflow-hidden">
+              <div class="px-5 sm:px-6 py-4 border-b border-white/[0.1] flex flex-wrap items-center justify-between gap-3 bg-black/30">
+                <div>
+                  <h2 class="font-display-bold text-lg uppercase text-white">
+                    Live Catalog Archive
+                  </h2>
+                  <p class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300 mt-0.5">
+                    Newest First &middot; Sizes M / L / XL Only
+                  </p>
+                </div>
+                <span class="font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-200 px-3 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] tabular-nums">
+                  {catalogNewestFirst.length} Total Drops
+                </span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[680px]">
+                  <thead>
+                    <tr class="border-b border-white/[0.1] bg-black/35 font-sans text-[11px] font-medium uppercase tracking-[0.15em] text-zinc-300">
+                      <th class="py-3.5 px-5">Garment</th>
+                      <th class="py-3.5 px-4">Category</th>
+                      <th class="py-3.5 px-4">Price</th>
+                      <th class="py-3.5 px-4">Accent</th>
+                      <th class="py-3.5 px-4">3D Mode</th>
+                      <th class="py-3.5 px-5 text-right">Rail Lock</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/[0.08] text-[13.5px]">
+                    {
+                      catalogNewestFirst.map((item) => (
+                        <tr class="hover:bg-white/[0.03] transition-colors">
+                          <td class="py-3.5 px-5">
+                            <div class="flex items-center gap-3">
+                              <div class="w-11 h-14 rounded-lg border border-white/[0.12] bg-black/45 p-1 flex items-center justify-center shrink-0">
+                                <img
+                                  src={item.frontImage}
+                                  alt={item.name}
+                                  loading="lazy"
+                                  class="max-w-full max-h-full w-auto h-auto object-contain"
+                                />
+                              </div>
+                              <div class="min-w-0">
+                                <p class="font-display text-[13px] font-semibold uppercase tracking-[-0.01em] text-zinc-50 truncate max-w-[230px]">
+                                  {item.name}
+                                </p>
+                                <p class="font-sans text-[11px] text-zinc-300 truncate max-w-[230px]">
+                                  {item.id}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.04] font-sans text-[11px] uppercase tracking-[0.12em] text-zinc-200">
+                              {item.category}
+                            </span>
+                          </td>
+                          <td class="py-3.5 px-4 font-sans font-semibold text-white tabular-nums">
+                            {formatBDT(item.price)}
+                          </td>
+                          <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center gap-2 font-sans text-[11px] text-zinc-200 tabular-nums">
+                              <span
+                                class="w-3 h-3 rounded-full border border-white/30 shrink-0"
+                                style={`background: ${item.theme.vaultColor};`}
+                                aria-hidden="true"
+                              ></span>
+                              {item.theme.vaultColor}
+                            </span>
+                          </td>
+                          <td class="py-3.5 px-4 font-sans text-[11px] uppercase tracking-[0.12em] text-zinc-200">
+                            {item.isOutfit ? '2-Piece Outfit' : 'Single'}
+                          </td>
+                          <td class="py-3.5 px-5 text-right">
+                            {
+                              item.isFlagship ? (
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-amber-300/30 bg-amber-400/10 font-sans text-[11px] uppercase tracking-[0.12em] text-amber-200">
+                                  Flagship (Locked)
+                                </span>
+                              ) : (
+                                <span class="font-sans text-[11px] uppercase tracking-[0.12em] text-zinc-300">
+                                  Catalog
+                                </span>
+                              )
+                            }
+                          </td>
+                        </tr>
+                      ))
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- New Drop JSON Builder Panel -->
+            <div class="adm-glass rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
+                <div>
+                  <h3 class="font-display-bold text-lg uppercase text-white">
+                    New Drop Builder
+                  </h3>
+                  <p class="font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-300 mt-0.5">
+                    Appends Ready-to-Paste JSON &middot; M / L / XL Only
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <label class="flex flex-col gap-1.5 sm:col-span-2">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Garment Title</span>
+                  <input
+                    type="text"
+                    id="nb-name"
+                    value="Obsidian Thorn Heavy Tee"
+                    class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3.5 py-2.5 font-sans text-[13.5px] text-white focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Category</span>
+                  <select
+                    id="nb-category"
+                    class="min-h-11 rounded-xl border border-white/[0.12] bg-[#0B0C10] px-3.5 py-2.5 font-sans text-xs uppercase text-white focus:border-white/40 focus:outline-none"
+                  >
+                    <option value="tees">tees</option>
+                    <option value="long-sleeves">long-sleeves</option>
+                    <option value="sweatpants">sweatpants</option>
+                    <option value="outfits">outfits</option>
+                  </select>
+                </label>
+
+                <label class="flex items-center gap-2.5 min-h-11 pt-5 cursor-pointer select-none">
+                  <input type="checkbox" id="nb-hanger" checked class="w-4 h-4 accent-white rounded cursor-pointer" />
+                  <span class="font-sans text-xs font-medium text-zinc-200">Garment on Hanger (`hasHanger`)</span>
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Price (&#2547;)</span>
+                  <input
+                    type="number"
+                    id="nb-price"
+                    value="1650"
+                    min="0"
+                    class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3.5 py-2.5 font-sans text-sm text-white tabular-nums focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Compare Price (&#2547;)</span>
+                  <input
+                    type="number"
+                    id="nb-compare"
+                    value="2100"
+                    min="0"
+                    class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3.5 py-2.5 font-sans text-sm text-white tabular-nums focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+
+                <label class="flex flex-col gap-1.5 sm:col-span-2">
+                  <span class="font-sans text-xs font-medium text-zinc-300">GSM / Fabric Spec</span>
+                  <input
+                    type="text"
+                    id="nb-specs"
+                    value="280 GSM Combed Jersey · Boxy Drop-Shoulder · Distressed Ink"
+                    class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3.5 py-2.5 font-sans text-[13px] text-white focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+
+                <label class="flex flex-col gap-1.5 sm:col-span-2">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Description</span>
+                  <textarea
+                    id="nb-desc"
+                    rows="2"
+                    class="rounded-xl border border-white/[0.12] bg-black/40 px-3.5 py-2.5 font-sans text-[13px] text-white resize-none focus:border-white/40 focus:outline-none"
+                  >Heavyweight 280 GSM obsidian cotton cut in VTEN boxy proportions with cured monochrome artwork.</textarea>
+                </label>
+
+                <label class="flex flex-col gap-1.5 sm:col-span-2">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Front Image Path</span>
+                  <input
+                    type="text"
+                    id="nb-image"
+                    value="/images/drops/new-drop-front.png"
+                    class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3.5 py-2.5 font-sans text-xs text-white focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+
+                <!-- Optional 2-Piece Outfit Paths -->
+                <div id="nb-outfit-fields" class="hidden sm:col-span-2 grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-sans text-xs font-medium text-zinc-300">Top Layer PNG (`inspectImages[0]`)</span>
+                    <input
+                      type="text"
+                      id="nb-top-img"
+                      value="/images/drops/outfit-top.png"
+                      class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3 py-2 font-sans text-xs text-white focus:border-white/40 focus:outline-none"
+                    />
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-sans text-xs font-medium text-zinc-300">Bottom Layer PNG (`inspectImages[1]`)</span>
+                    <input
+                      type="text"
+                      id="nb-bottom-img"
+                      value="/images/drops/outfit-bottom.png"
+                      class="min-h-11 rounded-xl border border-white/[0.12] bg-black/40 px-3 py-2 font-sans text-xs text-white focus:border-white/40 focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <!-- Accent Color Presets -->
+                <div class="sm:col-span-2 flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-sans text-xs font-medium text-zinc-300">Spotlight Accent Color</span>
+                    <span id="nb-accent-readout" class="font-sans text-xs text-zinc-200 tabular-nums">#A5B4FC</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-nb-color="#A5B4FC" aria-label="Ice Violet #A5B4FC" class="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 w-9 h-9 rounded-full border-2 border-white cursor-pointer" style="background:#A5B4FC;"></button>
+                    <button type="button" data-nb-color="#EF4444" aria-label="Crimson #EF4444" class="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 w-9 h-9 rounded-full border-2 border-white/25 cursor-pointer" style="background:#EF4444;"></button>
+                    <button type="button" data-nb-color="#38BDF8" aria-label="Steel Blue #38BDF8" class="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 w-9 h-9 rounded-full border-2 border-white/25 cursor-pointer" style="background:#38BDF8;"></button>
+                    <button type="button" data-nb-color="#E6CFA8" aria-label="Bone Gold #E6CFA8" class="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 w-9 h-9 rounded-full border-2 border-white/25 cursor-pointer" style="background:#E6CFA8;"></button>
+                    <button type="button" data-nb-color="#67E8F9" aria-label="Ice Cyan #67E8F9" class="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 w-9 h-9 rounded-full border-2 border-white/25 cursor-pointer" style="background:#67E8F9;"></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live JSON Preview + Copy Button -->
+              <div class="flex flex-col gap-2 pt-2 border-t border-white/[0.1]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-300">products.json Entry</span>
+                  <button
+                    type="button"
+                    id="nb-copy-json"
+                    class="min-h-11 sm:min-h-9 px-4 rounded-full bg-white text-black hover:bg-zinc-100 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer"
+                  >
+                    Copy JSON Block
+                  </button>
+                </div>
+                <pre
+                  id="nb-json-preview"
+                  class="max-h-[220px] overflow-auto rounded-xl border border-white/[0.12] bg-black/55 p-3.5 font-sans text-xs text-zinc-200 leading-relaxed"
+                ></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- TAB 3: LIVE PAYMENT & DELIVERY SETTINGS                         -->
+          <!-- =============================================================== -->
+          <section id="adm-panel-settings" class="hidden">
+            <form id="adm-settings-form" class="adm-glass rounded-2xl p-6 sm:p-8 max-w-4xl flex flex-col gap-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.1]">
+                <div>
+                  <h2 class="font-display-bold text-xl uppercase text-white">
+                    Live Payment &amp; Delivery Config
+                  </h2>
+                  <p class="font-sans text-[13.5px] text-zinc-300 mt-1">
+                    Updates sync immediately via <span class="font-sans text-zinc-100">vten_payment_config</span> inside Checkout across every storefront page.
+                  </p>
+                </div>
+                <span id="adm-settings-toast" class="hidden font-sans text-[11px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-200">
+                  Saved &middot; Checkout Updated &#10003;
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- bKash Card -->
+                <div class="rounded-2xl border border-[#E2136E]/35 bg-black/35 p-5 flex flex-col gap-4">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E2136E] shadow-[0_0_10px_#E2136E]" aria-hidden="true"></span>
+                    <span class="font-sans text-sm font-semibold text-white">bKash Settings</span>
+                  </div>
+
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-sans text-xs font-medium text-zinc-300">bKash Wallet Number</span>
+                    <input
+                      type="text"
+                      id="set-bkash-num"
+                      value="01700-000000"
+                      class="min-h-11 rounded-xl border border-white/[0.14] bg-black/45 px-3.5 py-2.5 font-sans text-sm text-white tabular-nums focus:border-white/40 focus:outline-none"
+                    />
+                  </label>
+
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-sans text-xs font-medium text-zinc-300">Account Type</span>
+                    <select
+                      id="set-bkash-type"
+                      class="min-h-11 rounded-xl border border-white/[0.14] bg-[#0B0C10] px-3.5 py-2.5 font-sans text-sm text-white focus:border-white/40 focus:outline-none"
+                    >
+                      <option value="Send Money (Personal)">Send Money (Personal)</option>
+                      <option value="Payment (Merchant)">Payment (Merchant)</option>
+                    </select>
+                  </label>
+                </div>
+
+                <!-- Nagad Card -->
+                <div class="rounded-2xl border border-[#F6921E]/35 bg-black/35 p-5 flex flex-col gap-4">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#F6921E] shadow-[0_0_10px_#F6921E]" aria-hidden="true"></span>
+                    <span class="font-sans text-sm font-semibold text-white">Nagad Settings</span>
+                  </div>
+
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-sans text-xs font-medium text-zinc-300">Nagad Wallet Number</span>
+                    <input
+                      type="text"
+                      id="set-nagad-num"
+                      value="01700-000000"
+                      class="min-h-11 rounded-xl border border-white/[0.14] bg-black/45 px-3.5 py-2.5 font-sans text-sm text-white tabular-nums focus:border-white/40 focus:outline-none"
+                    />
+                  </label>
+
+                  <label class="flex flex-col gap-1.5">
+                    <span class="font-sans text-xs font-medium text-zinc-300">Account Type</span>
+                    <select
+                      id="set-nagad-type"
+                      class="min-h-11 rounded-xl border border-white/[0.14] bg-[#0B0C10] px-3.5 py-2.5 font-sans text-sm text-white focus:border-white/40 focus:outline-none"
+                    >
+                      <option value="Send Money (Personal)">Send Money (Personal)</option>
+                      <option value="Payment (Merchant)">Payment (Merchant)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Delivery Fees -->
+              <div class="rounded-2xl border border-white/[0.12] bg-black/35 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Inside Dhaka Fee (&#2547;)</span>
+                  <input
+                    type="number"
+                    id="set-fee-inside"
+                    min="0"
+                    value="80"
+                    class="min-h-11 rounded-xl border border-white/[0.14] bg-black/45 px-3.5 py-2.5 font-sans text-sm text-white tabular-nums focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-sans text-xs font-medium text-zinc-300">Outside Dhaka Fee (&#2547;)</span>
+                  <input
+                    type="number"
+                    id="set-fee-outside"
+                    min="0"
+                    value="150"
+                    class="min-h-11 rounded-xl border border-white/[0.14] bg-black/45 px-3.5 py-2.5 font-sans text-sm text-white tabular-nums focus:border-white/40 focus:outline-none"
+                  />
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button
+                  type="button"
+                  id="adm-settings-reset"
+                  class="min-h-11 px-5 rounded-full border border-white/[0.16] bg-white/[0.04] hover:bg-white/[0.1] font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-200 hover:text-white transition cursor-pointer"
+                >
+                  Reset Defaults
+                </button>
+
+                <button
+                  type="submit"
+                  class="min-h-11 px-7 rounded-full bg-white text-black hover:bg-zinc-100 font-sans font-semibold text-sm tracking-[0.03em] shadow-[0_0_24px_rgba(255,255,255,0.16)] transition cursor-pointer"
+                >
+                  Save Live Settings
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- C. SLIDE-OVER LIQUID-GLASS ORDER INSPECTOR DRAWER -->
+    <div
+      id="order-drawer-backdrop"
+      aria-hidden="true"
+      class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-[240ms] vten-ease-out"
+    ></div>
+
+    <aside
+      id="order-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Order Inspector"
+      aria-hidden="true"
+      class="adm-glass hidden fixed inset-y-0 right-0 z-[75] w-full sm:max-w-[520px] flex-col justify-between translate-x-full transition-transform duration-[300ms] vten-ease-out will-change-transform rounded-none sm:rounded-l-[24px]"
+    >
+      <div class="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/[0.1] bg-black/30 backdrop-blur-md">
+        <div>
+          <p id="drw-order-id" class="font-mono text-sm font-semibold text-white tabular-nums">VTEN-00000000-0000</p>
+          <p id="drw-order-time" class="font-sans text-[11px] text-zinc-300 mt-0.5">-</p>
+        </div>
+        <button
+          type="button"
+          id="drw-close-btn"
+          aria-label="Close order inspector"
+          class="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 w-10 h-10 rounded-full border border-white/[0.15] bg-white/[0.06] hover:bg-white/[0.14] text-zinc-100 flex items-center justify-center cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 flex flex-col gap-5">
+        <!-- Customer Box -->
+        <div class="rounded-2xl border border-white/[0.1] bg-black/35 p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300">Recipient Details</span>
+            <span id="drw-zone" class="px-2.5 py-0.5 rounded-full border border-white/[0.14] bg-white/[0.05] font-sans text-[11px] text-zinc-200">Inside Dhaka</span>
+          </div>
+          <p id="drw-cust-name" class="font-sans text-base font-semibold text-white">-</p>
+          <p id="drw-cust-phone" class="font-sans text-sm text-zinc-200 tabular-nums">-</p>
+          <p id="drw-cust-address" class="font-sans text-[13.5px] text-zinc-300 leading-relaxed">-</p>
+        </div>
+
+        <!-- Payment Verification Card -->
+        <div class="rounded-2xl border border-white/[0.14] bg-white/[0.04] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300">Payment Verification</span>
+            <span id="drw-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/15 bg-black/40 font-sans text-[11px] uppercase tracking-[0.12em] text-zinc-100">PENDING</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span class="font-sans text-[11px] text-zinc-300">Provider</span>
+              <p id="drw-pay-method" class="font-sans text-sm font-semibold text-white mt-0.5">-</p>
+            </div>
+            <div>
+              <span class="font-sans text-[11px] text-zinc-300">Sender Wallet</span>
+              <p id="drw-pay-sender" class="font-sans text-sm text-zinc-100 tabular-nums mt-0.5">-</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.08]">
+            <div>
+              <span class="font-sans text-[11px] text-zinc-300">Transaction ID (TrxID)</span>
+              <p id="drw-pay-trx" class="font-mono text-base font-semibold text-white uppercase tracking-wider mt-0.5">-</p>
+            </div>
+            <button
+              type="button"
+              id="drw-copy-trx"
+              class="min-h-11 sm:min-h-9 px-3.5 rounded-full border border-white/20 bg-white/[0.07] hover:bg-white/[0.16] font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-white cursor-pointer"
+            >
+              Copy TrxID
+            </button>
+          </div>
+
+          <div class="flex items-baseline justify-between pt-2 border-t border-white/[0.08]">
+            <span class="font-sans text-[11px] uppercase tracking-[0.14em] text-zinc-300">Expected Total</span>
+            <span id="drw-total" class="font-sans text-xl font-semibold text-white tabular-nums">&#2547;0</span>
+          </div>
+        </div>
+
+        <!-- Itemized Garments -->
+        <div class="rounded-2xl border border-white/[0.1] bg-black/35 p-4 flex flex-col gap-2.5">
+          <span class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300">Garments Ordered</span>
+          <div id="drw-items-list" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Status Progression -->
+        <div class="flex flex-col gap-2.5">
+          <span class="font-sans text-[11px] uppercase tracking-[0.16em] text-zinc-300">Update Order Status</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-drw-set-status="verified" class="min-h-11 px-3 rounded-xl border border-sky-400/35 bg-sky-400/10 hover:bg-sky-400/20 font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-sky-200 cursor-pointer transition">Verify TrxID &#10003;</button>
+            <button type="button" data-drw-set-status="dispatched" class="min-h-11 px-3 rounded-xl border border-indigo-300/35 bg-indigo-400/10 hover:bg-indigo-400/20 font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-indigo-200 cursor-pointer transition">Mark Dispatched</button>
+            <button type="button" data-drw-set-status="delivered" class="min-h-11 px-3 rounded-xl border border-emerald-400/35 bg-emerald-400/10 hover:bg-emerald-400/20 font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-emerald-200 cursor-pointer transition">Mark Delivered</button>
+            <button type="button" data-drw-set-status="cancelled" class="min-h-11 px-3 rounded-xl border border-[#EF4444]/35 bg-[#EF4444]/10 hover:bg-[#EF4444]/20 font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-red-200 cursor-pointer transition">Cancel Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer: Copy Courier Slip & 2-Click Delete -->
+      <div class="px-5 sm:px-6 py-4 border-t border-white/[0.1] bg-black/40 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          id="drw-delete-btn"
+          class="min-h-11 px-4 rounded-full border border-[#EF4444]/35 bg-[#EF4444]/10 hover:bg-[#EF4444]/20 font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-red-200 transition cursor-pointer"
+        >
+          Delete Order
+        </button>
+
+        <button
+          type="button"
+          id="drw-copy-slip"
+          class="min-h-11 px-5 rounded-full bg-white text-black hover:bg-zinc-100 font-sans font-semibold text-xs tracking-wide transition cursor-pointer"
+        >
+          Copy Courier Slip
+        </button>
+      </div>
+    </aside>
+  </body>
+</html>
+
+<style>
+  .adm-glass {
+    background: linear-gradient(155deg, rgba(22, 22, 30, 0.64) 0%, rgba(10, 10, 15, 0.78) 55%, rgba(16, 16, 24, 0.68) 100%);
+    backdrop-filter: blur(36px) saturate(165%);
+    -webkit-backdrop-filter: blur(36px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+      0 24px 64px -12px rgba(0, 0, 0, 0.8);
+  }
+
+  .adm-nav-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      0 4px 14px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    transform: translate3d(0%, 0, 0);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .adm-orb {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+
+  .adm-orb-a {
+    top: -8%;
+    left: 10%;
+    width: min(55vw, 520px);
+    height: min(55vw, 520px);
+    filter: blur(110px);
+    opacity: 0.18;
+    background: radial-gradient(circle, #a5b4fc 0%, rgba(165, 180, 252, 0) 70%);
+    animation: admDriftA 18s ease-in-out infinite alternate;
+  }
+
+  .adm-orb-b {
+    bottom: -10%;
+    right: 8%;
+    width: min(58vw, 540px);
+    height: min(58vw, 540px);
+    filter: blur(120px);
+    opacity: 0.16;
+    background: radial-gradient(circle, #38bdf8 0%, rgba(56, 189, 248, 0) 70%);
+    animation: admDriftB 22s ease-in-out infinite alternate;
+  }
+
+  .adm-orb-c {
+    top: 40%;
+    left: 48%;
+    width: min(44vw, 420px);
+    height: min(44vw, 420px);
+    filter: blur(110px);
+    opacity: 0.14;
+    background: radial-gradient(circle, #e2136e 0%, rgba(226, 19, 110, 0) 70%);
+    animation: admDriftC 26s ease-in-out infinite alternate;
+  }
+
+  @keyframes admDriftA {
+    from { transform: translate3d(-4%, -2%, 0) scale(0.96); }
+    to { transform: translate3d(7%, 6%, 0) scale(1.06); }
+  }
+  @keyframes admDriftB {
+    from { transform: translate3d(4%, 3%, 0) scale(1.02); }
+    to { transform: translate3d(-6%, -5%, 0) scale(0.94); }
+  }
+  @keyframes admDriftC {
+    from { transform: translate3d(-50%, -50%, 0) scale(0.94); }
+    to { transform: translate3d(-44%, -56%, 0) scale(1.06); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .adm-orb,
+    .adm-nav-thumb {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const VTEN_ADMIN_PASSCODE = 'VTEN2026';
+  const AUTH_SESSION_KEY = 'vten_admin_auth';
+  const ORDERS_KEY = 'vten_orders';
+  const CONFIG_KEY = 'vten_payment_config';
+
+  const DEFAULT_CONFIG = {
+    bkash: { label: 'bKash', accountType: 'Send Money (Personal)', number: '01700-000000', accent: '#E2136E' },
+    nagad: { label: 'Nagad', accountType: 'Send Money (Personal)', number: '01700-000000', accent: '#F6921E' },
+    delivery: {
+      insideDhaka: { label: 'Inside Dhaka', fee: 80 },
+      outsideDhaka: { label: 'Outside Dhaka', fee: 150 },
+    },
+  };
+
+  type OrderStatus = 'pending_verification' | 'verified' | 'dispatched' | 'delivered' | 'cancelled';
+
+  interface OrderItemRecord {
+    id: string;
+    name: string;
+    size: string;
+    quantity: number;
+    unitPrice?: number;
+    lineTotal: number;
+  }
+
+  interface OrderRecord {
+    orderId: string;
+    status?: OrderStatus;
+    createdAt: string;
+    customer: { name: string; phone: string; address: string };
+    deliveryZone: string;
+    deliveryFee: number;
+    subtotal: number;
+    total: number;
+    payment: { method: string; accountType?: string; receiverNumber?: string; senderNumber: string; trxId: string };
+    items: OrderItemRecord[];
+  }
+
+  const formatBDT = (amount: number) => `৳${Number(amount || 0).toLocaleString('en-US')}`;
+
+  const STATUS_META: Record<OrderStatus, { label: string; dot: string; chip: string }> = {
+    pending_verification: {
+      label: 'PENDING',
+      dot: 'bg-amber-400',
+      chip: 'border-amber-400/30 bg-amber-400/10 text-amber-200',
+    },
+    verified: {
+      label: 'VERIFIED',
+      dot: 'bg-sky-400',
+      chip: 'border-sky-400/30 bg-sky-400/10 text-sky-200',
+    },
+    dispatched: {
+      label: 'DISPATCHED',
+      dot: 'bg-indigo-300',
+      chip: 'border-indigo-300/30 bg-indigo-400/10 text-indigo-200',
+    },
+    delivered: {
+      label: 'DELIVERED',
+      dot: 'bg-emerald-400',
+      chip: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200',
+    },
+    cancelled: {
+      label: 'CANCELLED',
+      dot: 'bg-[#EF4444]',
+      chip: 'border-[#EF4444]/30 bg-[#EF4444]/10 text-red-200',
+    },
+  };
+
+  function normalizeStatus(raw?: string): OrderStatus {
+    if (raw && raw in STATUS_META) return raw as OrderStatus;
+    return 'pending_verification';
+  }
+
+  function initAdminCommand() {
+    const gate = document.getElementById('admin-gate');
+    const gateForm = document.getElementById('admin-gate-form') as HTMLFormElement | null;
+    const pinInput = document.getElementById('admin-pin-input') as HTMLInputElement | null;
+    const pinErr = document.getElementById('admin-pin-err');
+    const app = document.getElementById('admin-app');
+    const lockBtns = document.querySelectorAll('[data-admin-lock]');
+
+    const navThumb = document.getElementById('adm-nav-thumb');
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-adm-tab]'));
+    const panels: Record<'orders' | 'catalog' | 'settings', HTMLElement | null> = {
+      orders: document.getElementById('adm-panel-orders'),
+      catalog: document.getElementById('adm-panel-catalog'),
+      settings: document.getElementById('adm-panel-settings'),
+    };
+
+    const pendingBadge = document.getElementById('adm-pending-badge');
+    const kpiRevenue = document.getElementById('kpi-revenue');
+    const kpiOrdersActive = document.getElementById('kpi-orders-active');
+    const kpiPending = document.getElementById('kpi-pending');
+    const kpiVerified = document.getElementById('kpi-verified');
+    const kpiFulfilled = document.getElementById('kpi-fulfilled');
+    const kpiZoneSplit = document.getElementById('kpi-zone-split');
+
+    const searchInput = document.getElementById('adm-order-search') as HTMLInputElement | null;
+    const statusPills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-adm-status]'));
+    const seedBtn = document.getElementById('adm-seed-btn');
+    const exportCsvBtn = document.getElementById('adm-export-csv');
+    const ordersTbody = document.getElementById('adm-orders-tbody');
+    const ordersEmpty = document.getElementById('adm-orders-empty');
+
+    // Order Drawer Elements
+    const drwBackdrop = document.getElementById('order-drawer-backdrop');
+    const drw = document.getElementById('order-drawer');
+    const drwCloseBtn = document.getElementById('drw-close-btn');
+    const drwOrderId = document.getElementById('drw-order-id');
+    const drwOrderTime = document.getElementById('drw-order-time');
+    const drwZone = document.getElementById('drw-zone');
+    const drwCustName = document.getElementById('drw-cust-name');
+    const drwCustPhone = document.getElementById('drw-cust-phone');
+    const drwCustAddress = document.getElementById('drw-cust-address');
+    const drwStatusPill = document.getElementById('drw-status-pill');
+    const drwPayMethod = document.getElementById('drw-pay-method');
+    const drwPaySender = document.getElementById('drw-pay-sender');
+    const drwPayTrx = document.getElementById('drw-pay-trx');
+    const drwCopyTrx = document.getElementById('drw-copy-trx');
+    const drwTotal = document.getElementById('drw-total');
+    const drwItemsList = document.getElementById('drw-items-list');
+    const drwCopySlip = document.getElementById('drw-copy-slip');
+    const drwDeleteBtn = document.getElementById('drw-delete-btn');
+    const drwStatusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-drw-set-status]'));
+
+    // New Drop Builder Elements
+    const nbName = document.getElementById('nb-name') as HTMLInputElement | null;
+    const nbCategory = document.getElementById('nb-category') as HTMLSelectElement | null;
+    const nbHanger = document.getElementById('nb-hanger') as HTMLInputElement | null;
+    const nbPrice = document.getElementById('nb-price') as HTMLInputElement | null;
+    const nbCompare = document.getElementById('nb-compare') as HTMLInputElement | null;
+    const nbSpecs = document.getElementById('nb-specs') as HTMLInputElement | null;
+    const nbDesc = document.getElementById('nb-desc') as HTMLTextAreaElement | null;
+    const nbImage = document.getElementById('nb-image') as HTMLInputElement | null;
+    const nbOutfitFields = document.getElementById('nb-outfit-fields');
+    const nbTopImg = document.getElementById('nb-top-img') as HTMLInputElement | null;
+    const nbBottomImg = document.getElementById('nb-bottom-img') as HTMLInputElement | null;
+    const nbAccentReadout = document.getElementById('nb-accent-readout');
+    const nbColorBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nb-color]'));
+    const nbJsonPreview = document.getElementById('nb-json-preview');
+    const nbCopyBtn = document.getElementById('nb-copy-json');
+
+    // Settings Elements
+    const settingsForm = document.getElementById('adm-settings-form') as HTMLFormElement | null;
+    const setBkashNum = document.getElementById('set-bkash-num') as HTMLInputElement | null;
+    const setBkashType = document.getElementById('set-bkash-type') as HTMLSelectElement | null;
+    const setNagadNum = document.getElementById('set-nagad-num') as HTMLInputElement | null;
+    const setNagadType = document.getElementById('set-nagad-type') as HTMLSelectElement | null;
+    const setFeeInside = document.getElementById('set-fee-inside') as HTMLInputElement | null;
+    const setFeeOutside = document.getElementById('set-fee-outside') as HTMLInputElement | null;
+    const settingsToast = document.getElementById('adm-settings-toast');
+    const settingsResetBtn = document.getElementById('adm-settings-reset');
+
+    let activeTab: 'orders' | 'catalog' | 'settings' = 'orders';
+    let statusFilter: 'all' | OrderStatus = 'all';
+    let inspectedOrderId: string | null = null;
+    let deleteArmed = false;
+    let selectedAccent = '#A5B4FC';
+
+    function readOrders(): OrderRecord[] {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((o) => ({
+          ...o,
+          orderId: o.orderId || o.orderRef || `VTEN-${Math.floor(100000 + Math.random() * 900000)}`,
+          status: normalizeStatus(o.status),
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrders(list: OrderRecord[]) {
+      try {
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore storage quota issues
+      }
+    }
+
+    function formatShortTime(iso: string): string {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return 'Recent';
+      return d.toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function buildStatusPill(status: OrderStatus) {
+      const meta = STATUS_META[status];
+      const pill = document.createElement('span');
+      pill.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-sans text-[11px] font-medium uppercase tracking-[0.1em] ${meta.chip}`;
+      const dot = document.createElement('span');
+      dot.className = `w-1.5 h-1.5 rounded-full ${meta.dot}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = meta.label;
+      pill.append(dot, txt);
+      return pill;
+    }
+
+    function getFilteredOrders(allOrders: OrderRecord[]): OrderRecord[] {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      return allOrders.filter((ord) => {
+        const st = normalizeStatus(ord.status);
+        if (statusFilter !== 'all' && st !== statusFilter) return false;
+        if (!q) return true;
+        const hay = [
+          ord.orderId,
+          ord.customer?.name || '',
+          ord.customer?.phone || '',
+          ord.payment?.trxId || '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderOrdersDesk() {
+      const allOrders = readOrders();
+
+      const nonCancelled = allOrders.filter((o) => normalizeStatus(o.status) !== 'cancelled');
+      const revenue = nonCancelled.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const pendingCount = allOrders.filter((o) => normalizeStatus(o.status) === 'pending_verification').length;
+      const verifiedCount = allOrders.filter((o) => normalizeStatus(o.status) === 'verified').length;
+      const fulfilledCount = allOrders.filter((o) => {
+        const st = normalizeStatus(o.status);
+        return st === 'dispatched' || st === 'delivered';
+      }).length;
+      const insideCount = nonCancelled.filter((o) => (o.deliveryZone || '').toLowerCase().includes('inside')).length;
+      const outsideCount = nonCancelled.length - insideCount;
+
+      if (pendingBadge) pendingBadge.textContent = String(pendingCount);
+      if (kpiRevenue) kpiRevenue.textContent = formatBDT(revenue);
+      if (kpiOrdersActive) kpiOrdersActive.textContent = `${nonCancelled.length} active orders`;
+      if (kpiPending) kpiPending.textContent = String(pendingCount);
+      if (kpiVerified) kpiVerified.textContent = String(verifiedCount);
+      if (kpiFulfilled) kpiFulfilled.textContent = String(fulfilledCount);
+      if (kpiZoneSplit) kpiZoneSplit.textContent = `Inside: ${insideCount} · Outside: ${outsideCount}`;
+
+      const filtered = getFilteredOrders(allOrders);
+
+      if (!ordersTbody || !ordersEmpty) return;
+      ordersTbody.replaceChildren();
+
+      if (filtered.length === 0) {
+        ordersEmpty.classList.remove('hidden');
+        ordersEmpty.classList.add('flex');
+        return;
+      }
+
+      ordersEmpty.classList.add('hidden');
+      ordersEmpty.classList.remove('flex');
+
+      filtered.forEach((ord) => {
+        const st = normalizeStatus(ord.status);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/[0.04] transition-colors cursor-pointer';
+        tr.addEventListener('click', () => openOrderDrawer(ord.orderId));
+
+        // 1. Order ID & Time
+        const tdId = document.createElement('td');
+        tdId.className = 'py-3.5 px-4 sm:px-5 align-top';
+        const idP = document.createElement('p');
+        idP.className = 'font-mono text-xs font-semibold text-white tabular-nums';
+        idP.textContent = ord.orderId;
+        const timeP = document.createElement('p');
+        timeP.className = 'font-sans text-[11px] text-zinc-300 mt-0.5 tabular-nums';
+        timeP.textContent = formatShortTime(ord.createdAt);
+        tdId.append(idP, timeP);
+
+        // 2. Customer
+        const tdCust = document.createElement('td');
+        tdCust.className = 'py-3.5 px-4 align-top';
+        const cName = document.createElement('p');
+        cName.className = 'font-sans font-medium text-white';
+        cName.textContent = ord.customer?.name || '-';
+        const cPhone = document.createElement('p');
+        cPhone.className = 'font-sans text-[11px] text-zinc-300 tabular-nums mt-0.5';
+        cPhone.textContent = `${ord.customer?.phone || '-'} · ${ord.deliveryZone || ''}`;
+        tdCust.append(cName, cPhone);
+
+        // 3. Items
+        const tdItems = document.createElement('td');
+        tdItems.className = 'py-3.5 px-4 align-top';
+        const totalUnits = (ord.items || []).reduce((acc, it) => acc + Number(it.quantity || 1), 0);
+        const firstLine = ord.items?.[0] ? `${ord.items[0].name} (${ord.items[0].size})` : '—';
+        const itemTitle = document.createElement('p');
+        itemTitle.className = 'font-sans text-[13px] text-zinc-100 truncate max-w-[200px]';
+        itemTitle.textContent = firstLine;
+        const itemCount = document.createElement('p');
+        itemCount.className = 'font-sans text-[11px] text-zinc-300 tabular-nums mt-0.5';
+        itemCount.textContent =
+          (ord.items?.length || 0) > 1
+            ? `+${ord.items.length - 1} more · ${totalUnits} pcs`
+            : `${totalUnits} ${totalUnits === 1 ? 'pc' : 'pcs'}`;
+        tdItems.append(itemTitle, itemCount);
+
+        // 4. Payment & TrxID
+        const tdPay = document.createElement('td');
+        tdPay.className = 'py-3.5 px-4 align-top';
+        const payRow = document.createElement('p');
+        payRow.className = 'font-mono text-xs font-semibold text-white uppercase tracking-wider';
+        payRow.textContent = ord.payment?.trxId || '-';
+        const paySub = document.createElement('p');
+        paySub.className = 'font-sans text-[11px] text-zinc-300 mt-0.5 tabular-nums';
+        paySub.textContent = `${ord.payment?.method || 'bKash'} · ${ord.payment?.senderNumber || '-'}`;
+        tdPay.append(payRow, paySub);
+
+        // 5. Total (৳)
+        const tdTot = document.createElement('td');
+        tdTot.className = 'py-3.5 px-4 align-top font-sans text-sm font-semibold text-white tabular-nums';
+        tdTot.textContent = formatBDT(ord.total);
+
+        // 6. Status
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'py-3.5 px-4 align-top';
+        tdStatus.appendChild(buildStatusPill(st));
+
+        // 7. Actions
+        const tdAct = document.createElement('td');
+        tdAct.className = 'py-3.5 px-4 sm:px-5 align-top text-right';
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'min-h-11 sm:min-h-9 px-3.5 rounded-full border border-white/[0.16] bg-white/[0.05] hover:bg-white/[0.14] font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-100 hover:text-white cursor-pointer transition';
+        viewBtn.textContent = 'Inspect';
+        viewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openOrderDrawer(ord.orderId);
+        });
+        tdAct.appendChild(viewBtn);
+
+        tr.append(tdId, tdCust, tdItems, tdPay, tdTot, tdStatus, tdAct);
+        ordersTbody.appendChild(tr);
+      });
+    }
+
+    let admDrwCloseTimer: number | undefined;
+
+    function openOrderDrawer(orderId: string) {
+      const ord = readOrders().find((o) => o.orderId === orderId);
+      if (!ord || !drw || !drwBackdrop) return;
+      window.clearTimeout(admDrwCloseTimer);
+      inspectedOrderId = orderId;
+      deleteArmed = false;
+      if (drwDeleteBtn) drwDeleteBtn.textContent = 'Delete Order';
+
+      const st = normalizeStatus(ord.status);
+      if (drwOrderId) drwOrderId.textContent = ord.orderId;
+      if (drwOrderTime) drwOrderTime.textContent = formatShortTime(ord.createdAt);
+      if (drwZone) drwZone.textContent = ord.deliveryZone || 'Inside Dhaka';
+      if (drwCustName) drwCustName.textContent = ord.customer?.name || '-';
+      if (drwCustPhone) drwCustPhone.textContent = ord.customer?.phone || '-';
+      if (drwCustAddress) drwCustAddress.textContent = ord.customer?.address || '-';
+      if (drwPayMethod) drwPayMethod.textContent = `${ord.payment?.method || 'bKash'} · ${ord.payment?.accountType || 'Send Money'}`;
+      if (drwPaySender) drwPaySender.textContent = ord.payment?.senderNumber || '-';
+      if (drwPayTrx) drwPayTrx.textContent = ord.payment?.trxId || '-';
+      if (drwTotal) drwTotal.textContent = formatBDT(ord.total);
+
+      if (drwStatusPill) {
+        drwStatusPill.replaceChildren(buildStatusPill(st));
+        drwStatusPill.className = 'inline-flex items-center';
+      }
+
+      if (drwItemsList) {
+        drwItemsList.replaceChildren();
+        (ord.items || []).forEach((it) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 py-1.5 border-b border-white/[0.06] last:border-b-0';
+          const left = document.createElement('div');
+          const t = document.createElement('p');
+          t.className = 'font-sans text-[13px] font-medium text-white';
+          t.textContent = it.name;
+          const sub = document.createElement('p');
+          sub.className = 'font-sans text-[11px] text-zinc-300 tabular-nums';
+          sub.textContent = `Size ${it.size} × ${it.quantity}`;
+          left.append(t, sub);
+          const right = document.createElement('span');
+          right.className = 'font-sans text-xs font-semibold text-white tabular-nums shrink-0';
+          right.textContent = formatBDT(it.lineTotal);
+          row.append(left, right);
+          drwItemsList.appendChild(row);
+        });
+      }
+
+      drwBackdrop.classList.remove('hidden', 'pointer-events-none');
+      drwBackdrop.classList.add('pointer-events-auto');
+      drw.classList.remove('hidden');
+      drw.classList.add('flex');
+      drw.setAttribute('aria-hidden', 'false');
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (drw.getAttribute('aria-hidden') !== 'false') return;
+          drwBackdrop.classList.add('opacity-100');
+          drw.classList.remove('translate-x-full');
+          drw.classList.add('translate-x-0');
+        });
+      });
+    }
+
+    function closeOrderDrawer() {
+      if (!drw || !drwBackdrop) return;
+      inspectedOrderId = null;
+      deleteArmed = false;
+      drw.setAttribute('aria-hidden', 'true');
+      drw.classList.add('translate-x-full');
+      drw.classList.remove('translate-x-0');
+      drwBackdrop.classList.remove('opacity-100', 'pointer-events-auto');
+      drwBackdrop.classList.add('pointer-events-none');
+      admDrwCloseTimer = window.setTimeout(() => {
+        if (drw.getAttribute('aria-hidden') === 'true') {
+          drwBackdrop.classList.add('hidden');
+          drw.classList.add('hidden');
+          drw.classList.remove('flex');
+        }
+      }, 320);
+    }
+
+    // Drawer Status Updates
+    drwStatusBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!inspectedOrderId) return;
+        const nextStatus = normalizeStatus(btn.dataset.drwSetStatus);
+        const list = readOrders().map((o) => (o.orderId === inspectedOrderId ? { ...o, status: nextStatus } : o));
+        saveOrders(list);
+        renderOrdersDesk();
+        openOrderDrawer(inspectedOrderId);
+      });
+    });
+
+    drwCopyTrx?.addEventListener('click', async () => {
+      const trx = drwPayTrx?.textContent || '';
+      if (!trx || trx === '-') return;
+      try {
+        await navigator.clipboard.writeText(trx);
+        drwCopyTrx.textContent = 'COPIED ✓';
+        window.setTimeout(() => {
+          if (drwCopyTrx) drwCopyTrx.textContent = 'Copy TrxID';
+        }, 1500);
+      } catch {
+        // Ignore clipboard failure
+      }
+    });
+
+    drwCopySlip?.addEventListener('click', async () => {
+      if (!inspectedOrderId) return;
+      const ord = readOrders().find((o) => o.orderId === inspectedOrderId);
+      if (!ord) return;
+      const itemsTxt = (ord.items || []).map((i) => `${i.name} (${i.size}) x${i.quantity}`).join(', ');
+      const slip = [
+        `Order ID: ${ord.orderId}`,
+        `Name: ${ord.customer?.name || '-'}`,
+        `Phone: ${ord.customer?.phone || '-'}`,
+        `Address: ${ord.customer?.address || '-'} (${ord.deliveryZone || 'Inside Dhaka'})`,
+        `Items: ${itemsTxt}`,
+        `Payment: PAID via ${ord.payment?.method || 'bKash'} (TrxID: ${ord.payment?.trxId || '-'} | Total: ${formatBDT(ord.total)})`,
+        `Note: Check in presence of rider`,
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(slip);
+        drwCopySlip.textContent = 'Slip Copied ✓';
+        window.setTimeout(() => {
+          if (drwCopySlip) drwCopySlip.textContent = 'Copy Courier Slip';
+        }, 1600);
+      } catch {
+        // Ignore
+      }
+    });
+
+    drwDeleteBtn?.addEventListener('click', () => {
+      if (!inspectedOrderId) return;
+      if (!deleteArmed) {
+        deleteArmed = true;
+        drwDeleteBtn.textContent = 'Confirm Delete?';
+        return;
+      }
+      const next = readOrders().filter((o) => o.orderId !== inspectedOrderId);
+      saveOrders(next);
+      closeOrderDrawer();
+      renderOrdersDesk();
+    });
+
+    drwCloseBtn?.addEventListener('click', closeOrderDrawer);
+    drwBackdrop?.addEventListener('click', closeOrderDrawer);
+
+    // Search & Status Filter Events
+    searchInput?.addEventListener('input', renderOrdersDesk);
+    statusPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        statusFilter = (pill.dataset.admStatus as 'all' | OrderStatus) || 'all';
+        statusPills.forEach((btn) => {
+          const active = btn === pill;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('text-black', active);
+          btn.classList.toggle('border-white', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('bg-white/[0.04]', !active);
+          btn.classList.toggle('text-zinc-300', !active);
+          btn.classList.toggle('border-white/[0.14]', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+        renderOrdersDesk();
+      });
+    });
+
+    // Seed Demo Orders
+    seedBtn?.addEventListener('click', () => {
+      const existing = readOrders();
+      const stamp = new Date();
+      const ymd = `${stamp.getFullYear()}${String(stamp.getMonth() + 1).padStart(2, '0')}${String(stamp.getDate()).padStart(2, '0')}`;
+      const suffix = String(Math.floor(100 + Math.random() * 899));
+      const demos: OrderRecord[] = [
+        {
+          orderId: `VTEN-${ymd}-${suffix}1`,
+          status: 'pending_verification',
+          createdAt: new Date(Date.now() - 18 * 60000).toISOString(),
+          customer: { name: 'Farhan Sadik', phone: '01715482910', address: 'House 14, Road 6, Dhanmondi, Dhaka' },
+          deliveryZone: 'Inside Dhaka',
+          deliveryFee: 80,
+          subtotal: 2950,
+          total: 3030,
+          payment: { method: 'bKash', accountType: 'Send Money (Personal)', receiverNumber: '01700-000000', senderNumber: '01715482910', trxId: `BK9A${suffix}X` },
+          items: [{ id: 'desire-grateful-full-outfit', name: 'Desire & Grateful Full Outfit', size: 'L', quantity: 1, lineTotal: 2950 }],
+        },
+        {
+          orderId: `VTEN-${ymd}-${suffix}2`,
+          status: 'verified',
+          createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+          customer: { name: 'Nafis Chowdhury', phone: '01842901123', address: '128 Nasirabad Housing Society, Chattogram' },
+          deliveryZone: 'Outside Dhaka',
+          deliveryFee: 150,
+          subtotal: 3100,
+          total: 3250,
+          payment: { method: 'Nagad', accountType: 'Send Money (Personal)', receiverNumber: '01700-000000', senderNumber: '01842901123', trxId: `NG42${suffix}M` },
+          items: [
+            { id: 'seraph-claymore-white-ls', name: 'Seraph & Claymore Chalk Long-Sleeve', size: 'M', quantity: 1, lineTotal: 1450 },
+            { id: 'black-gothic-castle-tee', name: 'Black Gothic Castle Tee', size: 'XL', quantity: 1, lineTotal: 1650 },
+          ],
+        },
+        {
+          orderId: `VTEN-${ymd}-${suffix}3`,
+          status: 'dispatched',
+          createdAt: new Date(Date.now() - 9 * 3600000).toISOString(),
+          customer: { name: 'Tasnim Kabir', phone: '01911773204', address: 'Apt 4B, Block E, Bashundhara R/A, Dhaka' },
+          deliveryZone: 'Inside Dhaka',
+          deliveryFee: 80,
+          subtotal: 1650,
+          total: 1730,
+          payment: { method: 'bKash', accountType: 'Send Money (Personal)', receiverNumber: '01700-000000', senderNumber: '01911773204', trxId: `BK77${suffix}P` },
+          items: [{ id: 'black-fallen-angel-tee', name: 'Black Fallen Angel Tee', size: 'L', quantity: 1, lineTotal: 1650 }],
+        },
+      ];
+      saveOrders([...demos, ...existing]);
+      renderOrdersDesk();
+    });
+
+    // Export CSV of currently filtered orders
+    exportCsvBtn?.addEventListener('click', () => {
+      const filtered = getFilteredOrders(readOrders());
+      const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const headers = ['Order ID', 'Created At', 'Status', 'Customer Name', 'Phone', 'Zone', 'Address', 'Items', 'Payment Method', 'Sender Wallet', 'TrxID', 'Total BDT'];
+      const rows = filtered.map((o) => {
+        const itemsText = (o.items || []).map((i) => `${i.name} (${i.size}) x${i.quantity}`).join('; ');
+        return [
+          o.orderId,
+          o.createdAt,
+          normalizeStatus(o.status),
+          o.customer?.name,
+          o.customer?.phone,
+          o.deliveryZone,
+          o.customer?.address,
+          itemsText,
+          o.payment?.method,
+          o.payment?.senderNumber,
+          o.payment?.trxId,
+          o.total,
+        ]
+          .map(escapeCsv)
+          .join(',');
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vten-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Tab Navigation Switching
+    function switchTab(tab: 'orders' | 'catalog' | 'settings') {
+      activeTab = tab;
+      const idx = tab === 'orders' ? 0 : tab === 'catalog' ? 1 : 2;
+      if (navThumb) navThumb.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+
+      tabBtns.forEach((btn) => {
+        const isMatch = btn.dataset.admTab === tab;
+        btn.setAttribute('aria-selected', String(isMatch));
+        btn.classList.toggle('text-white', isMatch);
+        btn.classList.toggle('text-zinc-300', !isMatch);
+      });
+
+      (Object.keys(panels) as Array<'orders' | 'catalog' | 'settings'>).forEach((k) => {
+        const p = panels[k];
+        if (!p) return;
+        const show = k === tab;
+        p.classList.toggle('hidden', !show);
+        if (k === 'orders') {
+          p.classList.toggle('flex', show);
+        } else if (k === 'catalog') {
+          p.classList.toggle('grid', show);
+        }
+        if (show) {
+          p.style.opacity = '0';
+          p.style.transform = 'translate3d(0, 8px, 0)';
+          p.style.transition = 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              p.style.opacity = '1';
+              p.style.transform = 'translate3d(0, 0, 0)';
+            });
+          });
+        }
+      });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.admTab as 'orders' | 'catalog' | 'settings' | undefined;
+        if (target) switchTab(target);
+      });
+    });
+
+    // New Drop JSON Builder
+    const BG_CENTER_MAP: Record<string, string> = {
+      '#A5B4FC': '#22252C',
+      '#EF4444': '#2B1012',
+      '#38BDF8': '#18222A',
+      '#E6CFA8': '#262420',
+      '#67E8F9': '#0F222E',
+    };
+
+    function updateDropBuilderJson() {
+      const nameVal = (nbName?.value || 'New VTEN Drop').trim();
+      const catVal = nbCategory?.value || 'tees';
+      const isOutfit = catVal === 'outfits';
+
+      if (nbOutfitFields) {
+        nbOutfitFields.classList.toggle('hidden', !isOutfit);
+        nbOutfitFields.classList.toggle('grid', isOutfit);
+      }
+
+      const slug = nameVal
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'new-vten-drop';
+
+      const words = nameVal.toUpperCase().split(/\s+/).filter(Boolean);
+      const mid = Math.ceil(words.length / 2);
+      const headline = words.length > 1 ? `${words.slice(0, mid).join(' ')}\n${words.slice(mid).join(' ')}.` : `${nameVal.toUpperCase()}.`;
+
+      const imgPath = (nbImage?.value || '/images/drops/new-drop-front.png').trim();
+      const obj: Record<string, unknown> = {
+        id: slug,
+        name: nameVal,
+        category: catVal,
+        headline,
+        tagline: `HEAVY DROP — ${catVal.toUpperCase()}`,
+        specs: (nbSpecs?.value || '').trim(),
+        description: (nbDesc?.value || '').trim(),
+        price: Number(nbPrice?.value || 1650),
+        comparePrice: Number(nbCompare?.value || 2100),
+        sizes: ['M', 'L', 'XL'],
+        hasHanger: Boolean(nbHanger?.checked),
+        addedAt: new Date().toISOString(),
+        frontImage: imgPath,
+        sideImage: imgPath,
+        backImage: imgPath,
+        ...(isOutfit
+          ? {
+              inspectImages: [
+                (nbTopImg?.value || '/images/drops/outfit-top.png').trim(),
+                (nbBottomImg?.value || '/images/drops/outfit-bottom.png').trim(),
+              ],
+            }
+          : {}),
+        theme: {
+          vaultColor: selectedAccent,
+          bgCenter: BG_CENTER_MAP[selectedAccent] || '#22252C',
+          bgEdge: '#050507',
+        },
+      };
+
+      if (nbJsonPreview) {
+        nbJsonPreview.textContent = JSON.stringify(obj, null, 2);
+      }
+    }
+
+    [nbName, nbCategory, nbHanger, nbPrice, nbCompare, nbSpecs, nbDesc, nbImage, nbTopImg, nbBottomImg].forEach((el) => {
+      el?.addEventListener('input', updateDropBuilderJson);
+      el?.addEventListener('change', updateDropBuilderJson);
+    });
+
+    nbColorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedAccent = btn.dataset.nbColor || '#A5B4FC';
+        if (nbAccentReadout) nbAccentReadout.textContent = selectedAccent;
+        nbColorBtns.forEach((b) => {
+          const match = b === btn;
+          b.classList.toggle('border-white', match);
+          b.classList.toggle('border-white/25', !match);
+        });
+        updateDropBuilderJson();
+      });
+    });
+
+    nbCopyBtn?.addEventListener('click', async () => {
+      const txt = nbJsonPreview?.textContent || '';
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        nbCopyBtn.textContent = 'COPIED ✓';
+        window.setTimeout(() => {
+          if (nbCopyBtn) nbCopyBtn.textContent = 'Copy JSON Block';
+        }, 1600);
+      } catch {
+        // Ignore clipboard failure
+      }
+    });
+
+    // Live Payment & Delivery Settings
+    function populateSettingsForm() {
+      let cfg = structuredClone(DEFAULT_CONFIG);
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p?.bkash?.number) cfg.bkash.number = p.bkash.number;
+          if (p?.bkash?.accountType) cfg.bkash.accountType = p.bkash.accountType;
+          if (p?.nagad?.number) cfg.nagad.number = p.nagad.number;
+          if (p?.nagad?.accountType) cfg.nagad.accountType = p.nagad.accountType;
+          if (Number.isFinite(Number(p?.delivery?.insideDhaka?.fee))) cfg.delivery.insideDhaka.fee = Number(p.delivery.insideDhaka.fee);
+          if (Number.isFinite(Number(p?.delivery?.outsideDhaka?.fee))) cfg.delivery.outsideDhaka.fee = Number(p.delivery.outsideDhaka.fee);
+        }
+      } catch {
+        // Ignore
+      }
+      if (setBkashNum) setBkashNum.value = cfg.bkash.number;
+      if (setBkashType) setBkashType.value = cfg.bkash.accountType;
+      if (setNagadNum) setNagadNum.value = cfg.nagad.number;
+      if (setNagadType) setNagadType.value = cfg.nagad.accountType;
+      if (setFeeInside) setFeeInside.value = String(cfg.delivery.insideDhaka.fee);
+      if (setFeeOutside) setFeeOutside.value = String(cfg.delivery.outsideDhaka.fee);
+    }
+
+    function flashSettingsToast(msg: string) {
+      if (!settingsToast) return;
+      settingsToast.textContent = msg;
+      settingsToast.classList.remove('hidden');
+      window.setTimeout(() => settingsToast.classList.add('hidden'), 2600);
+    }
+
+    settingsForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const next = {
+        bkash: {
+          label: 'bKash',
+          accountType: setBkashType?.value || DEFAULT_CONFIG.bkash.accountType,
+          number: (setBkashNum?.value || DEFAULT_CONFIG.bkash.number).trim(),
+          accent: '#E2136E',
+        },
+        nagad: {
+          label: 'Nagad',
+          accountType: setNagadType?.value || DEFAULT_CONFIG.nagad.accountType,
+          number: (setNagadNum?.value || DEFAULT_CONFIG.nagad.number).trim(),
+          accent: '#F6921E',
+        },
+        delivery: {
+          insideDhaka: { label: 'Inside Dhaka', fee: Math.max(0, Math.round(Number(setFeeInside?.value || 80))) },
+          outsideDhaka: { label: 'Outside Dhaka', fee: Math.max(0, Math.round(Number(setFeeOutside?.value || 150))) },
+        },
+      };
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore
+      }
+      flashSettingsToast('Saved · Checkout Updated ✓');
+    });
+
+    settingsResetBtn?.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(CONFIG_KEY);
+      } catch {
+        // Ignore
+      }
+      populateSettingsForm();
+      flashSettingsToast('Reset to Defaults ✓');
+    });
+
+    // Lock & Unlock State
+    function setUnlocked(unlocked: boolean) {
+      if (!gate || !app) return;
+      if (unlocked) {
+        gate.classList.add('hidden');
+        app.classList.remove('hidden');
+        app.classList.add('flex');
+        switchTab(activeTab);
+        renderOrdersDesk();
+        updateDropBuilderJson();
+        populateSettingsForm();
+      } else {
+        closeOrderDrawer();
+        app.classList.add('hidden');
+        app.classList.remove('flex');
+        gate.classList.remove('hidden');
+        if (pinInput) {
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      }
+    }
+
+    gateForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = (pinInput?.value || '').trim();
+      if (val !== VTEN_ADMIN_PASSCODE) {
+        if (pinErr) {
+          pinErr.textContent = 'Incorrect archive passcode.';
+          pinErr.classList.remove('hidden');
+        }
+        pinInput?.focus();
+        return;
+      }
+      if (pinErr) {
+        pinErr.textContent = '';
+        pinErr.classList.add('hidden');
+      }
+      try {
+        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+      } catch {
+        // Ignore
+      }
+      setUnlocked(true);
+    });
+
+    pinInput?.addEventListener('input', () => {
+      if (pinErr) {
+        pinErr.textContent = '';
+        pinErr.classList.add('hidden');
+      }
+    });
+
+    lockBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+        } catch {
+          // Ignore
+        }
+        setUnlocked(false);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drw?.getAttribute('aria-hidden') === 'false') {
+        closeOrderDrawer();
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === ORDERS_KEY) renderOrdersDesk();
+      if (e.key === CONFIG_KEY) populateSettingsForm();
+    });
+
+    let authed = false;
+    try {
+      authed = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+    } catch {
+      authed = false;
+    }
+    setUnlocked(authed);
+  }
+
+  initAdminCommand();
+</script>

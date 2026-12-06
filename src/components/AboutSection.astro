@@ -1,0 +1,56 @@
+---
+const pillars = [
+  {
+    code: '01',
+    title: 'Forged in Dhaka',
+    body: 'Patterned, cut, and enzyme-washed in small runs across Dhaka. Built to hold a boxy architectural drape in humid streets and cold rooms alike.',
+  },
+  {
+    code: '02',
+    title: '260–400 GSM Heavyweight Cotton',
+    body: 'Combed long-staple jersey and thick fleece with reinforced ribbed collars—substantial weight you feel the moment the garment lifts off the hanger.',
+  },
+  {
+    code: '03',
+    title: 'Small-Batch Gothic Drops',
+    body: 'No mass restocks or seasonal filler. Each drop balances custom halftone screenprints and puff-ink detailing against stark monochrome obsidian.',
+  },
+];
+---
+
+<section
+  id="about"
+  class="relative z-10 bg-[#050507] border-t border-white/10 py-16 lg:py-24 px-5 sm:px-8 lg:px-12 xl:px-16 overflow-x-hidden"
+>
+  <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div class="lg:col-span-5 flex flex-col gap-4">
+      <p class="font-sans text-[11px] uppercase tracking-[0.26em] text-white/50">
+        About Us · EST. 2025
+      </p>
+      <h2 class="font-display text-3xl sm:text-5xl font-semibold uppercase tracking-[-0.03em] text-white leading-[1.06]">
+        Wear The Fear.
+      </h2>
+      <p class="text-sm sm:text-base text-white/70 leading-relaxed max-w-md">
+        VTEN is a Dhaka-born dark streetwear house dedicated to heavyweight gothic silhouettes—stripped of noise, engineered in deep obsidian cotton, and released strictly in limited small-batch editions.
+      </p>
+    </div>
+
+    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+      {
+        pillars.map((pillar) => (
+          <div class="rounded-xl border border-white/10 bg-[#090a0d] p-5 sm:p-6 flex flex-col gap-3">
+            <span class="font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-white/40">
+              {pillar.code}
+            </span>
+            <h3 class="font-display text-lg sm:text-xl font-semibold uppercase tracking-[-0.02em] text-white leading-snug">
+              {pillar.title}
+            </h3>
+            <p class="text-xs sm:text-[13px] text-white/65 leading-relaxed">
+              {pillar.body}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

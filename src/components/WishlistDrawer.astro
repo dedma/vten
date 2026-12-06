@@ -1,0 +1,288 @@
+---
+import products from '../data/products.json';
+---
+
+<!-- Slide-Over Wishlist Drawer -->
+<div
+  id="wishlist-backdrop"
+  aria-hidden="true"
+  style="transition: opacity 240ms ease-out;"
+  class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none"
+></div>
+
+<aside
+  id="wishlist-drawer"
+  data-wishlist-drawer
+  data-products={JSON.stringify(products)}
+  role="dialog"
+  aria-modal="true"
+  aria-label="Wishlist"
+  aria-hidden="true"
+  style="transform: translate3d(100%, 0, 0); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);"
+  class="hidden fixed inset-y-0 right-0 z-[60] w-full sm:max-w-md bg-[#0a0b0e] border-l border-white/15 flex-col justify-between pointer-events-none"
+>
+  <!-- Drawer Header -->
+  <div class="flex items-center justify-between px-5 sm:px-6 py-5 border-b border-white/10">
+    <div class="flex items-baseline gap-2.5">
+      <h2 class="font-display-bold text-xl sm:text-2xl uppercase text-white">Wishlist</h2>
+      <span data-wishlist-drawer-count class="font-sans text-[11px] uppercase tracking-[0.2em] text-white/50 tabular-nums">0 saved</span>
+    </div>
+
+    <button
+      type="button"
+      id="wishlist-close-btn"
+      aria-label="Close wishlist"
+      class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Saved Items List -->
+  <div id="wishlist-items-container" class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 flex flex-col gap-4">
+    <div id="wishlist-empty-state" class="my-auto text-center py-12 flex flex-col items-center gap-3">
+      <span class="w-14 h-14 rounded-full border border-white/15 bg-white/5 flex items-center justify-center text-white/50">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      </span>
+      <p class="font-display text-xl uppercase tracking-[-0.01em] text-white/90">Your wishlist is empty</p>
+      <p class="text-xs text-white/50 max-w-[240px] leading-relaxed">
+        Tap the heart icon on any drop in the stage or catalog to save pieces for later.
+      </p>
+    </div>
+
+    <div id="wishlist-items-list" class="flex flex-col gap-3.5 hidden"></div>
+  </div>
+</aside>
+
+<script>
+  interface ProductItem {
+    id: string;
+    name: string;
+    price: number;
+    frontImage: string;
+  }
+
+  const STORAGE_KEY = 'vten_wishlist_v1';
+  const drawer = document.getElementById('wishlist-drawer');
+  const backdrop = document.getElementById('wishlist-backdrop');
+  const closeBtn = document.getElementById('wishlist-close-btn');
+  const emptyState = document.getElementById('wishlist-empty-state');
+  const listEl = document.getElementById('wishlist-items-list');
+  const drawerCountEl = drawer?.querySelector<HTMLElement>('[data-wishlist-drawer-count]');
+
+  if (drawer) {
+    const products: ProductItem[] = JSON.parse(drawer.dataset.products || '[]');
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+
+    let wishlist: string[] = [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          wishlist = parsed.filter((id) => typeof id === 'string' && productMap.has(id));
+        }
+      }
+    } catch {
+      wishlist = [];
+    }
+
+    function saveWishlist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wishlist));
+      } catch {
+        // Ignore storage write issues
+      }
+    }
+
+    let wishCloseTimer: number | undefined;
+    let isWishlistOpen = false;
+
+    function setWishlistOpen(isOpen: boolean) {
+      if (!drawer || !backdrop) return;
+      window.clearTimeout(wishCloseTimer);
+      isWishlistOpen = isOpen;
+
+      if (isOpen) {
+        drawer.setAttribute('aria-hidden', 'false');
+        backdrop.setAttribute('aria-hidden', 'false');
+        (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+        backdrop.style.transition = 'opacity 240ms ease-out';
+        drawer.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('hidden', 'pointer-events-none');
+        drawer.classList.add('flex', 'pointer-events-auto');
+        drawer.style.willChange = 'transform';
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            if (!isWishlistOpen) return;
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            drawer.style.transform = 'translate3d(0, 0, 0)';
+          });
+        });
+        closeBtn?.focus();
+      } else {
+        backdrop.style.transition = 'opacity 180ms ease-in';
+        drawer.style.transition = 'transform 220ms cubic-bezier(0.4, 0, 1, 1)';
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+        drawer.classList.add('pointer-events-none');
+        drawer.classList.remove('pointer-events-auto');
+        drawer.style.transform = 'translate3d(100%, 0, 0)';
+        wishCloseTimer = window.setTimeout(() => {
+          if (!isWishlistOpen) {
+            drawer.setAttribute('aria-hidden', 'true');
+            backdrop.setAttribute('aria-hidden', 'true');
+            backdrop.classList.add('hidden');
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+            drawer.style.willChange = 'auto';
+            (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+          }
+        }, 230);
+      }
+    }
+
+    function syncAllBadgesAndCards() {
+      const count = wishlist.length;
+      document.querySelectorAll<HTMLElement>('[data-wishlist-count]').forEach((badge) => {
+        badge.textContent = String(count);
+        badge.classList.toggle('hidden', count === 0);
+        badge.style.display = count === 0 ? 'none' : 'flex';
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-card-wishlist]').forEach((btn) => {
+        const id = btn.dataset.cardWishlist;
+        const isSaved = Boolean(id && wishlist.includes(id));
+        btn.setAttribute('aria-pressed', String(isSaved));
+        btn.classList.toggle('border-[#EF4444]/60', isSaved);
+        btn.classList.toggle('shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_0_14px_rgba(239,68,68,0.35),0_6px_16px_rgba(0,0,0,0.55)]', isSaved);
+        btn.classList.toggle('border-white/[0.22]', !isSaved);
+        btn.classList.toggle('shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_1px_rgba(255,255,255,0.12),0_6px_16px_rgba(0,0,0,0.55)]', !isSaved);
+        const svg = btn.querySelector('svg');
+        if (svg) {
+          svg.setAttribute('fill', isSaved ? '#EF4444' : 'none');
+          svg.setAttribute('stroke', isSaved ? '#EF4444' : 'currentColor');
+        }
+      });
+
+      window.dispatchEvent(new CustomEvent('vten:wishlist-updated', { detail: { ids: [...wishlist] } }));
+    }
+
+    function renderWishlist() {
+      wishlist = wishlist.filter((id) => productMap.has(id));
+      const count = wishlist.length;
+
+      if (drawerCountEl) {
+        drawerCountEl.textContent = `${count} saved`;
+      }
+
+      syncAllBadgesAndCards();
+
+      if (count === 0) {
+        emptyState?.classList.remove('hidden');
+        listEl?.classList.add('hidden');
+        if (listEl) listEl.replaceChildren();
+        return;
+      }
+
+      emptyState?.classList.add('hidden');
+      listEl?.classList.remove('hidden');
+
+      if (listEl) {
+        listEl.replaceChildren();
+        wishlist.forEach((id) => {
+          const prod = productMap.get(id);
+          if (!prod) return;
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3.5 p-3 rounded-xl border border-white/10 bg-[#0e1014]';
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'w-16 h-20 rounded-lg bg-[#14161c] border border-white/10 flex items-center justify-center p-1.5 shrink-0';
+          const img = document.createElement('img');
+          img.src = prod.frontImage;
+          img.alt = prod.name;
+          img.width = 1792;
+          img.height = 2400;
+          img.className = 'max-h-full max-w-full w-auto h-auto object-contain';
+          thumbWrap.appendChild(img);
+
+          const info = document.createElement('div');
+          info.className = 'flex-1 min-w-0';
+
+          const title = document.createElement('p');
+          title.className = 'font-display text-sm font-medium uppercase tracking-[-0.01em] text-white truncate';
+          title.textContent = prod.name;
+
+          const priceSpan = document.createElement('p');
+          priceSpan.className = 'font-sans text-xs font-medium text-white/80 tabular-nums mt-0.5';
+          priceSpan.textContent = formatBDT(prod.price);
+
+          const controls = document.createElement('div');
+          controls.className = 'flex items-center justify-between gap-2 mt-2.5';
+
+          const moveBtn = document.createElement('button');
+          moveBtn.type = 'button';
+          moveBtn.className = 'min-h-11 sm:min-h-9 px-3.5 rounded-full bg-white text-black hover:bg-white/90 text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer';
+          moveBtn.textContent = 'Move to Cart';
+          moveBtn.addEventListener('click', () => {
+            wishlist = wishlist.filter((wId) => wId !== id);
+            saveWishlist();
+            renderWishlist();
+            setWishlistOpen(false);
+            window.dispatchEvent(new CustomEvent('vten:add-to-cart', { detail: { id, size: 'L' } }));
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.ariaLabel = `Remove ${prod.name} from wishlist`;
+          removeBtn.className = 'min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 flex items-center justify-center rounded-full border border-white/10 text-white/50 hover:text-white hover:border-white/30 transition-colors cursor-pointer text-base leading-none';
+          removeBtn.textContent = '×';
+          removeBtn.addEventListener('click', () => {
+            wishlist = wishlist.filter((wId) => wId !== id);
+            saveWishlist();
+            renderWishlist();
+          });
+
+          controls.append(moveBtn, removeBtn);
+          info.append(title, priceSpan, controls);
+          row.append(thumbWrap, info);
+          listEl.appendChild(row);
+        });
+      }
+    }
+
+    renderWishlist();
+    document.addEventListener('astro:page-load', syncAllBadgesAndCards);
+
+    window.addEventListener('vten:open-wishlist', () => setWishlistOpen(true));
+    window.addEventListener('vten:toggle-wishlist', (ev: Event) => {
+      const id = (ev as CustomEvent<{ id?: string }>).detail?.id;
+      if (!id || !productMap.has(id)) return;
+      if (wishlist.includes(id)) {
+        wishlist = wishlist.filter((wId) => wId !== id);
+      } else {
+        wishlist.push(id);
+      }
+      saveWishlist();
+      renderWishlist();
+    });
+
+    closeBtn?.addEventListener('click', () => setWishlistOpen(false));
+    backdrop?.addEventListener('click', () => setWishlistOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') {
+        setWishlistOpen(false);
+      }
+    });
+  }
+</script>

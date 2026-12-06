@@ -1,0 +1,2348 @@
+---
+import rawProducts from '../data/products.json';
+
+// Keep homepage 3D cable rack strictly locked to the 5 curated flagship drops
+const products = rawProducts.slice(0, 5);
+
+const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+const defaultSize = 'L';
+
+// Tighter sleeve-to-sleeve spacing in 3D world space for infinite loop + pixel-measured hook saddles & X centers
+const ITEM_SPACING = 1.72;
+const worldPositionsX = [-2 * ITEM_SPACING, -ITEM_SPACING, 0, ITEM_SPACING, 2 * ITEM_SPACING];
+const hookSaddlePcts = [7.38, 8.83, 4.17, 5.96, 4.15];
+const hookPeakXPcts = [0.495, 0.495, 0.4955, 0.4939, 0.4955];
+const baseExposures = [0.84, 0.88, 0.98, 0.88, 0.84];
+---
+
+<section
+  id="hero"
+  class="relative min-h-dvh lg:h-dvh w-full overflow-hidden bg-transparent flex flex-col justify-between pt-4 pb-6 lg:pt-5 lg:pb-8 select-none"
+  data-products={JSON.stringify(products)}
+  data-world-x={JSON.stringify(worldPositionsX)}
+  data-hook-pcts={JSON.stringify(hookSaddlePcts)}
+  data-hook-x={JSON.stringify(hookPeakXPcts)}
+  data-exposures={JSON.stringify(baseExposures)}
+>
+  <!-- Unified Single-Context Three.js WebGL2 3D Stage -->
+  <canvas
+    id="hero-3d-canvas"
+    class="absolute inset-0 w-full h-full max-w-full max-h-full z-10 block touch-none cursor-grab"
+    aria-label="Interactive 3D hanging rack of 5 VTEN garments"
+  ></canvas>
+
+  <!-- Foreground Hero Perimeter Vignette (sits over 3D tees on / so half-cropped side tees fade smoothly into dark perimeter; fades out in Inspect 3D) -->
+  <div
+    id="hero-foreground-vignette"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-[12]"
+    style="background: radial-gradient(ellipse 56% 74% at 50% 45%, rgba(5, 5, 7, 0) 48%, rgba(5, 5, 7, 0.55) 78%, rgba(5, 5, 7, 0.88) 100%);"
+  ></div>
+
+  <!-- Subtle 35mm Film Grain Overlay Unifying Liquid BG, Steel Cable, Spotlight & 3D Cloth -->
+  <div
+    id="hero-film-grain"
+    aria-hidden="true"
+    class="vten-film-grain absolute inset-0 pointer-events-none z-[15] opacity-[0.04] mix-blend-overlay"
+  ></div>
+
+  <!-- Flexible Middle Viewport Spacer (pointer-events-none so canvas receives hover/raycast/swipe) -->
+  <div class="relative z-10 flex-1 w-full pointer-events-none"></div>
+
+  <!-- Full-Width Bottom Editorial Lockup (Left-Aligned with Navbar, safely clear of bottom-right pill) -->
+  <div id="hero-bottom-editorial" class="relative z-20 w-full px-5 sm:px-8 lg:px-10 pt-2 pointer-events-none will-change-transform">
+    <div class="max-w-[calc(100%-8.5rem)] sm:max-w-[calc(100%-10rem)] lg:max-w-3xl">
+      <h1 class="font-gothic text-5xl md:text-6xl lg:text-[5.25rem] leading-[0.94] text-white font-normal">
+        The{' '}
+        <span
+          id="fear-word"
+          class="transition-all duration-500"
+          style="color: #F8FAFC; text-shadow: 0 0 28px rgba(248, 250, 252, 0.45);"
+        >
+          fear
+        </span>{' '}
+        collection
+      </h1>
+    </div>
+  </div>
+
+  <!-- Borderless Editorial Inspector Overlay (Staggered Directly Over 3D Scene) -->
+  <div
+    id="stage-inspector"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Garment details"
+    aria-hidden="true"
+    class="fixed inset-0 z-30 pointer-events-none flex flex-col justify-between pt-4 pb-5 px-6 lg:pt-18 lg:pb-8 lg:px-12 overflow-y-auto lg:overflow-hidden"
+  >
+    <div class="h-2 lg:hidden pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Main 3-Column PC / 2-Row Mobile Borderless Layout (Transparent Center Lets Live 3D Mesh Tilt/Interact) -->
+    <div class="relative z-20 flex-1 w-full flex flex-col lg:grid lg:grid-cols-[minmax(230px,28%)_1fr_minmax(130px,24%)] lg:items-center gap-3 lg:gap-6 pointer-events-none">
+      <!-- Top ~48% Mobile / Center Column PC Clear Space over Live 3D Garment -->
+      <div class="order-1 lg:order-2 h-[41dvh] min-h-[250px] sm:h-[44dvh] lg:h-[64dvh] pointer-events-none" aria-hidden="true"></div>
+
+      <!-- Borderless Editorial Details (Left Third on PC, Bottom Half on Mobile) -->
+      <div
+        data-stage-interactive
+        class="order-2 lg:order-1 flex flex-col gap-2.5 sm:gap-3 lg:gap-3.5 w-full max-w-md lg:max-w-[300px] xl:max-w-[360px] 2xl:max-w-[420px] mx-auto lg:mx-0"
+      >
+        <p
+          data-stage-stagger
+          data-stage-eyebrow
+          class="font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300/85 tabular-nums opacity-0"
+        >
+          DROP 01 · 260 GSM
+        </p>
+
+        <h2
+          data-stage-stagger
+          data-stage-title
+          class="font-display-bold text-2xl sm:text-3xl lg:text-[2.15rem] xl:text-[2.6rem] uppercase text-zinc-50 opacity-0"
+        >
+          One of One Butterfly <span style="color: #E2E8F0;">Long-Sleeve</span>
+        </h2>
+
+        <p
+          data-stage-stagger
+          data-stage-description
+          class="font-sans text-[14px] leading-[1.65] text-zinc-300 opacity-0"
+        >
+          {products[0].description}
+        </p>
+
+        <p
+          data-stage-stagger
+          data-stage-specs
+          class="font-sans text-[11.5px] uppercase tracking-[0.08em] text-zinc-300/90 tabular-nums border-l-2 border-white/20 pl-3 opacity-0"
+        >
+          {products[0].specs}
+        </p>
+
+        <!-- Price Row -->
+        <div data-stage-stagger class="flex items-baseline gap-3 pt-0.5 opacity-0">
+          <span data-stage-price class="font-sans text-[24px] sm:text-[28px] font-semibold text-white tabular-nums tracking-tight">
+            {formatBDT(products[0].price)}
+          </span>
+          <span data-stage-compare class="font-sans text-[14px] font-normal text-zinc-400 line-through tabular-nums">
+            {formatBDT(products[0].comparePrice)}
+          </span>
+        </div>
+
+        <!-- Size Pills + Size Chart -->
+        <div data-stage-stagger class="flex flex-wrap items-center gap-2.5 pt-0.5 opacity-0">
+          <div class="flex items-center gap-2" role="radiogroup" aria-label="Select size">
+            {
+              products[0].sizes.map((size) => {
+                const isSelected = size === defaultSize;
+                return (
+                  <button
+                    type="button"
+                    data-stage-size={size}
+                    aria-checked={isSelected ? 'true' : 'false'}
+                    role="radio"
+                    class:list={[
+                      'min-h-11 min-w-11 w-11 h-11 rounded-full font-sans text-[13px] tracking-wider transition-colors cursor-pointer flex items-center justify-center',
+                      isSelected
+                        ? 'bg-white text-black border border-white font-semibold'
+                        : 'bg-white/[0.03] text-zinc-200 border border-white/20 hover:border-white/50 font-medium',
+                    ]}
+                  >
+                    {size}
+                  </button>
+                );
+              })
+            }
+          </div>
+
+          <button
+            type="button"
+            data-stage-size-chart
+            class="min-h-11 px-2 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-200 hover:text-white transition-colors cursor-pointer"
+          >
+            <span class="border-b border-white/30 hover:border-white pb-0.5 transition-colors">Size Chart &#8599;</span>
+          </button>
+        </div>
+
+        <!-- High-Contrast White Add to Cart Pill + Matching Circular Wishlist Toggle -->
+        <div data-stage-stagger class="pt-1 flex items-center gap-3 opacity-0">
+          <button
+            type="button"
+            id="stage-add-to-cart"
+            class="flex-1 lg:flex-initial min-h-12 h-12 px-8 bg-white text-black hover:bg-white/90 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+          >
+            <span>Add to Cart</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="stage-wishlist-btn"
+            aria-label="Save to wishlist"
+            aria-pressed="false"
+            class="min-h-12 min-w-12 w-12 h-12 rounded-full border border-white/25 bg-black/45 backdrop-blur-md hover:border-white/70 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+          >
+            <svg data-wishlist-icon class="w-5 h-5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Third Clean Dark Negative Space (PC only) -->
+      <div class="hidden lg:block lg:order-3 pointer-events-none" aria-hidden="true"></div>
+    </div>
+
+    <!-- Minimal Icon-Only Circular Back Arrow Centered Higher Below Inspected Garment -->
+    <div class="relative z-20 flex justify-center pb-5 sm:pb-6 lg:pb-8 pointer-events-none">
+      <button
+        type="button"
+        id="stage-inspect-back"
+        data-stage-stagger
+        data-stage-interactive
+        aria-label="Back"
+        class="group min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/55 backdrop-blur-md hover:border-white/40 hover:bg-black/75 text-zinc-200 hover:text-white inline-flex items-center justify-center transition-colors duration-200 cursor-pointer opacity-0 shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+      >
+        <svg
+          class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import * as THREE from 'three';
+  import gsap from 'gsap';
+
+  interface ProductTheme {
+    vaultColor: string;
+    bgCenter: string;
+    bgEdge: string;
+  }
+
+  interface VtenBgController {
+    setSlideVelocity: (v: number) => void;
+    nudgeHover: (dir?: number) => void;
+    triggerInspectShift: (dir: number) => void;
+    setColor: (hex: string) => void;
+  }
+
+  const getBgController = (): VtenBgController | undefined =>
+    (window as unknown as { __vtenBg?: VtenBgController }).__vtenBg;
+
+  interface ProductDrop {
+    id: string;
+    name: string;
+    category: string;
+    headline: string;
+    tagline: string;
+    specs: string;
+    description: string;
+    price: number;
+    comparePrice: number;
+    sizes: string[];
+    frontImage: string;
+    sideImage: string;
+    backImage: string;
+    theme: ProductTheme;
+  }
+
+  let cleanupHeroStageGlobal: (() => void) | null = null;
+
+  function initHeroStage() {
+    cleanupHeroStageGlobal?.();
+    cleanupHeroStageGlobal = null;
+
+    const hero = document.getElementById('hero');
+    const canvas = document.getElementById('hero-3d-canvas') as HTMLCanvasElement | null;
+
+    if (!hero || !canvas) return;
+    if (hero.dataset.heroInit === '1') return;
+    hero.dataset.heroInit = '1';
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    const products: ProductDrop[] = JSON.parse(hero.dataset.products || '[]');
+    const worldPositionsX: number[] = JSON.parse(hero.dataset.worldX || '[-4.04,-2.02,0,2.02,4.04]');
+    const hookSaddlePcts: number[] = JSON.parse(hero.dataset.hookPcts || '[7.38,8.83,4.17,5.96,4.15]');
+    const hookPeakXPcts: number[] = JSON.parse(hero.dataset.hookX || '[0.495,0.495,0.4955,0.4939,0.4955]');
+    const baseExposures: number[] = JSON.parse(hero.dataset.exposures || '[0.84,0.88,0.98,0.88,0.84]');
+    const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+
+    const ITEM_SPACING = Math.abs((worldPositionsX[1] ?? -2.02) - (worldPositionsX[0] ?? -4.04)) || 2.02;
+    const NUM_ITEMS = Math.max(products.length, 1);
+    const TOTAL_SPAN = NUM_ITEMS * ITEM_SPACING;
+    const HALF_SPAN = TOTAL_SPAN * 0.5;
+    function wrapX(rawX: number): number {
+      return (((rawX + HALF_SPAN) % TOTAL_SPAN) + TOTAL_SPAN) % TOTAL_SPAN - HALF_SPAN;
+    }
+
+    const navbarWrap = document.getElementById('vten-global-navbar');
+    const bottomEditorialEl = document.getElementById('hero-bottom-editorial');
+    const fgVignetteEl = document.getElementById('hero-foreground-vignette');
+    const fearWord = document.getElementById('fear-word');
+
+    // Borderless HTML Inspector DOM
+    const stageInspector = document.getElementById('stage-inspector');
+    const stageStaggerEls = hero.querySelectorAll<HTMLElement>('[data-stage-stagger]');
+    const stageEyebrow = hero.querySelector<HTMLElement>('[data-stage-eyebrow]');
+    const stageTitle = hero.querySelector<HTMLElement>('[data-stage-title]');
+    const stageDescription = hero.querySelector<HTMLElement>('[data-stage-description]');
+    const stageSpecs = hero.querySelector<HTMLElement>('[data-stage-specs]');
+    const stagePrice = hero.querySelector<HTMLElement>('[data-stage-price]');
+    const stageCompare = hero.querySelector<HTMLElement>('[data-stage-compare]');
+    const sizeBtns = hero.querySelectorAll<HTMLButtonElement>('[data-stage-size]');
+    const sizeChartBtn = hero.querySelector<HTMLButtonElement>('[data-stage-size-chart]');
+    const addToCartBtn = document.getElementById('stage-add-to-cart') as HTMLButtonElement | null;
+    const wishlistBtn = document.getElementById('stage-wishlist-btn') as HTMLButtonElement | null;
+    const inspectBackBtn = document.getElementById('stage-inspect-back') as HTMLButtonElement | null;
+    const wishlistBtnIcon = wishlistBtn?.querySelector<SVGElement>('[data-wishlist-icon]') || null;
+
+    function syncStageWishlistVisual(savedIds?: string[]) {
+      if (!wishlistBtn || !wishlistBtnIcon) return;
+      let ids = savedIds;
+      if (!ids) {
+        try {
+          const raw = localStorage.getItem('vten_wishlist_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          ids = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          ids = [];
+        }
+      }
+      const curId = inspectedIdx !== null ? products[inspectedIdx]?.id : undefined;
+      const isSaved = Boolean(curId && ids.includes(curId));
+      wishlistBtn.setAttribute('aria-pressed', String(isSaved));
+      wishlistBtn.classList.toggle('border-[#EF4444]/60', isSaved);
+      wishlistBtn.classList.toggle('bg-[#EF4444]/15', isSaved);
+      wishlistBtn.classList.toggle('border-white/25', !isSaved);
+      wishlistBtn.classList.toggle('bg-black/45', !isSaved);
+      wishlistBtnIcon.setAttribute('fill', isSaved ? '#EF4444' : 'none');
+      wishlistBtnIcon.setAttribute('stroke', isSaved ? '#EF4444' : 'currentColor');
+    }
+
+    // =========================================================================
+    // 1. THREE.JS RENDERER, SCENE, CAMERA
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    scene.background = null;
+
+    const width = hero.clientWidth || window.innerWidth;
+    const height = hero.clientHeight || window.innerHeight;
+    let heroWidth = width;
+    let heroHeight = height;
+    let canvasRect = canvas.getBoundingClientRect();
+    let isDesktop = width >= 1024;
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width, height, false);
+
+    const camera = new THREE.PerspectiveCamera(42, width / Math.max(height, 1), 0.1, 60);
+
+    function getRestCameraZ(w: number, h: number): number {
+      const asp = w / Math.max(h, 1);
+      if (w >= 1024) {
+        // Slightly zoomed-in 5-piece composition: 3 center pieces fill boldly, 2 outer side pieces sit half-cropped at edges
+        const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(21));
+        const desiredHalfW = 3.48;
+        const neededZ = desiredHalfW / (tanHalfFov * Math.max(asp, 1.1));
+        return Math.max(5.25, Math.min(7.05, neededZ));
+      }
+      return asp < 0.56 ? 6.65 : 6.10;
+    }
+
+    let restCameraZ = getRestCameraZ(width, height);
+    const REST_CAM_Y = 0.08;
+    const REST_LOOK_Y = 0.0;
+    camera.position.set(0, REST_CAM_Y, restCameraZ);
+    camera.lookAt(0, REST_LOOK_Y, 0);
+
+    // =========================================================================
+    // 2. OVERHEAD 3D TUBE LIGHT (#F8FAFC AT REST -> ACCENT GLOW, ZERO FOG WASH)
+    // =========================================================================
+    const REST_LIGHT_COLOR = new THREE.Color('#F8FAFC');
+    const currentTintColor = REST_LIGHT_COLOR.clone();
+    const targetTintColor = REST_LIGHT_COLOR.clone();
+    const garmentLightColor = REST_LIGHT_COLOR.clone();
+
+    const TUBE_Y = 1.69;
+    const TUBE_HALF_W = 1.0;
+    const SHARED_TUBE_POS = new THREE.Vector3(0, TUBE_Y, 0.016 + 0.45);
+    const fixtureGroup = new THREE.Group();
+    scene.add(fixtureGroup);
+
+    // Compact gallery linear LED studio light tube (~1.15x center tee width) cleared cleanly below navbar
+    const tubeGeo = new THREE.CapsuleGeometry(0.04, 1.92, 8, 24);
+    tubeGeo.rotateZ(Math.PI / 2);
+    const tubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+    tubeMesh.position.set(0, TUBE_Y, 0.14);
+    tubeMesh.renderOrder = 2;
+    fixtureGroup.add(tubeMesh);
+
+    // Punchier multi-layered luminous halo + downward volumetric wall wash (strict alpha=0 before plane edges)
+    const tubeHaloMat = new THREE.ShaderMaterial({
+      uniforms: { uTint: { value: currentTintColor }, uBoost: { value: 1.0 } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uTint;
+        uniform float uBoost;
+        varying vec2 vUv;
+        void main() {
+          vec2 p = vec2((vUv.x - 0.5) * 2.0, (vUv.y - 0.62) * 2.0);
+          float barDist = length(vec2(max(0.0, abs(p.x) - 0.44) * 2.0, p.y * 2.5));
+          float core = exp(-barDist * 4.8) * 1.0;
+          float innerGlow = exp(-barDist * 2.1) * 0.60 * uBoost;
+          float outerGlow = exp(-barDist * 1.05) * 0.24 * uBoost;
+          // Stronger soft downward spotlight wash cone beneath center tube
+          float downY = max(0.0, 0.62 - vUv.y);
+          float downFan = exp(-pow(abs(p.x) / (0.50 + downY * 1.15), 2.0) * 1.7) * smoothstep(0.0, 0.12, downY) * (1.0 - smoothstep(0.14, 0.62, downY)) * 0.28 * uBoost;
+
+          float edgeMask = smoothstep(0.98, 0.18, abs(p.x)) * smoothstep(0.98, 0.12, abs((vUv.y - 0.5) * 2.0));
+          float alpha = clamp((core + innerGlow + outerGlow + downFan) * edgeMask, 0.0, 1.0);
+          if (alpha <= 0.002) discard;
+
+          vec3 colCore = vec3(1.0);
+          vec3 colHalo = mix(vec3(0.92, 0.96, 1.0), uTint, 0.40);
+          float haloMix = clamp(1.0 - core * 1.05, 0.0, 1.0);
+          vec3 lightCol = mix(colCore, colHalo, haloMix);
+          gl_FragColor = vec4(lightCol, alpha);
+        }
+      `,
+    });
+    const tubeHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.75), tubeHaloMat);
+    tubeHaloMesh.position.set(0, TUBE_Y - 0.20, 0.12);
+    tubeHaloMesh.renderOrder = 1;
+    fixtureGroup.add(tubeHaloMesh);
+
+    // =========================================================================
+    // 4. BRAIDED DARK GUNMETAL AIRCRAFT CABLE (Raised slightly to clear bottom-left copy)
+    // =========================================================================
+    const CABLE_EDGE_Y = 1.66;
+    const CABLE_CTRL_Y = 0.90;
+    const CABLE_SPAN_HALF_X = 9.5;
+    const CABLE_RADIUS = 0.008;
+
+    function createCableBraidTexture(): THREE.CanvasTexture | null {
+      const s = 64;
+      const c = document.createElement('canvas');
+      c.width = s;
+      c.height = s;
+      const ctx = c.getContext('2d');
+      if (!ctx) return null;
+
+      ctx.fillStyle = '#202020';
+      ctx.fillRect(0, 0, s, s);
+
+      // Tile seamless twisted metallic steel strand ridges diagonally across 64x64
+      const offsets = [-s, 0, s];
+      for (const ox of offsets) {
+        for (const oy of offsets) {
+          for (let k = -2; k <= 5; k++) {
+            const x0 = ox + k * 16;
+            const y0 = oy;
+            const grad = ctx.createLinearGradient(x0, y0, x0 + 16, y0 + 16);
+            grad.addColorStop(0, '#141414');
+            grad.addColorStop(0.45, '#e8e8e8');
+            grad.addColorStop(0.55, '#ffffff');
+            grad.addColorStop(1, '#141414');
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.moveTo(x0 - s, y0 - s);
+            ctx.lineTo(x0 + s * 2, y0 + s * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const cableBraidTex = createCableBraidTexture();
+
+    const cableCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-CABLE_SPAN_HALF_X, CABLE_EDGE_Y, 0),
+      new THREE.Vector3(0, CABLE_CTRL_Y, 0),
+      new THREE.Vector3(CABLE_SPAN_HALF_X, CABLE_EDGE_Y, 0)
+    );
+    const cablePoint = new THREE.Vector3();
+    const cableTangentBefore = new THREE.Vector3();
+    const cableTangentAfter = new THREE.Vector3();
+    const cableTangent = new THREE.Vector3();
+    const cableGeo = new THREE.TubeGeometry(cableCurve, 160, CABLE_RADIUS, 12, false);
+
+    const cableMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTint: { value: currentTintColor },
+        uOpacity: { value: 1.0 },
+        uSagBounce: { value: 0.0 },
+        uBraidMap: { value: cableBraidTex },
+        uHasBraid: { value: cableBraidTex ? 1.0 : 0.0 },
+        uHookXs: { value: worldPositionsX.slice(0, 5) },
+      },
+      transparent: true,
+      vertexShader: /* glsl */ `
+        uniform float uSagBounce;
+        varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+        varying vec2 vCableUv;
+        void main() {
+          vCableUv = uv;
+          vec3 pos = position;
+          // Weighted micro-tension bounce along catenary (0 at anchors, 1 at center)
+          float spanWeight = 4.0 * uv.x * (1.0 - uv.x);
+          pos.y += uSagBounce * spanWeight;
+
+          vec4 wp = modelMatrix * vec4(pos, 1.0);
+          vWorldPos = wp.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uTint;
+        uniform float uOpacity;
+        uniform sampler2D uBraidMap;
+        uniform float uHasBraid;
+        uniform float uHookXs[5];
+        varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+        varying vec2 vCableUv;
+
+        void main() {
+          if (uOpacity <= 0.005) discard;
+
+          vec2 tiledUv = vec2(vCableUv.x * 185.0, vCableUv.y * 2.5);
+          float hC = uHasBraid > 0.5 ? texture2D(uBraidMap, tiledUv).r : 0.5;
+          float hX = uHasBraid > 0.5 ? texture2D(uBraidMap, tiledUv + vec2(0.06, 0.0)).r : 0.5;
+          float hY = uHasBraid > 0.5 ? texture2D(uBraidMap, tiledUv + vec2(0.0, 0.06)).r : 0.5;
+
+          // Perturb normal along twisted wire ridges for crisp braided bump specular
+          vec3 N = normalize(vWorldNormal + vec3((hC - hX) * 0.55, (hC - hY) * 0.65, 0.0));
+          vec3 lightPos = vec3(0.0, 2.02, 0.35);
+          vec3 L = normalize(lightPos - vWorldPos);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          vec3 H = normalize(L + V);
+
+          float distCenter = abs(vWorldPos.x);
+          float centerFalloff = exp(-distCenter * distCenter * 0.22);
+
+          // Braided metallic roughness modulation (raised strands sharp glossy, grooves matte dark)
+          float strandFactor = smoothstep(0.18, 0.88, hC);
+          float specPower = mix(14.0, 42.0, strandFactor);
+          float topCatch = max(dot(N, normalize(vec3(0.0, 1.0, 0.42))), 0.0);
+          float spec = pow(max(dot(N, H), 0.0), specPower) * (0.14 + 0.95 * centerFalloff) * (0.35 + 0.65 * strandFactor);
+
+          // Deep dark gunmetal steel #1f2329 (converted cleanly to linear RGB before colorspace encoding)
+          vec3 steelDark = vec3(0.011, 0.013, 0.017);
+          vec3 steelRidge = vec3(0.028, 0.032, 0.039);
+          vec3 baseGunmetal = mix(steelDark, steelRidge, topCatch * (0.4 + 0.6 * strandFactor));
+
+          // Subtle ambient occlusion darkening directly beneath each of the 5 hooks
+          float hookAO = 1.0;
+          for (int i = 0; i < 5; i++) {
+            float dx = abs(vWorldPos.x - uHookXs[i]);
+            hookAO = min(hookAO, mix(0.28, 1.0, smoothstep(0.008, 0.048, dx)));
+          }
+
+          vec3 glint = mix(vec3(0.95, 0.97, 1.0), uTint, 0.25) * spec;
+          vec3 col = (baseGunmetal + glint) * hookAO;
+          gl_FragColor = vec4(col, uOpacity);
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    const cableMesh = new THREE.Mesh(cableGeo, cableMat);
+    cableMesh.renderOrder = 3;
+    scene.add(cableMesh);
+
+    // Subtle matte-black machined steel cable stopper beads material (shares cable fade opacity)
+    const beadGeo = new THREE.CylinderGeometry(0.0125, 0.0125, 0.022, 12);
+    const beadMat = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: cableMat.uniforms.uOpacity },
+      transparent: true,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uOpacity;
+        varying vec3 vNormal;
+        void main() {
+          if (uOpacity <= 0.005) discard;
+          float rim = max(dot(normalize(vNormal), normalize(vec3(0.0, 0.85, 0.52))), 0.0);
+          vec3 col = mix(vec3(0.007, 0.008, 0.010), vec3(0.022, 0.025, 0.031), rim);
+          gl_FragColor = vec4(col, uOpacity);
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+
+    // Helper: since P1.x = 0 & P0.x = -P2.x, x(t) = SPAN * (2t - 1) is linear!
+    function getCableTAtX(xPos: number): number {
+      return THREE.MathUtils.clamp(0.5 + xPos / (2 * CABLE_SPAN_HALF_X), 0, 1);
+    }
+
+    function getCableYAtX(xPos: number, target = cablePoint): number {
+      cableCurve.getPoint(getCableTAtX(xPos), target);
+      return target.y;
+    }
+
+    function getCableTangentAt(t: number, target = cableTangent): THREE.Vector3 {
+      const delta = 0.0001;
+      cableCurve.getPoint(Math.max(0, t - delta), cableTangentBefore);
+      cableCurve.getPoint(Math.min(1, t + delta), cableTangentAfter);
+      return target.copy(cableTangentAfter).sub(cableTangentBefore).normalize();
+    }
+
+    // =========================================================================
+    // 5. 5 REAL 3D RIPPLING CLOTH GARMENTS + BACKLIGHT HALOS + SHADOW PLANES
+    // =========================================================================
+    const textureLoader = new THREE.TextureLoader();
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const GARMENT_H = 2.30;
+
+    interface GarmentUnit {
+      idx: number;
+      product: ProductDrop;
+      restX: number;
+      currentX: number;
+      currentY: number;
+      baseZ: number;
+      cableWeight: number;
+      shadowShiftX: number;
+      meshOffsetY: number;
+      defaultAspect: number;
+      aspectScale: number;
+      shadowRig: {
+        offsetX: number;
+        offsetY: number;
+        scale: number;
+      };
+      swingAngle: number;
+      swingVel: number;
+      hemLag: number;
+      hemLagVel: number;
+      rippleEnergy: number;
+      rippleVel: number;
+      pivot: THREE.Group;
+      beadMesh: THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial>;
+      clothMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+      shadowMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+      haloMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+      hitMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+      clothUniforms: {
+        uMap: { value: THREE.Texture | null };
+        uHasTex: { value: number };
+        uTime: { value: number };
+        uPhase: { value: number };
+        uHover: { value: number };
+        uInspect: { value: number };
+        uDim: { value: number };
+        uOpacity: { value: number };
+        uBaseExposure: { value: number };
+        uSwing: { value: number };
+        uHemLag: { value: number };
+        uRippleBoost: { value: number };
+        uRailVel: { value: number };
+        uHoverUv: { value: THREE.Vector2 };
+        uCenterOffset: { value: number };
+        uClothActive: { value: number };
+        uTubePos: { value: THREE.Vector3 };
+        uTubeHalfW: { value: number };
+        uLightColor: { value: THREE.Color };
+        uInspectMix: { value: number };
+      };
+      shadowUniforms: {
+        uMap: { value: THREE.Texture | null };
+        uHasTex: { value: number };
+        uOpacity: { value: number };
+        uCenterFalloff: { value: number };
+      };
+      haloUniforms: {
+        uTint: { value: THREE.Color };
+        uGlow: { value: number };
+      };
+    }
+
+    const garmentUnits: GarmentUnit[] = [];
+    const clickableMeshes: THREE.Mesh[] = [];
+
+    const clothVertexShader = /* glsl */ `
+      uniform float uTime;
+      uniform float uPhase;
+      uniform float uHover;
+      uniform float uInspect;
+      uniform float uSwing;
+      uniform float uHemLag;
+      uniform float uRippleBoost;
+      uniform float uRailVel;
+      uniform vec2 uHoverUv;
+      uniform float uClothActive;
+
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying float vFold;
+
+      float clothDisplacement(vec2 uvPos, float flex) {
+        float speed = clamp(abs(uRailVel) / 7.5, 0.0, 1.0);
+        float amp = 0.032 + 0.014 * max(uHover, uInspect * 0.65) + uRippleBoost * 0.022 + speed * 0.026;
+
+        float wave1 = sin(uvPos.x * 4.6 + uTime * 1.12 + uPhase) * amp;
+        float wave2 = cos(uvPos.y * 3.5 - uTime * 0.88 + uPhase * 0.7) * (amp * 0.62);
+        float foldCrease = sin((uvPos.x * 7.2 - uvPos.y * 2.6) + uPhase * 1.3) * 0.014;
+        float swayZ = sin(uTime * 0.82 + uPhase) * 0.018;
+        float lagZ = uHemLag * 0.85;
+
+        // Aerodynamic air-resistance billow & subtle traveling wave proportional to drag speed
+        float dir = uRailVel >= 0.0 ? 1.0 : -1.0;
+        float airCup = cos((uvPos.x - 0.5) * 3.14159) * speed * 0.042;
+        float airWave = sin(uvPos.y * 4.8 - dir * uvPos.x * 3.6 + uTime * (2.2 + speed * 4.0) + uPhase) * speed * 0.018;
+
+        // Cursor-induced radial touch wave when hovering
+        float dCursor = length(uvPos - uHoverUv);
+        float hoverRipple = (uHover * 0.024 + uRippleBoost * 0.020)
+          * exp(-dCursor * dCursor * 15.0)
+          * sin(dCursor * 22.0 - uTime * 7.5);
+
+        return (wave1 + wave2 + foldCrease + swayZ + lagZ + airCup + airWave + hoverRipple) * flex;
+      }
+
+      void main() {
+        vUv = uv;
+        vec3 pos = position;
+
+        // Skip per-vertex cloth deformation & normal steps completely when garment is at rest
+        if (uClothActive < 0.5) {
+          vFold = 0.0;
+          vNormalView = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));
+          vWorldNormal = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
+          vec4 wpRest = modelMatrix * vec4(pos, 1.0);
+          vWorldPos = wpRest.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wpRest;
+          return;
+        }
+
+        // Strictly anchor top 0-12% (collar/hanger zone) to the rail; quadratic flexibility toward bottom hem
+        float yFromTop = clamp(1.0 - uv.y, 0.0, 1.0);
+        float collarMask = smoothstep(0.11, 0.18, yFromTop);
+        float flex = collarMask * pow(clamp((yFromTop - 0.10) / 0.90, 0.0, 1.0), 1.8);
+
+        float dz = clothDisplacement(uv, flex);
+        pos.z += dz;
+        vFold = dz;
+
+        // Heavyweight cotton X-bend trailing behind drag velocity + pendulum inertia
+        float velTrail = clamp(-uRailVel * 0.016, -0.14, 0.14);
+        pos.x += (uSwing * 0.28 + uHemLag * 0.28 + velTrail) * flex;
+
+        // Analytical finite-difference normal across live fabric waves
+        float eps = 0.018;
+        float yFromTopEps = clamp(1.0 - (uv.y + eps), 0.0, 1.0);
+        float flexY = smoothstep(0.11, 0.18, yFromTopEps) * pow(clamp((yFromTopEps - 0.10) / 0.90, 0.0, 1.0), 1.8);
+        float dzX = clothDisplacement(uv + vec2(eps, 0.0), flex) - dz;
+        float dzY = clothDisplacement(uv + vec2(0.0, eps), flexY) - dz;
+        vec3 localN = normalize(vec3(-dzX * 16.0, -dzY * 16.0, 1.0));
+
+        vNormalView = normalize(normalMatrix * localN);
+        vWorldNormal = normalize(mat3(modelMatrix) * localN);
+        vec4 wp = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = wp.xyz;
+
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `;
+
+    const clothFragmentShader = /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uHasTex;
+      uniform float uHover;
+      uniform float uInspect;
+      uniform float uDim;
+      uniform float uOpacity;
+      uniform float uBaseExposure;
+      uniform float uCenterOffset;
+      uniform vec3 uTubePos;
+      uniform float uTubeHalfW;
+      uniform vec3 uLightColor;
+      uniform float uInspectMix;
+
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying float vFold;
+
+      void main() {
+        if (uHasTex < 0.5 || uOpacity <= 0.01) discard;
+
+        vec4 tex = texture2D(uMap, vUv);
+        if (tex.a < 0.01) discard;
+
+        // Strict sRGB -> linear light-space conversion before lighting math
+        vec3 albedo = pow(max(tex.rgb, vec3(0.0)), vec3(2.2));
+
+        // 3-tap luminance micro-fold relief gradient (~1.5px step) blended gently into 3D cloth normal
+        vec2 texelStep = vec2(0.00084, 0.000625);
+        vec4 texR = texture2D(uMap, clamp(vUv + vec2(texelStep.x, 0.0), 0.0, 1.0));
+        vec4 texU = texture2D(uMap, clamp(vUv + vec2(0.0, texelStep.y), 0.0, 1.0));
+        float lC = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+        float lR = texR.a > 0.25 ? dot(texR.rgb, vec3(0.299, 0.587, 0.114)) : lC;
+        float lU = texU.a > 0.25 ? dot(texU.rgb, vec3(0.299, 0.587, 0.114)) : lC;
+        vec2 bumpGrad = clamp(vec2(lC - lR, lC - lU) * 1.4, -0.35, 0.35);
+        vec3 meshN = normalize(gl_FrontFacing ? vWorldNormal : -vWorldNormal);
+        vec3 N = normalize(meshN + vec3(bumpGrad * 0.16, 0.0));
+
+        // Tight directional downward studio spotlight anchored to the overhead LED tube bar
+        float clampedX = clamp(vWorldPos.x, -uTubeHalfW, uTubeHalfW);
+        float dx = vWorldPos.x - clampedX;
+        float dy = max(uTubePos.y - vWorldPos.y, 0.05);
+        vec3 closestTubePt = vec3(clampedX, uTubePos.y, uTubePos.z);
+        vec3 L = normalize(closestTubePt - vWorldPos);
+
+        // Asymmetric horizontal cone: 1.0 under bar -> ~0.62-0.78 inner sleeve -> ~0.24-0.36 outer sleeve -> ~0.10-0.20 edges
+        float beamSpread = 1.06 + dy * 0.04;
+        float horizBeam = exp(-(dx * dx) / (beamSpread * beamSpread));
+
+        // Top-to-bottom overhead dropoff from collar/shoulders down toward the hem
+        float vertFalloff = mix(0.48, 1.18, smoothstep(0.0, 1.0, vUv.y)) / (1.0 + dy * dy * 0.14);
+
+        // Live micro-fold & 3D swing directional response relative to overhead tube vector
+        float wrapDiffuse = clamp((dot(N, L) + 0.52) / 1.52, 0.0, 1.0);
+        float foldShade = mix(0.76, 1.08, wrapDiffuse) * clamp(1.0 + vFold * 0.14, 0.90, 1.06);
+
+        // Low linear ambient (~0.33 perceived sRGB shadow) -> dramatic center surge -> eased showcase in Inspect 3D
+        float ambient = mix(0.09, 0.28, uInspectMix);
+        float dirTerm = mix(
+          horizBeam * vertFalloff * 1.05,
+          mix(0.68, 0.94, smoothstep(0.0, 1.0, vUv.y)),
+          uInspectMix
+        ) * foldShade;
+
+        vec3 color = albedo * (vec3(ambient) + uLightColor * dirTerm) * uDim;
+
+        // Gentle overhead grazing catch strictly on upper shoulders/collar/hanger without lifting obsidian blacks
+        float lumLin = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+        float shoulderMask = smoothstep(0.70, 0.96, vUv.y) * smoothstep(0.10, 0.28, tex.a);
+        float topCatch = 0.008 * shoulderMask * pow(max(dot(N, L), 0.0), 2.5) * mix(horizBeam, 0.9, uInspectMix) * (1.0 - min(lumLin, 0.9) * 0.8);
+        color += uLightColor * topCatch * uDim;
+
+        // Soft highlight compression + manual linear -> sRGB output encoding (no double Three.js encoding)
+        color = color / (1.0 + max(color - 0.92, vec3(0.0)) * 0.45);
+        float finalAlpha = smoothstep(0.04, 0.16, tex.a) * uOpacity;
+        gl_FragColor = vec4(pow(max(color, vec3(0.0)), vec3(1.0 / 2.2)), finalAlpha);
+      }
+    `;
+
+    const garmentTextures: THREE.Texture[] = [];
+    const SHADOW_PAD_RATIO = 0.16;
+
+    const shadowVertexShader = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    // Ultra-lightweight 4-tap cast-shadow sampler using each garment's own alpha channel
+    const shadowFragmentShader = /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uHasTex;
+      uniform float uOpacity;
+      uniform float uCenterFalloff;
+      varying vec2 vUv;
+
+      float sampleGarmentMask(vec2 gUv) {
+        if (gUv.x <= 0.002 || gUv.x >= 0.998 || gUv.y <= 0.002 || gUv.y >= 0.998) return 0.0;
+        // Fade out thin metal hanger hook (top ~11.5%) so only cloth silhouette casts soft shadow on wall
+        float hookMask = smoothstep(0.90, 0.84, gUv.y);
+        return texture2D(uMap, gUv).a * hookMask;
+      }
+
+      void main() {
+        if (uHasTex < 0.5 || uOpacity <= 0.005) discard;
+
+        vec2 gUv = (vUv - 0.16) / 0.68;
+        vec2 rx = vec2(0.032, 0.0);
+        vec2 ry = vec2(0.0, 0.026);
+
+        float blurAlpha =
+          (sampleGarmentMask(gUv + rx) +
+           sampleGarmentMask(gUv - rx) +
+           sampleGarmentMask(gUv + ry) +
+           sampleGarmentMask(gUv - ry)) * 0.25;
+
+        if (blurAlpha < 0.004) discard;
+        float finalAlpha = clamp(blurAlpha * uOpacity * (0.45 + 0.55 * uCenterFalloff), 0.0, 1.0);
+        gl_FragColor = vec4(0.02, 0.02, 0.03, finalAlpha);
+      }
+    `;
+
+    const haloVertexShader = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const haloFragmentShader = /* glsl */ `
+      uniform vec3 uTint;
+      uniform float uGlow;
+      varying vec2 vUv;
+      void main() {
+        if (uGlow <= 0.005) discard;
+        vec2 p = (vUv - 0.5) * vec2(2.0, 1.72);
+        float r = length(p);
+        float halo = exp(-r * r * 2.2) * smoothstep(0.98, 0.12, length((vUv - 0.5) * 2.0));
+        float alpha = clamp(halo * uGlow, 0.0, 1.0);
+        if (alpha <= 0.002) discard;
+        vec3 col = mix(vec3(0.80, 0.85, 0.92), uTint, 0.55);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    const REST_SHADOW_OPACITY = 0.44;
+    const INSPECT_SHADOW_OPACITY = 0.36;
+    const SHADOW_PLANE_H = GARMENT_H / (1 - SHADOW_PAD_RATIO * 2);
+
+    const Y_UP = new THREE.Vector3(0, 1, 0);
+
+    products.forEach((product, idx) => {
+      const restX = worldPositionsX[idx] ?? (idx - 2) * ITEM_SPACING;
+      const tCable = getCableTAtX(restX);
+      const cableWeight = 4 * tCable * (1 - tCable);
+      const baseY = getCableYAtX(restX);
+      const baseZ = 0.016; // Positioned cleanly in front of steel cable (z = 0, radius = 0.008)
+
+      const pivot = new THREE.Group();
+      // Lock inner hook arch directly onto the TOP edge of the braided steel cable
+      pivot.position.set(restX, baseY + CABLE_RADIUS, baseZ);
+      scene.add(pivot);
+
+      // Matte-black steel cable stopper bead seated on wire at hook contact point
+      const beadMesh = new THREE.Mesh(beadGeo, beadMat);
+      const tangent = cableCurve.getTangent(tCable).normalize();
+      beadMesh.quaternion.setFromUnitVectors(Y_UP, tangent);
+      beadMesh.position.set(restX, baseY, 0);
+      beadMesh.renderOrder = 3;
+      scene.add(beadMesh);
+
+      const defaultAspect = idx === 4 ? 0.7504 : 0.7467;
+      const planeW = GARMENT_H * defaultAspect;
+      const saddlePct = hookSaddlePcts[idx] ?? 5.5;
+      const peakPctX = hookPeakXPcts[idx] ?? 0.5;
+      const hookOffsetX = (0.5 - peakPctX) * planeW;
+      const meshOffsetY = -(GARMENT_H / 2 - GARMENT_H * (saddlePct / 100));
+
+      const clothGeo = new THREE.PlaneGeometry(planeW, GARMENT_H, 16, 20);
+      const shadowPlaneW = planeW / (1 - SHADOW_PAD_RATIO * 2);
+      const shadowGeo = new THREE.PlaneGeometry(shadowPlaneW, SHADOW_PLANE_H, 1, 1);
+      const haloGeo = new THREE.PlaneGeometry(planeW * 3.1, GARMENT_H * 2.3, 1, 1);
+
+      const clothUniforms = {
+        uMap: { value: null as THREE.Texture | null },
+        uHasTex: { value: 0 },
+        uTime: { value: 0 },
+        uPhase: { value: idx * 1.35 },
+        uHover: { value: 0 },
+        uInspect: { value: 0 },
+        uDim: { value: 1 },
+        uOpacity: { value: 1 },
+        uBaseExposure: { value: baseExposures[idx] ?? 0.88 },
+        uSwing: { value: 0 },
+        uHemLag: { value: 0 },
+        uRippleBoost: { value: 0 },
+        uRailVel: { value: 0 },
+        uHoverUv: { value: new THREE.Vector2(0.5, 0.5) },
+        uCenterOffset: { value: restX },
+        uClothActive: { value: 0 },
+        uTubePos: { value: SHARED_TUBE_POS },
+        uTubeHalfW: { value: TUBE_HALF_W },
+        uLightColor: { value: garmentLightColor },
+        uInspectMix: { value: 0 },
+      };
+
+      const clothMat = new THREE.ShaderMaterial({
+        uniforms: clothUniforms,
+        vertexShader: clothVertexShader,
+        fragmentShader: clothFragmentShader,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+
+      const clothMesh = new THREE.Mesh(clothGeo, clothMat);
+      clothMesh.position.set(hookOffsetX, meshOffsetY, 0);
+      clothMesh.renderOrder = 4;
+      clothMesh.userData = { dropIdx: idx };
+      pivot.add(clothMesh);
+
+      // Hit-box synchronized with live wrapped garment slot
+      const hitMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(planeW * 0.94, GARMENT_H * 0.92),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.set(restX, baseY + meshOffsetY, 0.08);
+      hitMesh.userData = { dropIdx: idx };
+      scene.add(hitMesh);
+      clickableMeshes.push(hitMesh);
+
+      const shadowUniforms = {
+        uMap: { value: null as THREE.Texture | null },
+        uHasTex: { value: 0 },
+        uOpacity: { value: REST_SHADOW_OPACITY },
+        uCenterFalloff: { value: Math.exp(-0.0428 * restX * restX) },
+      };
+
+      const shadowMat = new THREE.ShaderMaterial({
+        uniforms: shadowUniforms,
+        vertexShader: shadowVertexShader,
+        fragmentShader: shadowFragmentShader,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
+      });
+
+      const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+      // Light-accurate offset slightly downward and outward away from center overhead light
+      const shadowShiftX = restX * 0.045;
+      const shadowShiftY = meshOffsetY - 0.08;
+      shadowMesh.position.set(shadowShiftX, shadowShiftY, -0.18);
+      shadowMesh.scale.setScalar(1.04);
+      shadowMesh.renderOrder = 2;
+      pivot.add(shadowMesh);
+
+      const haloUniforms = {
+        uTint: { value: currentTintColor },
+        uGlow: { value: 0 },
+      };
+
+      const haloMat = new THREE.ShaderMaterial({
+        uniforms: haloUniforms,
+        vertexShader: haloVertexShader,
+        fragmentShader: haloFragmentShader,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
+      });
+
+      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.position.set(0, meshOffsetY, -0.35);
+      haloMesh.renderOrder = 1;
+      pivot.add(haloMesh);
+
+      let aspectScaleVal = 1;
+      const applyLoadedTexture = (tex: THREE.Texture) => {
+        if (tex.image && tex.image.width && tex.image.height) {
+          const trueAspect = tex.image.width / tex.image.height;
+          aspectScaleVal = trueAspect / defaultAspect;
+          clothMesh.scale.x = aspectScaleVal;
+          hitMesh.scale.x = aspectScaleVal;
+          if (garmentUnits[idx]) garmentUnits[idx].aspectScale = aspectScaleVal;
+        }
+
+        clothUniforms.uMap.value = tex;
+        clothUniforms.uHasTex.value = 1;
+        shadowUniforms.uMap.value = tex;
+        shadowUniforms.uHasTex.value = 1;
+      };
+
+      const heroTexCache = (
+        (window as unknown as { __vtenHeroTextures?: Map<string, HTMLImageElement> }).__vtenHeroTextures ??= new Map()
+      );
+      const cachedImg = heroTexCache.get(product.frontImage);
+
+      if (cachedImg && cachedImg.complete && cachedImg.naturalWidth > 0) {
+        const tex = new THREE.Texture(cachedImg);
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = maxAniso;
+        tex.needsUpdate = true;
+        garmentTextures.push(tex);
+        applyLoadedTexture(tex);
+      } else {
+        textureLoader.load(product.frontImage, (tex) => {
+          if (isDisposed) {
+            if (tex.image instanceof HTMLImageElement && tex.image.naturalWidth > 0) {
+              heroTexCache.set(product.frontImage, tex.image);
+            }
+            tex.dispose();
+            return;
+          }
+
+          tex.colorSpace = THREE.NoColorSpace;
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.anisotropy = maxAniso;
+          tex.needsUpdate = true;
+          if (tex.image instanceof HTMLImageElement) {
+            heroTexCache.set(product.frontImage, tex.image);
+            tex.image.decode?.().catch(() => {});
+          }
+          garmentTextures.push(tex);
+          applyLoadedTexture(tex);
+        });
+      }
+
+      garmentUnits.push({
+        idx,
+        product,
+        restX,
+        currentX: restX,
+        currentY: baseY,
+        baseZ,
+        cableWeight,
+        shadowShiftX,
+        meshOffsetY,
+        defaultAspect,
+        aspectScale: aspectScaleVal,
+        shadowRig: {
+          offsetX: shadowShiftX,
+          offsetY: shadowShiftY,
+          scale: 1.04,
+        },
+        swingAngle: 0,
+        swingVel: 0,
+        hemLag: 0,
+        hemLagVel: 0,
+        rippleEnergy: 0,
+        rippleVel: 0,
+        pivot,
+        beadMesh,
+        clothMesh,
+        shadowMesh,
+        haloMesh,
+        hitMesh,
+        clothUniforms,
+        shadowUniforms,
+        haloUniforms,
+      });
+    });
+
+    // =========================================================================
+    // 6. INTERACTION STATE: RAYCAST HOVER, PARALLAX, INSPECT 3D CAMERA FLIGHT
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const raycastHits: THREE.Intersection[] = [];
+    const pointerNdc = new THREE.Vector2(99, 99);
+    const pointerTarget = { x: 0, y: 0 };
+    const pointerSmooth = { x: 0, y: 0 };
+
+    const camRig = {
+      x: 0,
+      y: REST_CAM_Y,
+      z: restCameraZ,
+      lookX: 0,
+      lookY: REST_LOOK_Y,
+      lookZ: 0,
+      inspectProgress: 0,
+    };
+
+    type StageMode = 'rack' | 'opening' | 'inspect' | 'closing';
+    let stageMode: StageMode = 'rack';
+    const railState = { offset: 0 };
+    let railVelocity = 0;
+    let smoothRailVel = 0;
+    let prevSmoothRailVel = 0;
+    let isDraggingRail = false;
+    let dragSampleVel = 0;
+    let dragInstantVel = 0;
+    let lastDragTime = 0;
+    let lastPointerClientX = 0;
+    let scrollTopRafId: number | null = null;
+    let hoveredIdx: number | null = null;
+    let inspectedIdx: number | null = null;
+    let selectedSize = 'L';
+    let stageTimeline: gsap.core.Timeline | null = null;
+
+    // Weighted spring-damped inspect tilt state (strictly clamped ±20deg Y, ±8deg X)
+    const inspectTiltTarget = { x: 0, y: 0 };
+    const inspectTiltSmooth = { x: 0, y: 0 };
+    const inspectTiltVel = { x: 0, y: 0 };
+    let prevPointerX = 0;
+
+    // Cable micro-tension sag bounce spring (±0.015 Y max on garment nudge)
+    let cableSagBounce = 0;
+    let cableSagVel = 0;
+
+    function setThemeHighlight(idx: number | null, boost = false) {
+      const prod = idx !== null ? products[idx] : null;
+      if (prod) {
+        targetTintColor.set(prod.theme.vaultColor);
+        if (fearWord) {
+          fearWord.style.color = prod.theme.vaultColor;
+          fearWord.style.textShadow = `0 0 28px ${prod.theme.vaultColor}75`;
+        }
+      } else {
+        targetTintColor.copy(REST_LIGHT_COLOR);
+        if (fearWord) {
+          fearWord.style.color = '#F8FAFC';
+          fearWord.style.textShadow = '0 0 28px rgba(248, 250, 252, 0.45)';
+        }
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('vten:theme-change', {
+          detail: { vaultColor: prod ? prod.theme.vaultColor : '#F8FAFC' },
+        })
+      );
+
+      gsap.to(tubeHaloMat.uniforms.uBoost, {
+        value: boost ? 1.24 : 1.0,
+        duration: 0.4,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    }
+
+    function populateInspectorDetails(idx: number) {
+      const product = products[idx];
+      if (!product) return;
+      const gsmMatch = product.specs.match(/(\d+\s*GSM)/i);
+      const gsmBadge = gsmMatch ? gsmMatch[1].toUpperCase() : '280 GSM';
+
+      if (stageEyebrow) stageEyebrow.textContent = `DROP ${String(idx + 1).padStart(2, '0')} · ${gsmBadge}`;
+      if (stageTitle) {
+        stageTitle.replaceChildren();
+        const words = product.name.split(' ');
+        const lastWord = words.pop() || '';
+        if (words.length > 0) stageTitle.appendChild(document.createTextNode(`${words.join(' ')} `));
+        const accentSpan = document.createElement('span');
+        accentSpan.textContent = lastWord;
+        accentSpan.style.color = product.theme.vaultColor;
+        stageTitle.appendChild(accentSpan);
+      }
+      if (stageDescription) stageDescription.textContent = product.description;
+      if (stageSpecs) stageSpecs.textContent = product.specs;
+      if (stagePrice) stagePrice.textContent = formatBDT(product.price);
+      if (stageCompare) stageCompare.textContent = formatBDT(product.comparePrice);
+      syncStageWishlistVisual();
+    }
+
+    function getInspectCameraPose(unit: GarmentUnit) {
+      const centerCableY = getCableYAtX(0);
+      const clothCenterY = centerCableY + unit.clothMesh.position.y;
+      const w = heroWidth;
+      const h = heroHeight;
+      if (isDesktop) {
+        // Lower centered garment (~4% on Y) so clean margin remains below ← BACK pill; scale Z cleanly for 1024–1920
+        const camZ = w < 1280 ? 4.55 : 4.25;
+        return {
+          camX: 0,
+          camY: clothCenterY + 0.16,
+          camZ,
+          lookX: 0,
+          lookY: clothCenterY + 0.16,
+          lookZ: unit.baseZ,
+        };
+      }
+      const asp = w / Math.max(h, 1);
+      const mobZ = asp < 0.5 ? 5.65 : 5.05;
+      return {
+        camX: 0,
+        camY: clothCenterY - 0.68,
+        camZ: mobZ,
+        lookX: 0,
+        lookY: clothCenterY - 0.68,
+        lookZ: unit.baseZ,
+      };
+    }
+
+    function killStageTweens() {
+      stageTimeline?.kill();
+      stageTimeline = null;
+      gsap.killTweensOf([
+        camRig,
+        railState,
+        cableMat.uniforms.uOpacity,
+        bottomEditorialEl,
+        fgVignetteEl,
+        stageStaggerEls,
+      ]);
+      garmentUnits.forEach((u) => {
+        gsap.killTweensOf([
+          u.pivot.position,
+          u.pivot.rotation,
+          u.shadowMesh.position,
+          u.shadowRig,
+          u.clothUniforms.uHover,
+          u.clothUniforms.uInspect,
+          u.clothUniforms.uDim,
+          u.clothUniforms.uOpacity,
+          u.shadowUniforms.uOpacity,
+          u.haloUniforms.uGlow,
+        ]);
+      });
+    }
+
+    function openDrop(idx: number) {
+      if (!stageInspector) return;
+      if (inspectedIdx === idx && (stageMode === 'opening' || stageMode === 'inspect')) return;
+      const targetUnit = garmentUnits[idx];
+      if (!targetUnit) return;
+
+      killStageTweens();
+      stageMode = 'opening';
+      inspectedIdx = idx;
+      hoveredIdx = null;
+      isPointerDown = false;
+      isDraggingRail = false;
+      railVelocity = 0;
+      dragSampleVel = 0;
+      dragInstantVel = 0;
+      smoothRailVel = 0;
+      prevSmoothRailVel = 0;
+      canvas!.style.cursor = isDesktop ? 'default' : 'grab';
+
+      // Shortest wrapped distance to glide clicked piece cleanly to x = 0 beneath overhead studio light
+      const currentWrappedX = wrapX(targetUnit.restX + railState.offset);
+      const targetRailOffset = railState.offset - currentWrappedX;
+
+      populateInspectorDetails(idx);
+      setThemeHighlight(idx, true);
+      getBgController()?.triggerInspectShift(1);
+
+      if (activePointerId !== null) {
+        try {
+          if (canvas!.hasPointerCapture(activePointerId)) {
+            canvas!.releasePointerCapture(activePointerId);
+          }
+        } catch {}
+        activePointerId = null;
+      }
+
+      inspectTiltTarget.x = 0;
+      inspectTiltTarget.y = 0;
+      inspectTiltSmooth.x = targetUnit.pivot.rotation.x;
+      inspectTiltSmooth.y = targetUnit.pivot.rotation.y;
+      inspectTiltVel.x = 0;
+      inspectTiltVel.y = 0;
+      targetUnit.rippleVel += 1.4;
+
+      stageInspector.setAttribute('aria-hidden', 'false');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      if (!isDesktop && navbarWrap) {
+        navbarWrap.style.opacity = '0';
+        navbarWrap.style.pointerEvents = 'none';
+      }
+
+      const targetPose = getInspectCameraPose(targetUnit);
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (stageTimeline === tl) {
+            stageMode = 'inspect';
+            stageTimeline = null;
+          }
+        },
+      });
+      stageTimeline = tl;
+
+      // 1. Glide clicked piece along shortest loop path to x = 0 while flying Three.js 3D Camera into Inspect 3D
+      tl.to(
+        railState,
+        {
+          offset: targetRailOffset,
+          duration: 0.9,
+          ease: 'power3.inOut',
+          overwrite: 'auto',
+        },
+        0
+      );
+      tl.to(
+        camRig,
+        {
+          x: targetPose.camX,
+          y: targetPose.camY,
+          z: targetPose.camZ,
+          lookX: targetPose.lookX,
+          lookY: targetPose.lookY,
+          lookZ: targetPose.lookZ,
+          inspectProgress: 1,
+          duration: 0.9,
+          ease: 'power3.inOut',
+          overwrite: 'auto',
+        },
+        0
+      );
+
+      // 2. Completely fade steel cable behind ← BACK & fade in Inspect 3D ambient backlight
+      tl.to(cableMat.uniforms.uOpacity, { value: 0, duration: 0.48, ease: 'power2.inOut', overwrite: 'auto' }, 0);
+
+      if (bottomEditorialEl) {
+        tl.to(bottomEditorialEl, { y: 24, opacity: 0, duration: 0.45, ease: 'power2.inOut', overwrite: 'auto' }, 0);
+      }
+      if (fgVignetteEl) {
+        tl.to(fgVignetteEl, { opacity: 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' }, 0);
+      }
+
+      // 3. Bring clicked garment forward + wider soft inspect shadow (0.72, 1.04x) + subtle top-down accent halo
+      tl.to(targetUnit.clothUniforms.uInspect, { value: 1, duration: 0.75, ease: 'power2.out', overwrite: 'auto' }, 0);
+      tl.to(targetUnit.clothUniforms.uOpacity, { value: 1, duration: 0.4, ease: 'power2.out', overwrite: 'auto' }, 0);
+      tl.to(targetUnit.clothUniforms.uHover, { value: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' }, 0);
+      tl.to(targetUnit.clothUniforms.uDim, { value: 1, duration: 0.4, ease: 'power2.out', overwrite: 'auto' }, 0);
+      tl.to(targetUnit.haloUniforms.uGlow, { value: 0.14, duration: 0.75, ease: 'power2.out', overwrite: 'auto' }, 0.06);
+      tl.to(targetUnit.pivot.position, { z: targetUnit.baseZ + 0.34, duration: 0.9, ease: 'power3.inOut', overwrite: 'auto' }, 0);
+      tl.to(targetUnit.shadowUniforms.uOpacity, { value: INSPECT_SHADOW_OPACITY, duration: 0.75, ease: 'power2.out', overwrite: 'auto' }, 0);
+      tl.to(
+        targetUnit.shadowRig,
+        { offsetX: 0, offsetY: targetUnit.meshOffsetY - 0.1, scale: 1.07, duration: 0.85, ease: 'power2.out', overwrite: 'auto' },
+        0
+      );
+      tl.to(targetUnit.shadowMesh.position, { z: -0.22, duration: 0.85, ease: 'power2.out', overwrite: 'auto' }, 0);
+
+      garmentUnits.forEach((u, i) => {
+        if (i === idx) return;
+        tl.to(u.pivot.position, { z: u.baseZ - 1.45, duration: 0.85, ease: 'power3.inOut', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uOpacity, { value: 0, duration: 0.5, ease: 'power2.inOut', overwrite: 'auto' }, 0);
+        tl.to(u.shadowUniforms.uOpacity, { value: 0, duration: 0.45, ease: 'power2.inOut', overwrite: 'auto' }, 0);
+        tl.to(u.haloUniforms.uGlow, { value: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uHover, { value: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uInspect, { value: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' }, 0);
+      });
+
+      // 4. Stagger borderless HTML editorial specs onto the dark 3D backdrop
+      tl.fromTo(
+        stageStaggerEls,
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out', overwrite: 'auto' },
+        0.35
+      );
+    }
+
+    function closeDrop() {
+      if (!stageInspector || stageMode === 'rack' || stageMode === 'closing') return;
+
+      killStageTweens();
+      stageMode = 'closing';
+      hoveredIdx = null;
+      isPointerDown = false;
+      isDraggingRail = false;
+      activePointerId = null;
+      dragSampleVel = 0;
+      dragInstantVel = 0;
+      inspectTiltTarget.x = 0;
+      inspectTiltTarget.y = 0;
+      setThemeHighlight(null, false);
+      getBgController()?.triggerInspectShift(-1);
+
+      if (navbarWrap) {
+        navbarWrap.style.opacity = '';
+        navbarWrap.style.pointerEvents = '';
+      }
+      if (fgVignetteEl) {
+        fgVignetteEl.style.opacity = '1';
+      }
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          inspectedIdx = null;
+          stageMode = 'rack';
+          stageTimeline = null;
+          stageInspector.setAttribute('aria-hidden', 'true');
+          (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+          canvas!.style.cursor = 'grab';
+          if (isDesktop && isPointerOverCanvas && !isOverlayOpen()) {
+            evaluateRackHover(0);
+          }
+        },
+      });
+      stageTimeline = tl;
+
+      tl.to(stageStaggerEls, { y: 12, opacity: 0, duration: 0.25, ease: 'power2.in', overwrite: 'auto' }, 0);
+
+      tl.to(
+        camRig,
+        {
+          x: 0,
+          y: REST_CAM_Y,
+          z: restCameraZ,
+          lookX: 0,
+          lookY: REST_LOOK_Y,
+          lookZ: 0,
+          inspectProgress: 0,
+          duration: 0.75,
+          ease: 'power3.inOut',
+          overwrite: 'auto',
+        },
+        0
+      );
+
+      tl.to(cableMat.uniforms.uOpacity, { value: 1, duration: 0.65, ease: 'power2.out', overwrite: 'auto' }, 0.1);
+
+      if (bottomEditorialEl) {
+        tl.to(bottomEditorialEl, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out', overwrite: 'auto' }, 0.25);
+      }
+      if (fgVignetteEl) {
+        tl.to(fgVignetteEl, { opacity: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' }, 0.15);
+      }
+
+      garmentUnits.forEach((u) => {
+        tl.to(u.pivot.position, { z: u.baseZ, duration: 0.75, ease: 'power3.inOut', overwrite: 'auto' }, 0);
+        tl.to(u.pivot.rotation, { y: 0, duration: 0.65, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uInspect, { value: 0, duration: 0.55, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uHover, { value: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uDim, { value: 1, duration: 0.55, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.clothUniforms.uOpacity, { value: 1, duration: 0.6, ease: 'power2.out', overwrite: 'auto' }, 0.08);
+        tl.to(u.shadowUniforms.uOpacity, { value: REST_SHADOW_OPACITY, duration: 0.6, ease: 'power2.out', overwrite: 'auto' }, 0.08);
+        tl.to(
+          u.shadowRig,
+          { offsetX: u.shadowShiftX, offsetY: u.meshOffsetY - 0.08, scale: 1.04, duration: 0.65, ease: 'power2.out', overwrite: 'auto' },
+          0
+        );
+        tl.to(u.shadowMesh.position, { z: -0.18, duration: 0.65, ease: 'power2.out', overwrite: 'auto' }, 0);
+        tl.to(u.haloUniforms.uGlow, { value: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' }, 0);
+      });
+    }
+
+    // =========================================================================
+    // 7. POINTER RAYCASTING, PARALLAX, MOBILE SWIPE & TOUCH INSPECT TILT
+    // =========================================================================
+    let isPointerDown = false;
+    let activePointerId: number | null = null;
+    let isPointerOverCanvas = false;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let dragStartTiltY = 0;
+    let movedDragDist = 0;
+
+    function refreshCanvasRect() {
+      canvasRect = canvas!.getBoundingClientRect();
+    }
+
+    function isOverlayOpen(): boolean {
+      const overlayIds = ['cart-drawer', 'wishlist-drawer', 'size-chart-modal', 'checkout-modal'];
+      for (let i = 0; i < overlayIds.length; i++) {
+        const el = document.getElementById(overlayIds[i]);
+        if (el && el.getAttribute('aria-hidden') === 'false') return true;
+      }
+      return Boolean(document.querySelector('[data-cart-drawer][aria-hidden="false"]'));
+    }
+
+    function getWorldUnitsPerPixel(): number {
+      const halfH = camRig.z * Math.tan(THREE.MathUtils.degToRad(21));
+      return (2 * halfH) / Math.max(heroHeight, 1);
+    }
+
+    function updateRaycaster(clientX: number, clientY: number) {
+      if (canvasRect.width <= 0 || canvasRect.height <= 0) {
+        refreshCanvasRect();
+      }
+      pointerNdc.x = ((clientX - canvasRect.left) / Math.max(canvasRect.width, 1)) * 2 - 1;
+      pointerNdc.y = -((clientY - canvasRect.top) / Math.max(canvasRect.height, 1)) * 2 + 1;
+
+      pointerTarget.x = THREE.MathUtils.clamp(pointerNdc.x, -1, 1);
+      pointerTarget.y = THREE.MathUtils.clamp(pointerNdc.y, -1, 1);
+    }
+
+    function applyHoverState(newIdx: number | null, uv?: THREE.Vector2, impulseX = 0) {
+      if (stageMode !== 'rack' || (isDraggingRail && newIdx !== null)) return;
+
+      if (newIdx !== hoveredIdx) {
+        hoveredIdx = newIdx;
+        canvas!.style.cursor = isDraggingRail ? 'grabbing' : newIdx !== null ? 'pointer' : 'grab';
+
+        if (newIdx !== null) {
+          const hoveredUnit = garmentUnits[newIdx];
+          getBgController()?.nudgeHover(hoveredUnit && hoveredUnit.currentX >= 0 ? 1 : -1);
+          setThemeHighlight(newIdx, true);
+          garmentUnits.forEach((u, i) => {
+            const isMatch = i === newIdx;
+            if (isMatch) {
+              u.swingVel += THREE.MathUtils.clamp(impulseX * 0.85, -0.45, 0.45);
+              u.rippleVel += 1.65;
+              cableSagVel -= 0.14;
+            }
+            gsap.to(u.clothUniforms.uHover, { value: isMatch ? 1 : 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.haloUniforms.uGlow, { value: isMatch ? 0.08 : 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.clothUniforms.uDim, { value: isMatch ? 1 : 0.65, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.shadowUniforms.uOpacity, {
+              value: isMatch ? 0.42 : REST_SHADOW_OPACITY * 0.75,
+              duration: 0.38,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+            gsap.to(u.shadowRig, {
+              offsetX: isMatch ? u.shadowShiftX * 1.15 : u.shadowShiftX,
+              offsetY: isMatch ? u.meshOffsetY - 0.1 : u.meshOffsetY - 0.08,
+              scale: isMatch ? 1.06 : 1.04,
+              duration: 0.42,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+            gsap.to(u.shadowMesh.position, { z: isMatch ? -0.2 : -0.18, duration: 0.42, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.pivot.position, {
+              z: isMatch ? u.baseZ + 0.38 : u.baseZ,
+              duration: 0.42,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+            gsap.to(u.pivot.rotation, {
+              y: isMatch ? -u.currentX * 0.045 : 0,
+              duration: 0.45,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+          });
+        } else {
+          setThemeHighlight(null, false);
+          garmentUnits.forEach((u) => {
+            gsap.to(u.clothUniforms.uHover, { value: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.haloUniforms.uGlow, { value: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.clothUniforms.uDim, { value: 1, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.shadowUniforms.uOpacity, { value: REST_SHADOW_OPACITY, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.shadowRig, {
+              offsetX: u.shadowShiftX,
+              offsetY: u.meshOffsetY - 0.08,
+              scale: 1.04,
+              duration: 0.45,
+              ease: 'power2.out',
+              overwrite: 'auto',
+            });
+            gsap.to(u.shadowMesh.position, { z: -0.18, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.pivot.position, { z: u.baseZ, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(u.pivot.rotation, { y: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+          });
+        }
+      }
+
+      if (newIdx !== null && garmentUnits[newIdx]) {
+        if (uv) garmentUnits[newIdx].clothUniforms.uHoverUv.value.copy(uv);
+        if (Math.abs(impulseX) > 0.01) {
+          garmentUnits[newIdx].swingVel += THREE.MathUtils.clamp(impulseX * 0.14, -0.18, 0.18);
+          garmentUnits[newIdx].rippleVel += Math.min(0.45, Math.abs(impulseX) * 0.25);
+        }
+      }
+    }
+
+    function evaluateRackHover(cursorVelX = 0) {
+      if (stageMode !== 'rack' || !isDesktop || isDraggingRail || isPointerDown || !isPointerOverCanvas || isOverlayOpen()) {
+        if (hoveredIdx !== null && stageMode === 'rack') applyHoverState(null);
+        return;
+      }
+      raycastHits.length = 0;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false, raycastHits);
+      if (hits.length > 0) {
+        const hit = hits[0];
+        const idx = hit.object.userData.dropIdx as number;
+        applyHoverState(idx, hit.uv, cursorVelX);
+      } else {
+        applyHoverState(null);
+      }
+    }
+
+    function resetPointerDrag() {
+      if (activePointerId !== null) {
+        try {
+          if (canvas!.hasPointerCapture(activePointerId)) {
+            canvas!.releasePointerCapture(activePointerId);
+          }
+        } catch {}
+        activePointerId = null;
+      }
+      isPointerDown = false;
+      isDraggingRail = false;
+      dragSampleVel = 0;
+      dragInstantVel = 0;
+      if (stageMode === 'rack') {
+        canvas!.style.cursor = 'grab';
+      } else if (stageMode === 'inspect') {
+        canvas!.style.cursor = isDesktop ? 'default' : 'grab';
+      }
+    }
+
+    const onCanvasPointerEnter = (e: PointerEvent) => {
+      refreshCanvasRect();
+      isPointerOverCanvas = e.pointerType === 'mouse';
+    };
+
+    const onCanvasPointerLeave = () => {
+      isPointerOverCanvas = false;
+      if (stageMode === 'rack' && !isDraggingRail) {
+        applyHoverState(null);
+      }
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      refreshCanvasRect();
+      isPointerOverCanvas = e.pointerType === 'mouse';
+      isPointerDown = true;
+      activePointerId = e.pointerId;
+      try {
+        canvas!.setPointerCapture(e.pointerId);
+      } catch {}
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      lastPointerClientX = e.clientX;
+      lastDragTime = performance.now();
+      dragStartTiltY = inspectTiltTarget.y;
+      movedDragDist = 0;
+      dragSampleVel = 0;
+      dragInstantVel = 0;
+      if (stageMode === 'rack') {
+        railVelocity = 0;
+      }
+      updateRaycaster(e.clientX, e.clientY);
+      prevPointerX = pointerTarget.x;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      // Self-heal if mouse button was released outside browser or during OS focus switch
+      if (isPointerDown && e.pointerType === 'mouse' && e.buttons === 0 && e.pointerId === activePointerId) {
+        resetPointerDrag();
+      }
+
+      const prevX = prevPointerX;
+      updateRaycaster(e.clientX, e.clientY);
+      const cursorVelX = (pointerTarget.x - prevX) * 28;
+      prevPointerX = pointerTarget.x;
+
+      if (e.pointerType === 'mouse') {
+        const insideRect =
+          e.clientX >= canvasRect.left &&
+          e.clientX <= canvasRect.right &&
+          e.clientY >= canvasRect.top &&
+          e.clientY <= canvasRect.bottom;
+        const onCanvasDirectly = e.target === canvas && insideRect && !isOverlayOpen();
+        isPointerOverCanvas = onCanvasDirectly;
+      }
+
+      if (isPointerDown && (activePointerId === null || e.pointerId === activePointerId)) {
+        const dx = e.clientX - pointerStartX;
+        const dy = e.clientY - pointerStartY;
+        movedDragDist = Math.max(movedDragDist, Math.hypot(dx, dy));
+
+        if ((stageMode === 'opening' || stageMode === 'inspect') && !isDesktop) {
+          const maxY = THREE.MathUtils.degToRad(20);
+          inspectTiltTarget.y = THREE.MathUtils.clamp(dragStartTiltY + (dx / 150) * maxY, -maxY, maxY);
+          return;
+        }
+
+        if (stageMode === 'rack') {
+          const now = performance.now();
+          const stepPx = e.clientX - lastPointerClientX;
+          lastPointerClientX = e.clientX;
+          const dtMove = Math.max(0.004, Math.min((now - lastDragTime) / 1000, 0.05));
+          lastDragTime = now;
+
+          const worldDelta = stepPx * getWorldUnitsPerPixel();
+          railState.offset += worldDelta;
+
+          const instVel = THREE.MathUtils.clamp(worldDelta / dtMove, -22, 22);
+          dragInstantVel = instVel;
+          dragSampleVel = THREE.MathUtils.lerp(dragSampleVel, instVel, 0.42);
+
+          if (movedDragDist > 6 && !isDraggingRail) {
+            if (hoveredIdx !== null) applyHoverState(null);
+            isDraggingRail = true;
+            canvas!.style.cursor = 'grabbing';
+          }
+          return;
+        }
+      }
+
+      if ((stageMode === 'opening' || stageMode === 'inspect') && inspectedIdx !== null && isDesktop) {
+        const maxY = THREE.MathUtils.degToRad(20);
+        const maxX = THREE.MathUtils.degToRad(8);
+        inspectTiltTarget.y = pointerTarget.x * maxY;
+        inspectTiltTarget.x = -pointerTarget.y * maxX;
+        return;
+      }
+
+      if (stageMode === 'rack' && isDesktop && !isDraggingRail) {
+        if (isPointerOverCanvas) {
+          evaluateRackHover(cursorVelX);
+        } else if (hoveredIdx !== null) {
+          applyHoverState(null);
+        }
+      }
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      const wasDraggingRail = isDraggingRail;
+      const clickDist = movedDragDist;
+
+      if (stageMode === 'rack' && wasDraggingRail) {
+        const idleMs = performance.now() - lastDragTime;
+        const releaseDecay = idleMs > 90 ? 0 : Math.exp(-idleMs * 0.018);
+        railVelocity = THREE.MathUtils.clamp(dragSampleVel * releaseDecay, -22, 22);
+      }
+
+      resetPointerDrag();
+
+      // Click vs. Drag Threshold (<= 6px activates Inspect 3D; > 6px suppresses click)
+      if (clickDist <= 6) {
+        const targetEl = e.target as HTMLElement | null;
+        if (
+          targetEl?.closest(
+            '[data-stage-interactive], [data-floating-actions], header, [data-cart-drawer], [data-wishlist-drawer], [data-size-modal], [data-checkout-modal]'
+          )
+        ) {
+          return;
+        }
+
+        updateRaycaster(e.clientX, e.clientY);
+        raycastHits.length = 0;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false, raycastHits);
+
+        if (stageMode === 'rack' || stageMode === 'closing') {
+          if (hits.length > 0) {
+            const idx = hits[0].object.userData.dropIdx as number;
+            openDrop(idx);
+          }
+        } else if (stageMode === 'inspect' || stageMode === 'opening') {
+          const hitSelf = hits.some((h) => h.object.userData.dropIdx === inspectedIdx);
+          if (!hitSelf) {
+            closeDrop();
+          }
+        }
+      } else if (stageMode === 'rack' && isDesktop) {
+        updateRaycaster(e.clientX, e.clientY);
+        isPointerOverCanvas = e.target === canvas && !isOverlayOpen();
+        evaluateRackHover(0);
+      }
+    };
+
+    const onPointerCancel = (e: PointerEvent) => {
+      if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      resetPointerDrag();
+      isPointerOverCanvas = false;
+      if (stageMode === 'rack') applyHoverState(null);
+    };
+
+    const onWindowBlur = () => {
+      resetPointerDrag();
+      isPointerOverCanvas = false;
+      pointerTarget.x = 0;
+      pointerTarget.y = 0;
+      if (stageMode === 'rack') applyHoverState(null);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (stageMode !== 'rack') return;
+      const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (Math.abs(delta) < 0.01) return;
+      railVelocity = THREE.MathUtils.clamp(railVelocity - delta * 0.014, -22, 22);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && inspectedIdx !== null) {
+        const cartOpen = document.querySelector('[data-cart-drawer]')?.getAttribute('aria-hidden') === 'false';
+        const wishOpen = document.querySelector('[data-wishlist-drawer]')?.getAttribute('aria-hidden') === 'false';
+        const sizeOpen = document.querySelector('[data-size-modal]')?.getAttribute('aria-hidden') === 'false';
+        const checkoutOpen = document.getElementById('checkout-modal')?.getAttribute('aria-hidden') === 'false';
+        if (!cartOpen && !wishOpen && !sizeOpen && !checkoutOpen) closeDrop();
+      }
+    };
+
+    const onOpenDropEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ index?: number; id?: string }>).detail;
+      if (!detail) return;
+      let targetIdx = typeof detail.index === 'number' ? detail.index : -1;
+      if (targetIdx < 0 && detail.id) {
+        targetIdx = products.findIndex((p) => p.id === detail.id);
+      }
+      if (targetIdx < 0 || targetIdx >= products.length) return;
+
+      const triggerOpen = () => openDrop(targetIdx);
+
+      if (window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const started = performance.now();
+        const waitTop = () => {
+          scrollTopRafId = null;
+          if (isDisposed) return;
+          if (window.scrollY <= 6 || performance.now() - started > 520) {
+            window.scrollTo(0, 0);
+            triggerOpen();
+          } else {
+            scrollTopRafId = window.requestAnimationFrame(waitTop);
+          }
+        };
+        scrollTopRafId = window.requestAnimationFrame(waitTop);
+      } else {
+        triggerOpen();
+      }
+    };
+
+    const onWishlistUpdated = (ev: Event) => {
+      const ids = (ev as CustomEvent<{ ids?: string[] }>).detail?.ids;
+      syncStageWishlistVisual(ids);
+    };
+
+    canvas.addEventListener('pointerenter', onCanvasPointerEnter, { passive: true, signal });
+    canvas.addEventListener('pointerleave', onCanvasPointerLeave, { passive: true, signal });
+    canvas.addEventListener('pointerdown', onPointerDown, { passive: true, signal });
+    canvas.addEventListener('wheel', onWheel, { passive: true, signal });
+    window.addEventListener('pointermove', onPointerMove, { passive: true, signal });
+    window.addEventListener('pointerup', onPointerUp, { passive: true, signal });
+    window.addEventListener('pointercancel', onPointerCancel, { passive: true, signal });
+    window.addEventListener('blur', onWindowBlur, { signal });
+    window.addEventListener('scroll', refreshCanvasRect, { passive: true, signal });
+    document.addEventListener('keydown', onKeyDown, { signal });
+    window.addEventListener('vten:open-drop', onOpenDropEvent, { signal });
+    window.addEventListener('vten:wishlist-updated', onWishlistUpdated, { signal });
+
+    // Size selection
+    sizeBtns.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const size = btn.dataset.stageSize;
+          if (!size) return;
+          selectedSize = size;
+          sizeBtns.forEach((other) => {
+            const isMatch = other.dataset.stageSize === size;
+            other.setAttribute('aria-checked', String(isMatch));
+            other.classList.toggle('bg-white', isMatch);
+            other.classList.toggle('text-black', isMatch);
+            other.classList.toggle('border-white', isMatch);
+            other.classList.toggle('font-semibold', isMatch);
+            other.classList.toggle('bg-white/[0.03]', !isMatch);
+            other.classList.toggle('text-zinc-200', !isMatch);
+            other.classList.toggle('border-white/20', !isMatch);
+            other.classList.toggle('font-medium', !isMatch);
+          });
+        },
+        { signal }
+      );
+    });
+
+    sizeChartBtn?.addEventListener(
+      'click',
+      () => {
+        window.dispatchEvent(new CustomEvent('vten:open-size-chart'));
+      },
+      { signal }
+    );
+
+    addToCartBtn?.addEventListener(
+      'click',
+      () => {
+        if (inspectedIdx === null) return;
+        const product = products[inspectedIdx];
+        if (!product) return;
+        window.dispatchEvent(
+          new CustomEvent('vten:add-to-cart', {
+            detail: { id: product.id, size: selectedSize },
+          })
+        );
+      },
+      { signal }
+    );
+
+    wishlistBtn?.addEventListener(
+      'click',
+      () => {
+        if (inspectedIdx === null) return;
+        const product = products[inspectedIdx];
+        if (!product) return;
+        window.dispatchEvent(
+          new CustomEvent('vten:toggle-wishlist', {
+            detail: { id: product.id },
+          })
+        );
+      },
+      { signal }
+    );
+
+    inspectBackBtn?.addEventListener(
+      'click',
+      () => {
+        closeDrop();
+      },
+      { signal }
+    );
+
+    // =========================================================================
+    // 8. RESPONSIVE RESIZE, INTERSECTION PAUSE, CLAMPED CLOCK & LIFECYCLE
+    // =========================================================================
+    function handleResize() {
+      const w = hero!.clientWidth || window.innerWidth;
+      const h = hero!.clientHeight || window.innerHeight;
+      heroWidth = w;
+      heroHeight = h;
+      canvasRect = canvas!.getBoundingClientRect();
+      isDesktop = w >= 1024;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / Math.max(h, 1);
+      camera.updateProjectionMatrix();
+
+      restCameraZ = getRestCameraZ(w, h);
+      if (stageMode === 'rack') {
+        camRig.z = restCameraZ;
+      } else if (stageMode === 'inspect' && inspectedIdx !== null && garmentUnits[inspectedIdx]) {
+        const pose = getInspectCameraPose(garmentUnits[inspectedIdx]);
+        camRig.x = pose.camX;
+        camRig.y = pose.camY;
+        camRig.z = pose.camZ;
+        camRig.lookX = pose.lookX;
+        camRig.lookY = pose.lookY;
+        if (navbarWrap) {
+          navbarWrap.style.opacity = isDesktop ? '' : '0';
+          navbarWrap.style.pointerEvents = isDesktop ? '' : 'none';
+        }
+      }
+    }
+
+    let resizeTimer: number | null = null;
+    const onResize = () => {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        handleResize();
+      }, 150);
+    };
+    window.addEventListener('resize', onResize, { passive: true, signal });
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clock = new THREE.Clock(false);
+    let isHeroVisible = true;
+    let isModalPaused = false;
+    let rafId: number | null = null;
+    let isDisposed = false;
+    let elapsedSec = 0;
+
+    function startLoop() {
+      if (isDisposed || rafId !== null || document.hidden || !isHeroVisible || isModalPaused) return;
+      clock.start();
+      clock.getDelta(); // Flush hidden/paused interval so physics never spikes
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      clock.stop();
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = entries[0]?.isIntersecting ?? true;
+        if (isHeroVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(hero);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        resetPointerDrag();
+        isPointerOverCanvas = false;
+        if (stageMode === 'rack') applyHoverState(null);
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange, { signal });
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      stopLoop();
+    };
+    const onBgPause = () => {
+      isModalPaused = true;
+      stopLoop();
+    };
+    const onBgResume = () => {
+      isModalPaused = false;
+      startLoop();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, { signal });
+    window.addEventListener('vten:bg-pause', onBgPause, { signal });
+    window.addEventListener('vten:bg-resume', onBgResume, { signal });
+
+    function cleanupHeroStage() {
+      if (isDisposed) return;
+      isDisposed = true;
+      hero!.dataset.heroInit = '0';
+      stopLoop();
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
+      if (scrollTopRafId !== null) {
+        window.cancelAnimationFrame(scrollTopRafId);
+        scrollTopRafId = null;
+      }
+      resetPointerDrag();
+      observer.disconnect();
+      killStageTweens();
+      ac.abort();
+
+      if (navbarWrap) {
+        navbarWrap.style.opacity = '';
+        navbarWrap.style.pointerEvents = '';
+      }
+      if (fgVignetteEl) {
+        fgVignetteEl.style.opacity = '1';
+      }
+
+      getBgController()?.setSlideVelocity(0);
+      getBgController()?.setColor('#F8FAFC');
+
+      stageInspector?.setAttribute('aria-hidden', 'true');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      scene.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mesh = obj as THREE.Mesh;
+          mesh.geometry?.dispose();
+          const mat = mesh.material;
+          if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+          else mat?.dispose();
+        }
+      });
+      garmentTextures.forEach((t) => t.dispose());
+      cableBraidTex?.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    }
+
+    cleanupHeroStageGlobal = cleanupHeroStage;
+    window.addEventListener('pagehide', cleanupHeroStage, { signal });
+
+    function renderFrame() {
+      if (isDisposed) return;
+      // Strict delta clamping prevents physics explosion after frame drops or tab switches
+      const dt = Math.max(0.0001, Math.min(clock.getDelta(), 0.033));
+
+      if (!prefersReducedMotion) {
+        elapsedSec += dt;
+      }
+
+      // 1. Smooth overhead light color transition + zero-allocation 28% accent studio spill onto garments
+      currentTintColor.lerp(targetTintColor, 1 - Math.exp(-5.0 * dt));
+      garmentLightColor.copy(REST_LIGHT_COLOR).lerp(currentTintColor, 0.28);
+
+      // 2. Infinite loop inertial free-glide & frame-rate-independent exponential damping
+      if (stageMode === 'rack' && !isDraggingRail) {
+        if (Math.abs(railVelocity) > 0.0005) {
+          railState.offset += railVelocity * dt;
+          railVelocity *= Math.exp(-2.45 * dt);
+          if (Math.abs(railVelocity) < 0.0005) {
+            railVelocity = 0;
+          }
+        }
+      }
+
+      const rawVel = stageMode === 'rack' ? (isDraggingRail ? dragInstantVel : railVelocity) : 0;
+      prevSmoothRailVel = smoothRailVel;
+      smoothRailVel += (rawVel - smoothRailVel) * (1 - Math.exp(-16.0 * dt));
+      const railAccel = THREE.MathUtils.clamp((smoothRailVel - prevSmoothRailVel) / dt, -45, 45);
+      getBgController()?.setSlideVelocity(stageMode === 'rack' ? smoothRailVel : 0);
+
+      // 3. Ease mouse parallax
+      const damp = 1 - Math.exp(-7.5 * dt);
+      pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * damp;
+      pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * damp;
+
+      const restParallaxWeight = (1 - camRig.inspectProgress) * (isDesktop ? 1 : 0.25);
+      const px = pointerSmooth.x * 0.42 * restParallaxWeight;
+      const py = pointerSmooth.y * 0.18 * restParallaxWeight;
+
+      camera.position.set(camRig.x + px, camRig.y + py, camRig.z);
+      camera.lookAt(camRig.lookX, camRig.lookY, camRig.lookZ);
+
+      // 4. Spring-damped weight physics + pendulum drag swing + real inspect tilt
+      if (!prefersReducedMotion) {
+        const tiltK = 28.0;
+        const tiltC = 7.6;
+        inspectTiltVel.y += ((inspectTiltTarget.y - inspectTiltSmooth.y) * tiltK - inspectTiltVel.y * tiltC) * dt;
+        inspectTiltVel.x += ((inspectTiltTarget.x - inspectTiltSmooth.x) * tiltK - inspectTiltVel.x * tiltC) * dt;
+        inspectTiltSmooth.y += inspectTiltVel.y * dt;
+        inspectTiltSmooth.x += inspectTiltVel.x * dt;
+      } else {
+        inspectTiltSmooth.x = inspectTiltTarget.x;
+        inspectTiltSmooth.y = inspectTiltTarget.y;
+      }
+
+      const lagK = 26.0;
+      const lagC = 5.4;
+      const rippleK = 22.0;
+      const rippleC = 4.8;
+
+      if (!prefersReducedMotion) {
+        cableSagVel += (-cableSagBounce * 46.0 - cableSagVel * 6.2 - Math.abs(railAccel) * 0.0012) * dt;
+        cableSagBounce = THREE.MathUtils.clamp(cableSagBounce + cableSagVel * dt, -0.015, 0.015);
+      } else {
+        cableSagBounce = 0;
+      }
+      cableMat.uniforms.uSagBounce.value = cableSagBounce;
+
+      const hookXsArr = cableMat.uniforms.uHookXs.value as number[];
+
+      for (let i = 0; i < garmentUnits.length; i++) {
+        const u = garmentUnits[i];
+        // Wrap garment seamlessly along infinite loop & anchor hanger to braided catenary wire
+        const curX = wrapX(u.restX + railState.offset);
+        const tCable = getCableTAtX(curX);
+        const curY = getCableYAtX(curX);
+        const cableWeight = 4 * tCable * (1 - tCable);
+        const bounceOffset = cableSagBounce * cableWeight;
+
+        u.currentX = curX;
+        u.currentY = curY;
+        u.cableWeight = cableWeight;
+        u.shadowShiftX = curX * 0.045;
+
+        u.pivot.position.x = curX;
+        u.pivot.position.y = curY + CABLE_RADIUS + bounceOffset;
+        u.beadMesh.position.set(curX, curY + bounceOffset, 0);
+        u.beadMesh.quaternion.setFromUnitVectors(Y_UP, getCableTangentAt(tCable));
+        u.hitMesh.position.set(curX, curY + u.meshOffsetY, u.pivot.position.z + 0.06);
+        u.clothUniforms.uCenterOffset.value = curX;
+        // Realistic Gaussian center-to-side overhead light falloff (1.0 at center -> ~0.84 mid-side -> ~0.50 outer edges)
+        const falloff = Math.exp(-0.0428 * curX * curX);
+        u.clothUniforms.uBaseExposure.value = falloff;
+        u.clothUniforms.uInspectMix.value = camRig.inspectProgress;
+        u.shadowUniforms.uCenterFalloff.value = inspectedIdx === i ? 1.0 : falloff;
+        hookXsArr[i] = curX;
+
+        if (stageMode === 'rack' && hoveredIdx === null) {
+          u.shadowRig.offsetX += (u.shadowShiftX - u.shadowRig.offsetX) * (1 - Math.exp(-12.0 * dt));
+        }
+
+        const isPieceAnimating =
+          !prefersReducedMotion &&
+          (Math.abs(railVelocity) >= 0.0005 ||
+            Math.abs(smoothRailVel) >= 0.0005 ||
+            Math.abs(u.swingVel) >= 0.0005 ||
+            Math.abs(u.rippleVel) >= 0.0005 ||
+            u.rippleEnergy >= 0.001 ||
+            u.clothUniforms.uHover.value >= 0.001 ||
+            inspectedIdx === i);
+
+        u.clothUniforms.uClothActive.value = isPieceAnimating ? 1 : 0;
+
+        if (isPieceAnimating) {
+          u.clothUniforms.uTime.value = elapsedSec;
+          u.clothUniforms.uRailVel.value = inspectedIdx === i ? 0 : smoothRailVel;
+
+          // Per-garment damped spring pendulum with organic phase/frequency variance
+          const pieceFreq = 18.5 + (u.idx % 3) * 1.4;
+          const pieceDamp = 3.6 + (u.idx % 2) * 0.35;
+          const ambientSwing = Math.sin(elapsedSec * 0.85 + u.idx * 1.4) * 0.009;
+          const dragTorque =
+            inspectedIdx === i ? 0 : -railAccel * 0.011 - smoothRailVel * 0.014;
+          const springForce = (ambientSwing - u.swingAngle) * pieceFreq - u.swingVel * pieceDamp + dragTorque;
+          u.swingVel += springForce * dt;
+          u.swingAngle = THREE.MathUtils.clamp(u.swingAngle + u.swingVel * dt, -0.18, 0.18);
+
+          const lagTarget =
+            inspectedIdx === i
+              ? -inspectTiltVel.y * 0.045
+              : THREE.MathUtils.clamp(-u.swingVel * 0.11 - smoothRailVel * 0.008, -0.10, 0.10);
+          u.hemLagVel += ((lagTarget - u.hemLag) * lagK - u.hemLagVel * lagC) * dt;
+          u.hemLag = THREE.MathUtils.clamp(u.hemLag + u.hemLagVel * dt, -0.10, 0.10);
+
+          const speedEnergy = Math.min(0.6, Math.abs(smoothRailVel) * 0.05);
+          u.rippleVel += ((speedEnergy - u.rippleEnergy) * rippleK - u.rippleVel * rippleC) * dt;
+          u.rippleEnergy = THREE.MathUtils.clamp(u.rippleEnergy + u.rippleVel * dt, 0, 1.4);
+
+          u.clothUniforms.uSwing.value = u.swingAngle;
+          u.clothUniforms.uHemLag.value = u.hemLag;
+          u.clothUniforms.uRippleBoost.value = u.rippleEnergy;
+        }
+
+        if (inspectedIdx === i) {
+          u.pivot.rotation.y = inspectTiltSmooth.y;
+          u.pivot.rotation.x = inspectTiltSmooth.x;
+          u.pivot.rotation.z = u.swingAngle * 0.25;
+          u.shadowMesh.position.x = u.shadowRig.offsetX - u.swingAngle * 0.16 - inspectTiltSmooth.y * 0.16;
+          u.shadowMesh.position.y = u.shadowRig.offsetY + inspectTiltSmooth.x * 0.12;
+        } else if (inspectedIdx !== null) {
+          u.pivot.rotation.x *= 0.85;
+          u.pivot.rotation.y *= 0.85;
+          u.pivot.rotation.z = u.swingAngle;
+          u.shadowMesh.position.x = u.shadowRig.offsetX - u.swingAngle * 0.18;
+          u.shadowMesh.position.y = u.shadowRig.offsetY;
+        } else {
+          u.pivot.rotation.z = u.swingAngle;
+          u.shadowMesh.position.x = u.shadowRig.offsetX - u.swingAngle * 0.18 + u.hemLag * 0.15;
+          u.shadowMesh.position.y = u.shadowRig.offsetY;
+        }
+        u.shadowMesh.scale.set(u.aspectScale * u.shadowRig.scale, u.shadowRig.scale, 1);
+      }
+
+      renderer.render(scene, camera);
+      if (stageMode === 'rack' && isDesktop && !isDraggingRail && !isPointerDown && isPointerOverCanvas && Math.abs(railVelocity) > 0.05) {
+        evaluateRackHover(0);
+      }
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+
+    // Start clock & render loop cleanly
+    clock.start();
+    clock.getDelta();
+    renderFrame();
+  }
+
+  document.addEventListener('astro:page-load', initHeroStage);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupHeroStageGlobal?.();
+    cleanupHeroStageGlobal = null;
+  });
+</script>

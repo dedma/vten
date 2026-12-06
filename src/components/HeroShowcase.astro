@@ -1,0 +1,1021 @@
+---
+import Navbar from './Navbar.astro';
+import GothicLiquidBg from './GothicLiquidBg.astro';
+import products from '../data/products.json';
+
+const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+const defaultSize = 'L';
+const railAnchors = [0.125, 0.31, 0.5, 0.69, 0.875];
+const hookSaddlePcts = [7.21, 8.92, 4.17, 5.88, 4.19];
+
+// Distance-based dark-room exposure + directional cast shadow away from center overhead light
+const restGarmentFilters = [
+  'contrast(1.06) brightness(0.74) drop-shadow(-4px 10px 10px rgba(0,0,0,0.92)) drop-shadow(-18px 34px 36px rgba(0,0,0,0.88))',
+  'contrast(1.06) brightness(0.84) drop-shadow(-3px 10px 10px rgba(0,0,0,0.92)) drop-shadow(-11px 30px 32px rgba(0,0,0,0.86))',
+  'contrast(1.06) brightness(0.95) drop-shadow(0px 10px 10px rgba(0,0,0,0.94)) drop-shadow(0px 32px 34px rgba(0,0,0,0.88))',
+  'contrast(1.06) brightness(0.84) drop-shadow(3px 10px 10px rgba(0,0,0,0.92)) drop-shadow(11px 30px 32px rgba(0,0,0,0.86))',
+  'contrast(1.06) brightness(0.74) drop-shadow(4px 10px 10px rgba(0,0,0,0.92)) drop-shadow(18px 34px 36px rgba(0,0,0,0.88))',
+];
+---
+
+<section
+  id="hero"
+  class="relative min-h-dvh w-full overflow-x-hidden bg-transparent flex flex-col justify-between pt-5 pb-6 lg:pt-6 lg:pb-8"
+  data-products={JSON.stringify(products)}
+  data-anchors={JSON.stringify(railAnchors)}
+  data-hook-pcts={JSON.stringify(hookSaddlePcts)}
+>
+  <!-- Layer 0: Moving Obsidian Liquid-Chrome + Halftone Shader Backdrop -->
+  <GothicLiquidBg initialTint={products[0].theme.vaultColor} />
+
+  <!-- Extra Deep Obsidian Edge Vignette (animates in during inspect so left/right edges turn pitch black) -->
+  <div
+    id="hero-deep-vignette"
+    aria-hidden="true"
+    class="absolute inset-0 pointer-events-none z-[1] opacity-0 will-change-[opacity] bg-[radial-gradient(ellipse_44%_72%_at_50%_46%,transparent_18%,rgba(5,5,7,0.78)_58%,#050507_88%)]"
+  ></div>
+
+  <!-- Layer 1: Overhead Downward Volumetric Spotlight Cone -->
+  <div
+    id="rail-overhead-spotlight"
+    aria-hidden="true"
+    class="absolute inset-x-0 top-0 h-[90dvh] pointer-events-none z-[2] overflow-hidden origin-top will-change-transform"
+  >
+    <div
+      data-spot-buf="a"
+      class="vten-volumetric-beam absolute inset-0 will-change-[opacity]"
+      style={`--spot-tint: ${products[0].theme.vaultColor}; opacity: 1;`}
+    ></div>
+    <div
+      data-spot-buf="b"
+      class="vten-volumetric-beam absolute inset-0 will-change-[opacity]"
+      style={`--spot-tint: ${products[0].theme.vaultColor}; opacity: 0;`}
+    ></div>
+  </div>
+
+  <!-- Full-Width Top Navbar -->
+  <div id="hero-navbar-wrap" class="relative z-40 w-full px-6 md:px-10 lg:px-12 transition-opacity duration-300">
+    <Navbar />
+  </div>
+
+  <!-- Bright Glowing Horizontal Overhead Spotlight Bar Centered Above the Wire -->
+  <div
+    id="hero-overhead-bar-wrap"
+    aria-hidden="true"
+    class="relative z-20 flex flex-col items-center pointer-events-none pt-3 sm:pt-4 pb-1"
+  >
+    <div class="relative w-[190px] sm:w-[270px] flex items-center justify-center">
+      <span class="absolute -top-6 left-6 w-[1px] h-6 bg-white/15"></span>
+      <span class="absolute -top-6 right-6 w-[1px] h-6 bg-white/15"></span>
+      <div
+        id="overhead-light-tube"
+        class="w-full h-[6px] sm:h-[7px] rounded-full bg-white transition-shadow duration-500"
+        style={`box-shadow: 0 0 14px #ffffff, 0 0 32px ${products[0].theme.vaultColor}, 0 12px 58px ${products[0].theme.vaultColor};`}
+      ></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       THIN GUNMETAL STEEL CABLE + 5 HOOK-LOCKED GARMENTS
+       (overflow-visible so zoomed garment never clips)
+       ========================================================= -->
+  <div
+    id="rail-stage"
+    class="relative z-20 w-full h-[265px] sm:h-[365px] lg:h-[475px] xl:h-[515px] my-auto overflow-visible select-none"
+  >
+    <!-- Thin Dark Gunmetal Steel Cable with Overhead Metallic Specular Glare (z-10 behind front hook curls) -->
+    <svg
+      id="rail-wire-svg"
+      viewBox="0 0 1440 96"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      class="absolute inset-x-0 top-0 w-full h-[54px] sm:h-[76px] lg:h-[96px] pointer-events-none z-10 will-change-[opacity]"
+    >
+      <defs>
+        <linearGradient id="rail-steel-grad" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#1b1e24" />
+          <stop offset="18%" stop-color="#353b46" />
+          <stop offset="36%" stop-color="#7c8596" />
+          <stop offset="50%" stop-color="#f8fafc" />
+          <stop offset="64%" stop-color="#7c8596" />
+          <stop offset="82%" stop-color="#353b46" />
+          <stop offset="100%" stop-color="#1b1e24" />
+        </linearGradient>
+        <linearGradient id="rail-wire-spec" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+          <stop offset="28%" stop-color="rgba(255,255,255,0.08)" />
+          <stop offset="50%" stop-color="rgba(255,255,255,0.96)" />
+          <stop offset="72%" stop-color="rgba(255,255,255,0.08)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+        </linearGradient>
+      </defs>
+      <path d="M 0 14 Q 720 78 1440 14" fill="none" stroke="rgba(0,0,0,0.88)" stroke-width="4.2" />
+      <path d="M 0 12 Q 720 76 1440 12" fill="none" stroke="url(#rail-steel-grad)" stroke-width="2.2" />
+      <path d="M 0 11.4 Q 720 75.4 1440 11.4" fill="none" stroke="url(#rail-wire-spec)" stroke-width="3.2" opacity="0.28" />
+      <path d="M 0 11.1 Q 720 75.1 1440 11.1" fill="none" stroke="url(#rail-wire-spec)" stroke-width="0.95" />
+    </svg>
+
+    <!-- 5 Fixed Hanging Garments (no DOM reparenting; z-auto so items sort cleanly against wire z-10 & falloff z-28) -->
+    <div id="rail-track" class="relative w-full h-full">
+      {
+        products.map((product, idx) => {
+          const isCenter = idx === 2;
+          return (
+            <button
+              type="button"
+              data-rail-item={idx}
+              data-vault-color={product.theme.vaultColor}
+              aria-label={`Inspect ${product.name} — ${formatBDT(product.price)}`}
+              class:list={[
+                'absolute top-0 left-0 flex flex-col items-center cursor-pointer focus:outline-none will-change-transform',
+                'w-[112px] sm:w-[210px] lg:w-[325px] xl:w-[360px]',
+              ]}
+              style={`z-index: ${isCenter ? 25 : idx === 1 || idx === 3 ? 20 : 15};`}
+            >
+              <!-- Outer Stage-Zoom Wrapper (handles in-place glide/scale & neighbor exit) -->
+              <span
+                data-rail-zoom-wrap
+                style="transform-origin: center center;"
+                class="block w-full pointer-events-none will-change-transform"
+              >
+                <!-- Pendulum Pivot Anchored Directly at Hook-to-Wire Contact Point -->
+                <span
+                  data-rail-sway
+                  style="transform-origin: top center;"
+                  class="block w-full pointer-events-none will-change-transform"
+                >
+                  <span
+                    data-rail-lift
+                    style="perspective: 900px;"
+                    class="relative flex items-start justify-center w-full will-change-transform"
+                  >
+                    <!-- Subtle Per-Drop Glow Behind Garment -->
+                    <span
+                      data-item-halo
+                      aria-hidden="true"
+                      class="block absolute inset-x-4 top-8 bottom-4 rounded-full blur-2xl opacity-0 pointer-events-none"
+                      style={`background: radial-gradient(circle, ${product.theme.vaultColor}55 0%, transparent 72%);`}
+                    ></span>
+
+                    <span data-rail-img-shift class="relative z-10 block will-change-transform">
+                      <img
+                        data-rail-img
+                        data-front-src={product.frontImage}
+                        data-back-src={product.backImage}
+                        data-rest-filter={restGarmentFilters[idx]}
+                        src={product.frontImage}
+                        alt={product.name}
+                        width="1792"
+                        height="2400"
+                        draggable="false"
+                        style={`filter: ${restGarmentFilters[idx]};`}
+                        class="h-[164px] sm:h-[268px] lg:h-[405px] xl:h-[445px] w-auto object-contain select-none transition-[filter] duration-300"
+                      />
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- Top-to-Bottom Light Falloff on Lower Garment Hems (fades away during zoom inspect) -->
+    <div
+      id="rail-bottom-falloff"
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-[44%] pointer-events-none z-[28] will-change-[opacity] bg-gradient-to-t from-[#050507]/85 via-[#050507]/38 to-transparent"
+    ></div>
+  </div>
+
+  <!-- Unifying 35mm Cinematic Film Grain Overlay across the Entire Hero Viewport -->
+  <div
+    id="hero-film-grain"
+    aria-hidden="true"
+    class="vten-film-grain absolute inset-0 pointer-events-none z-[35] opacity-[0.045] mix-blend-overlay"
+  ></div>
+
+  <!-- =========================================================
+       FULL-WIDTH BOTTOM EDITORIAL LOCKUP (Left-Aligned with Navbar)
+       ========================================================= -->
+  <div id="hero-bottom-editorial" class="relative z-10 w-full px-6 md:px-10 lg:px-12 pt-2 will-change-transform">
+    <div>
+      <h1 class="font-gothic text-[2.65rem] sm:text-5xl lg:text-[4rem] leading-[0.95] text-white font-normal">
+        The{' '}
+        <span
+          id="fear-word"
+          class="transition-all duration-500"
+          style={`color: ${products[0].theme.vaultColor}; text-shadow: 0 0 28px ${products[0].theme.vaultColor}70;`}
+        >
+          fear
+        </span>{' '}
+        collection
+      </h1>
+      <p class="text-xs sm:text-sm text-white/75 mt-2.5 leading-snug">
+        Heavyweight 260-400 GSM obsidian streetwear forged in Dhaka.
+      </p>
+      <p class="text-[11px] sm:text-xs text-white/45 mt-0.5">
+        Hover a piece · Click to inspect
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BORDERLESS IN-PLACE EDITORIAL INSPECTOR OVERLAY (NO BOX MODAL)
+       ========================================================= -->
+  <div
+    id="stage-inspector"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Garment details"
+    aria-hidden="true"
+    class="fixed inset-0 z-30 pointer-events-none flex flex-col justify-between pt-4 pb-5 px-5 sm:px-8 lg:pt-20 lg:pb-8 lg:px-12 overflow-y-auto lg:overflow-hidden"
+  >
+    <!-- Clickable Dark Empty Space Backdrop (active only when aria-hidden="false") -->
+    <div id="stage-backdrop-close" data-stage-interactive class="absolute inset-0 cursor-default"></div>
+
+    <!-- Top Back Button (Top-Left on Mobile + Mobile Bag | Top-Center below Navbar on PC) -->
+    <div class="relative z-20 flex items-center justify-between lg:justify-center">
+      <button
+        type="button"
+        id="stage-back-btn"
+        data-stage-stagger
+        data-stage-interactive
+        class="min-h-11 px-4 rounded-full border border-white/20 bg-black/45 backdrop-blur-md hover:bg-white hover:text-black text-xs uppercase tracking-[0.18em] text-white/90 inline-flex items-center gap-2 transition-colors cursor-pointer opacity-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <button
+        type="button"
+        data-open-cart
+        data-stage-stagger
+        data-stage-interactive
+        aria-label="Open shopping bag"
+        class="lg:hidden relative min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-black/45 backdrop-blur-md hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer opacity-0"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span
+          data-cart-count
+          class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black text-[10px] font-bold flex items-center justify-center leading-none"
+        >
+          0
+        </span>
+      </button>
+    </div>
+
+    <!-- Main 3-Column PC Stage / 2-Row Mobile Stage -->
+    <div class="relative z-20 flex-1 w-full flex flex-col lg:grid lg:grid-cols-[minmax(280px,34%)_1fr_minmax(180px,30%)] lg:items-center gap-3 lg:gap-8">
+      <!-- Invisible Target Framing Box for Garment Glide (Top ~48% Mobile, Dead Center PC) -->
+      <div class="order-1 lg:order-2 flex flex-col items-center justify-center w-full">
+        <div
+          id="stage-target-box"
+          class="w-[220px] sm:w-[300px] lg:w-[44vw] lg:max-w-[560px] h-[35dvh] min-h-[215px] max-h-[320px] sm:h-[38dvh] lg:h-[64dvh] lg:min-h-[440px] lg:max-h-[680px]"
+        ></div>
+
+        <!-- Subtle Front / Back 3D Flip Toggle Neatly Below Centered Garment -->
+        <button
+          type="button"
+          id="stage-front-back-btn"
+          data-stage-stagger
+          data-stage-interactive
+          aria-pressed="false"
+          class="mt-1 lg:mt-2 min-h-11 px-4 rounded-full border border-white/20 bg-black/45 backdrop-blur-md hover:bg-white/15 text-[11px] font-medium uppercase tracking-[0.18em] text-white/90 inline-flex items-center gap-2 transition-colors cursor-pointer opacity-0"
+        >
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+          </svg>
+          <span data-stage-view-label>Front</span>
+        </button>
+      </div>
+
+      <!-- Borderless Editorial Details (Left Third on PC, Lower Half on Mobile) -->
+      <div data-stage-interactive class="order-2 lg:order-1 flex flex-col gap-2.5 sm:gap-3.5 lg:gap-4 w-full max-w-md mx-auto lg:mx-0">
+        <p
+          data-stage-stagger
+          data-stage-eyebrow
+          class="text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-white/55 font-medium opacity-0"
+        >
+          DROP 01 · 260 GSM
+        </p>
+
+        <h2
+          data-stage-stagger
+          data-stage-title
+          class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight leading-[0.96] text-white opacity-0"
+        >
+          One of One Butterfly <span style="color: #E2E8F0;">Long-Sleeve</span>
+        </h2>
+
+        <p
+          data-stage-stagger
+          data-stage-description
+          class="text-xs sm:text-sm lg:text-[15px] leading-relaxed text-white/75 opacity-0"
+        >
+          {products[0].description}
+        </p>
+
+        <p
+          data-stage-stagger
+          data-stage-specs
+          class="text-[11px] uppercase tracking-[0.14em] text-white/50 border-l-2 border-white/25 pl-3 opacity-0"
+        >
+          {products[0].specs}
+        </p>
+
+        <!-- Price Row -->
+        <div data-stage-stagger class="flex items-baseline gap-3 pt-0.5 opacity-0">
+          <span data-stage-price class="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tabular-nums">
+            {formatBDT(products[0].price)}
+          </span>
+          <span data-stage-compare class="text-sm sm:text-lg font-medium text-white/50 line-through tabular-nums">
+            {formatBDT(products[0].comparePrice)}
+          </span>
+        </div>
+
+        <!-- Size Pills + Size Chart -->
+        <div data-stage-stagger class="flex flex-wrap items-center gap-2.5 pt-0.5 opacity-0">
+          <div class="flex items-center gap-2" role="radiogroup" aria-label="Select size">
+            {
+              products[0].sizes.map((size) => {
+                const isSelected = size === defaultSize;
+                return (
+                  <button
+                    type="button"
+                    data-stage-size={size}
+                    aria-checked={isSelected ? 'true' : 'false'}
+                    role="radio"
+                    class:list={[
+                      'min-h-11 min-w-11 w-11 h-11 rounded-full text-xs font-semibold tracking-wider transition-colors cursor-pointer flex items-center justify-center',
+                      isSelected
+                        ? 'bg-white text-black border border-white'
+                        : 'bg-transparent text-white border border-white/30 hover:border-white/75',
+                    ]}
+                  >
+                    {size}
+                  </button>
+                );
+              })
+            }
+          </div>
+
+          <button
+            type="button"
+            data-stage-size-chart
+            class="min-h-11 px-2 text-xs uppercase tracking-[0.16em] text-white/75 hover:text-white underline underline-offset-4 cursor-pointer"
+          >
+            Size Chart
+          </button>
+        </div>
+
+        <!-- High-Contrast White Add to Bag Pill -->
+        <div data-stage-stagger class="pt-1 opacity-0">
+          <button
+            type="button"
+            id="stage-add-to-bag"
+            class="w-full lg:w-auto min-h-12 px-8 py-3.5 bg-white text-black hover:bg-white/90 rounded-full font-semibold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer shadow-[0_12px_32px_rgba(0,0,0,0.6)]"
+          >
+            <span>Add to Bag</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Third Clean Dark Negative Space (PC only) -->
+      <div class="hidden lg:block lg:order-3 pointer-events-none" aria-hidden="true"></div>
+    </div>
+
+    <div class="hidden lg:block h-1 pointer-events-none" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+
+  interface ProductTheme {
+    vaultColor: string;
+    bgCenter: string;
+    bgEdge: string;
+  }
+
+  interface ProductDrop {
+    id: string;
+    name: string;
+    category: string;
+    headline: string;
+    tagline: string;
+    specs: string;
+    description: string;
+    price: number;
+    comparePrice: number;
+    sizes: string[];
+    frontImage: string;
+    sideImage: string;
+    backImage: string;
+    theme: ProductTheme;
+  }
+
+  const hero = document.getElementById('hero');
+  if (hero) {
+    const products: ProductDrop[] = JSON.parse(hero.dataset.products || '[]');
+    const anchors: number[] = JSON.parse(hero.dataset.anchors || '[0.125,0.31,0.5,0.69,0.875]');
+    const hookPcts: number[] = JSON.parse(hero.dataset.hookPcts || '[7.21,8.92,4.17,5.88,4.19]');
+    const formatBDT = (amount: number) => `৳${amount.toLocaleString('en-US')}`;
+
+    const liquidBgEl = document.getElementById('gothic-liquid-bg');
+    const deepVignetteEl = document.getElementById('hero-deep-vignette');
+    const overheadSpotEl = document.getElementById('rail-overhead-spotlight');
+    const spotBufA = hero.querySelector<HTMLElement>('[data-spot-buf="a"]');
+    const spotBufB = hero.querySelector<HTMLElement>('[data-spot-buf="b"]');
+    const bottomFalloffEl = document.getElementById('rail-bottom-falloff');
+    const lightTube = document.getElementById('overhead-light-tube');
+    const navbarWrap = document.getElementById('hero-navbar-wrap');
+    const bottomEditorialEl = document.getElementById('hero-bottom-editorial');
+    const fearWord = document.getElementById('fear-word');
+
+    const ACTIVE_FILTER =
+      'contrast(1.06) brightness(1.04) drop-shadow(0px 14px 14px rgba(0,0,0,0.96)) drop-shadow(0px 36px 44px rgba(0,0,0,0.92))';
+
+    const railStage = document.getElementById('rail-stage');
+    const railWireSvg = document.getElementById('rail-wire-svg');
+    const items = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-rail-item]'));
+
+    // Borderless Inspector Stage DOM
+    const stageInspector = document.getElementById('stage-inspector');
+    const stageBackdropClose = document.getElementById('stage-backdrop-close');
+    const stageTargetBox = document.getElementById('stage-target-box');
+    const stageBackBtn = document.getElementById('stage-back-btn');
+    const stageFrontBackBtn = document.getElementById('stage-front-back-btn');
+    const stageViewLabel = hero.querySelector<HTMLElement>('[data-stage-view-label]');
+    const stageStaggerEls = hero.querySelectorAll<HTMLElement>('[data-stage-stagger]');
+
+    const stageEyebrow = hero.querySelector<HTMLElement>('[data-stage-eyebrow]');
+    const stageTitle = hero.querySelector<HTMLElement>('[data-stage-title]');
+    const stageDescription = hero.querySelector<HTMLElement>('[data-stage-description]');
+    const stageSpecs = hero.querySelector<HTMLElement>('[data-stage-specs]');
+    const stagePrice = hero.querySelector<HTMLElement>('[data-stage-price]');
+    const stageCompare = hero.querySelector<HTMLElement>('[data-stage-compare]');
+    const sizeBtns = hero.querySelectorAll<HTMLButtonElement>('[data-stage-size]');
+    const sizeChartBtn = hero.querySelector<HTMLButtonElement>('[data-stage-size-chart]');
+    const addToBagBtn = document.getElementById('stage-add-to-bag') as HTMLButtonElement | null;
+
+    let activeDropIdx = 0;
+    let activeSpotBuf: 'a' | 'b' = 'a';
+    let inspectedIdx: number | null = null;
+    let isTransitioning = false;
+    let selectedSize = 'L';
+    let currentView: 'front' | 'back' = 'front';
+    let activeTimeline: gsap.core.Timeline | null = null;
+    let isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+
+    const Y0 = 12 / 96;
+    const Y1 = 76 / 96;
+    const Y2 = 12 / 96;
+
+    function positionGarmentsOnWire() {
+      const stageW = railStage?.clientWidth || window.innerWidth;
+      const svgH = railWireSvg?.clientHeight || 96;
+
+      items.forEach((btn, idx) => {
+        const t = anchors[idx] ?? 0.5;
+        const itemW = btn.offsetWidth || 325;
+        const xPx = t * stageW - itemW / 2;
+        const yNorm = (1 - t) * (1 - t) * Y0 + 2 * (1 - t) * t * Y1 + t * t * Y2;
+        const yPx = yNorm * svgH;
+
+        gsap.set(btn, { x: xPx, y: yPx });
+
+        const imgEl = btn.querySelector<HTMLImageElement>('[data-rail-img]');
+        const shiftEl = btn.querySelector<HTMLElement>('[data-rail-img-shift]');
+        if (imgEl && shiftEl) {
+          const imgH = imgEl.clientHeight || 405;
+          const saddlePct = hookPcts[idx] ?? 5.5;
+          const offsetY = -(imgH * (saddlePct / 100)) + 1;
+          gsap.set(shiftEl, { y: offsetY });
+        }
+      });
+    }
+
+    positionGarmentsOnWire();
+
+    // Gentle pendulum sway pivoting from hook-to-wire contact point
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const idleTweens: gsap.core.Tween[] = [];
+
+    if (!prefersReducedMotion) {
+      items.forEach((btn, idx) => {
+        const swayEl = btn.querySelector<HTMLElement>('[data-rail-sway]');
+        if (!swayEl) return;
+
+        const startRot = idx % 2 === 0 ? -1.4 : 1.4;
+        const tween = gsap.fromTo(
+          swayEl,
+          { rotation: startRot },
+          {
+            rotation: -startRot,
+            duration: 2.9 + idx * 0.25,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            delay: idx * 0.22,
+          }
+        );
+        idleTweens.push(tween);
+      });
+    }
+
+    function setIdleSwayPaused(paused: boolean) {
+      idleTweens.forEach((tw) => {
+        if (paused) tw.pause();
+        else tw.resume();
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (inspectedIdx === null) {
+        setIdleSwayPaused(document.hidden);
+      }
+    });
+
+    function updateGlow(dropIdx: number, isLit: boolean) {
+      const prod = products[dropIdx];
+      if (!prod) return;
+      const color = prod.theme.vaultColor;
+
+      if (fearWord) {
+        fearWord.style.color = color;
+        fearWord.style.textShadow = `0 0 28px ${color}75`;
+      }
+      if (lightTube) {
+        lightTube.style.boxShadow = isLit
+          ? `0 0 18px #ffffff, 0 0 44px ${color}, 0 14px 74px ${color}`
+          : `0 0 14px #ffffff, 0 0 32px ${color}, 0 12px 58px ${color}`;
+      }
+
+      if (dropIdx !== activeDropIdx) {
+        activeDropIdx = dropIdx;
+        window.dispatchEvent(new CustomEvent('vten:theme-change', { detail: { vaultColor: color } }));
+
+        const nextBuf = activeSpotBuf === 'a' ? spotBufB : spotBufA;
+        const prevBuf = activeSpotBuf === 'a' ? spotBufA : spotBufB;
+        if (nextBuf && prevBuf) {
+          nextBuf.style.setProperty('--spot-tint', color);
+          gsap.killTweensOf([nextBuf, prevBuf]);
+          gsap.to(nextBuf, { opacity: 1, duration: 0.55, ease: 'power2.out' });
+          gsap.to(prevBuf, { opacity: 0, duration: 0.55, ease: 'power2.out' });
+          activeSpotBuf = activeSpotBuf === 'a' ? 'b' : 'a';
+        }
+      }
+    }
+
+    function populateInspectorDetails(idx: number) {
+      const product = products[idx];
+      if (!product) return;
+
+      const gsmMatch = product.specs.match(/(\d+\s*GSM)/i);
+      const gsmBadge = gsmMatch ? gsmMatch[1].toUpperCase() : '280 GSM';
+
+      if (stageEyebrow) {
+        stageEyebrow.textContent = `DROP ${String(idx + 1).padStart(2, '0')} · ${gsmBadge}`;
+      }
+      if (stageTitle) {
+        stageTitle.replaceChildren();
+        const words = product.name.split(' ');
+        const lastWord = words.pop() || '';
+        if (words.length > 0) {
+          stageTitle.appendChild(document.createTextNode(`${words.join(' ')} `));
+        }
+        const accentSpan = document.createElement('span');
+        accentSpan.textContent = lastWord;
+        accentSpan.style.color = product.theme.vaultColor;
+        stageTitle.appendChild(accentSpan);
+      }
+      if (stageDescription) stageDescription.textContent = product.description;
+      if (stageSpecs) stageSpecs.textContent = product.specs;
+      if (stagePrice) stagePrice.textContent = formatBDT(product.price);
+      if (stageCompare) stageCompare.textContent = formatBDT(product.comparePrice);
+
+      currentView = 'front';
+      if (stageFrontBackBtn) stageFrontBackBtn.setAttribute('aria-pressed', 'false');
+      if (stageViewLabel) stageViewLabel.textContent = 'Front';
+    }
+
+    function setItemSide(idx: number, view: 'front' | 'back') {
+      const img = items[idx]?.querySelector<HTMLImageElement>('[data-rail-img]');
+      if (!img) return;
+      const src = view === 'back' ? img.dataset.backSrc : img.dataset.frontSrc;
+      if (src && img.getAttribute('src') !== src) {
+        img.setAttribute('src', src);
+      }
+    }
+
+    function computeZoomTransform(idx: number) {
+      const btn = items[idx];
+      const zoomWrap = btn?.querySelector<HTMLElement>('[data-rail-zoom-wrap]');
+      const imgEl = btn?.querySelector<HTMLImageElement>('[data-rail-img]');
+      if (!zoomWrap || !imgEl || !stageTargetBox) return { dx: 0, dy: 0, targetScale: 1.55 };
+
+      const prevX = Number(gsap.getProperty(zoomWrap, 'x')) || 0;
+      const prevY = Number(gsap.getProperty(zoomWrap, 'y')) || 0;
+      const prevScale = Number(gsap.getProperty(zoomWrap, 'scale')) || 1;
+      gsap.set(zoomWrap, { x: 0, y: 0, scale: 1 });
+
+      const wrapRect = zoomWrap.getBoundingClientRect();
+      const imgRect = imgEl.getBoundingClientRect();
+      const tgtRect = stageTargetBox.getBoundingClientRect();
+
+      // Restore current values if recalculating live
+      gsap.set(zoomWrap, { x: prevX, y: prevY, scale: prevScale });
+
+      const curCx = imgRect.left + imgRect.width / 2;
+      const curCy = imgRect.top + imgRect.height / 2;
+      const tgtCx = tgtRect.left + tgtRect.width / 2;
+      const tgtCy = tgtRect.top + tgtRect.height / 2;
+
+      const rawScale = tgtRect.height / Math.max(imgRect.height, 1);
+      const targetScale = isDesktop
+        ? Math.max(1.48, Math.min(1.66, rawScale))
+        : Math.max(1.45, Math.min(2.05, rawScale));
+
+      const wrapCenterY = wrapRect.top + wrapRect.height / 2;
+      const relY = curCy - wrapCenterY;
+
+      const dx = tgtCx - curCx;
+      const dy = tgtCy - (wrapCenterY + relY * targetScale);
+
+      return { dx, dy, targetScale };
+    }
+
+    function restoreBaseZIndices() {
+      items.forEach((btn, i) => {
+        btn.style.zIndex = i === 2 ? '25' : i === 1 || i === 3 ? '20' : '15';
+      });
+    }
+
+    function openDrop(idx: number) {
+      if (isTransitioning || inspectedIdx === idx || !stageInspector) return;
+      const clickedBtn = items[idx];
+      const clickedZoomWrap = clickedBtn?.querySelector<HTMLElement>('[data-rail-zoom-wrap]');
+      const clickedSway = clickedBtn?.querySelector<HTMLElement>('[data-rail-sway]');
+      const clickedLift = clickedBtn?.querySelector<HTMLElement>('[data-rail-lift]');
+      const clickedHalo = clickedBtn?.querySelector<HTMLElement>('[data-item-halo]');
+      const clickedImg = clickedBtn?.querySelector<HTMLImageElement>('[data-rail-img]');
+      if (!clickedBtn || !clickedZoomWrap) return;
+
+      isTransitioning = true;
+      inspectedIdx = idx;
+
+      // Clear any hover lift before measuring rest coordinates
+      if (clickedLift) {
+        gsap.killTweensOf(clickedLift);
+        gsap.set(clickedLift, { scale: 1, y: 0, rotateY: 0 });
+      }
+      if (clickedImg) clickedImg.style.filter = ACTIVE_FILTER;
+      setIdleSwayPaused(true);
+      if (clickedSway) {
+        gsap.set(clickedSway, { rotation: 0 });
+      }
+
+      positionGarmentsOnWire();
+      populateInspectorDetails(idx);
+      updateGlow(idx, true);
+
+      const { dx, dy, targetScale } = computeZoomTransform(idx);
+
+      // Elevate clicked shirt & lock other shirts from clicking
+      clickedBtn.style.zIndex = '50';
+      items.forEach((btn, i) => {
+        if (i !== idx) btn.classList.add('pointer-events-none');
+      });
+
+      // Reveal borderless inspector container & lock page scroll
+      stageInspector.setAttribute('aria-hidden', 'false');
+      stageInspector.classList.remove('pointer-events-none');
+      stageInspector.classList.add('pointer-events-auto');
+      document.body.style.overflow = 'hidden';
+
+      if (!isDesktop && navbarWrap) {
+        navbarWrap.style.opacity = '0';
+        navbarWrap.style.pointerEvents = 'none';
+      }
+
+      activeTimeline?.kill();
+      const tl = gsap.timeline({
+        onComplete: () => {
+          isTransitioning = false;
+        },
+        onReverseComplete: () => {
+          setItemSide(idx, 'front');
+          if (clickedLift) gsap.set(clickedLift, { rotateY: 0, scale: 1, y: 0 });
+          if (clickedImg) clickedImg.style.filter = clickedImg.dataset.restFilter || '';
+          if (clickedZoomWrap) gsap.set(clickedZoomWrap, { x: 0, y: 0, scale: 1 });
+          restoreBaseZIndices();
+
+          items.forEach((btn) => btn.classList.remove('pointer-events-none'));
+
+          if (navbarWrap) {
+            navbarWrap.style.opacity = '';
+            navbarWrap.style.pointerEvents = '';
+          }
+
+          stageInspector.setAttribute('aria-hidden', 'true');
+          stageInspector.classList.add('pointer-events-none');
+          stageInspector.classList.remove('pointer-events-auto');
+          document.body.style.overflow = '';
+
+          inspectedIdx = null;
+          isTransitioning = false;
+          activeTimeline = null;
+          positionGarmentsOnWire();
+          setIdleSwayPaused(false);
+          clickedBtn.focus();
+        },
+      });
+      activeTimeline = tl;
+
+      // 1. Liquid backdrop subtle camera zoom + deepen outer vignette + tighten overhead spotlight
+      if (liquidBgEl) {
+        tl.to(liquidBgEl, { scale: 1.08, duration: 0.85, ease: 'power3.inOut' }, 0);
+      }
+      if (deepVignetteEl) {
+        tl.to(deepVignetteEl, { opacity: 1, duration: 0.85, ease: 'power3.inOut' }, 0);
+      }
+      if (overheadSpotEl) {
+        tl.to(overheadSpotEl, { scaleX: 0.78, scaleY: 1.12, duration: 0.85, ease: 'power3.inOut' }, 0);
+      }
+      if (bottomFalloffEl) {
+        tl.to(bottomFalloffEl, { opacity: 0, duration: 0.45, ease: 'power2.inOut' }, 0);
+      }
+
+      // 2. Clear the stage: bottom title, steel cable, and other 4 shirts
+      if (bottomEditorialEl) {
+        tl.to(bottomEditorialEl, { y: 24, opacity: 0, duration: 0.45, ease: 'power2.inOut' }, 0);
+      }
+      if (railWireSvg) {
+        tl.to(railWireSvg, { opacity: 0.12, duration: 0.55, ease: 'power2.inOut' }, 0);
+      }
+
+      items.forEach((btn, i) => {
+        if (i === idx) return;
+        const otherWrap = btn.querySelector<HTMLElement>('[data-rail-zoom-wrap]');
+        if (!otherWrap) return;
+        const pushX = (i < idx ? -1 : 1) * (isDesktop ? 110 : 75);
+        tl.to(
+          otherWrap,
+          { x: pushX, scale: 0.92, opacity: 0, duration: 0.55, ease: 'power2.inOut' },
+          0
+        );
+      });
+
+      // 3. Hero garment glide to center stage + weighty pendulum settle on arrival
+      tl.to(
+        clickedZoomWrap,
+        { x: dx, y: dy, scale: targetScale, duration: 0.85, ease: 'power3.inOut' },
+        0
+      );
+      if (clickedHalo) {
+        tl.to(clickedHalo, { opacity: 0.55, duration: 0.75, ease: 'power2.out' }, 0.08);
+      }
+      if (clickedSway && !prefersReducedMotion) {
+        const kick = idx < 2 ? -1.8 : 1.8;
+        tl.fromTo(
+          clickedSway,
+          { rotation: kick },
+          { rotation: 0, duration: 0.55, ease: 'power2.out' },
+          0.35
+        );
+      }
+
+      // 4. Staggered editorial details directly on the dark stone wall
+      tl.fromTo(
+        stageStaggerEls,
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.48, stagger: 0.05, ease: 'power2.out' },
+        0.35
+      );
+
+      tl.timeScale(1).play(0);
+    }
+
+    function closeDrop() {
+      if (isTransitioning || inspectedIdx === null || !activeTimeline) return;
+      isTransitioning = true;
+      // Reverse exact 0.85s timeline in ~0.7s (timeScale ≈ 1.21)
+      activeTimeline.timeScale(0.85 / 0.7).reverse();
+    }
+
+    // Separate PC Hover Logic via gsap.matchMedia()
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
+      isDesktop = true;
+      const cleanups: Array<() => void> = [];
+
+      items.forEach((btn, idx) => {
+        const liftEl = btn.querySelector<HTMLElement>('[data-rail-lift]');
+        const haloEl = btn.querySelector<HTMLElement>('[data-item-halo]');
+        const imgEl = btn.querySelector<HTMLImageElement>('[data-rail-img]');
+        const baseZ = idx === 2 ? '25' : idx === 1 || idx === 3 ? '20' : '15';
+
+        const onEnter = () => {
+          if (inspectedIdx !== null || isTransitioning) return;
+          updateGlow(idx, true);
+
+          btn.style.zIndex = '40';
+          items.forEach((other, otherIdx) => {
+            other.style.opacity = otherIdx === idx ? '1' : '0.7';
+          });
+
+          if (liftEl) {
+            gsap.to(liftEl, { scale: 1.05, y: -4, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+          }
+          if (haloEl) haloEl.style.opacity = '0.58';
+          if (imgEl) imgEl.style.filter = ACTIVE_FILTER;
+        };
+
+        const onLeave = () => {
+          if (inspectedIdx !== null) return;
+          btn.style.zIndex = baseZ;
+          items.forEach((other) => (other.style.opacity = '1'));
+
+          if (liftEl) {
+            gsap.to(liftEl, { scale: 1, y: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+          }
+          if (haloEl) haloEl.style.opacity = '0';
+          if (imgEl) imgEl.style.filter = imgEl.dataset.restFilter || '';
+        };
+
+        btn.addEventListener('mouseenter', onEnter);
+        btn.addEventListener('mouseleave', onLeave);
+        cleanups.push(() => {
+          btn.removeEventListener('mouseenter', onEnter);
+          btn.removeEventListener('mouseleave', onLeave);
+        });
+      });
+
+      return () => cleanups.forEach((fn) => fn());
+    });
+
+    mm.add('(max-width: 1023px)', () => {
+      isDesktop = false;
+    });
+
+    // Open on click/tap
+    items.forEach((btn, idx) => {
+      btn.addEventListener('click', () => openDrop(idx));
+    });
+
+    // Close triggers: Back button, empty dark background space, Esc key
+    stageBackBtn?.addEventListener('click', closeDrop);
+    stageBackdropClose?.addEventListener('click', closeDrop);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && inspectedIdx !== null) {
+        const cartOpen = document.querySelector('[data-cart-drawer]')?.getAttribute('aria-hidden') === 'false';
+        const sizeOpen = document.querySelector('[data-size-modal]')?.getAttribute('aria-hidden') === 'false';
+        if (!cartOpen && !sizeOpen) closeDrop();
+      }
+    });
+
+    // Size selection
+    sizeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const size = btn.dataset.stageSize;
+        if (!size) return;
+        selectedSize = size;
+        sizeBtns.forEach((other) => {
+          const isMatch = other.dataset.stageSize === size;
+          other.setAttribute('aria-checked', String(isMatch));
+          other.classList.toggle('bg-white', isMatch);
+          other.classList.toggle('text-black', isMatch);
+          other.classList.toggle('border-white', isMatch);
+          other.classList.toggle('bg-transparent', !isMatch);
+          other.classList.toggle('text-white', !isMatch);
+          other.classList.toggle('border-white/30', !isMatch);
+        });
+      });
+    });
+
+    // Front / Back 3D flip toggle on zoomed hero garment
+    stageFrontBackBtn?.addEventListener('click', () => {
+      if (inspectedIdx === null) return;
+      const idx = inspectedIdx;
+      currentView = currentView === 'front' ? 'back' : 'front';
+      setItemSide(idx, currentView);
+
+      const liftEl = items[idx]?.querySelector<HTMLElement>('[data-rail-lift]');
+      if (liftEl) {
+        gsap.fromTo(
+          liftEl,
+          { rotateY: currentView === 'back' ? 28 : -28 },
+          { rotateY: 0, duration: 0.55, ease: 'power2.out' }
+        );
+      }
+
+      stageFrontBackBtn.setAttribute('aria-pressed', String(currentView === 'back'));
+      if (stageViewLabel) stageViewLabel.textContent = currentView === 'front' ? 'Front' : 'Back';
+    });
+
+    sizeChartBtn?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('vten:open-size-chart'));
+    });
+
+    addToBagBtn?.addEventListener('click', () => {
+      if (inspectedIdx === null) return;
+      const product = products[inspectedIdx];
+      if (!product) return;
+      window.dispatchEvent(
+        new CustomEvent('vten:add-to-bag', {
+          detail: { id: product.id, size: selectedSize },
+        })
+      );
+    });
+
+    // Cleanly handle resizes whether closed or open
+    let resizeRaf: number | null = null;
+    window.addEventListener(
+      'resize',
+      () => {
+        if (resizeRaf !== null) window.cancelAnimationFrame(resizeRaf);
+        resizeRaf = window.requestAnimationFrame(() => {
+          resizeRaf = null;
+          isDesktop = window.innerWidth >= 1024;
+          positionGarmentsOnWire();
+
+          if (inspectedIdx !== null && !isTransitioning) {
+            const zoomWrap = items[inspectedIdx]?.querySelector<HTMLElement>('[data-rail-zoom-wrap]');
+            if (zoomWrap) {
+              const { dx, dy, targetScale } = computeZoomTransform(inspectedIdx);
+              gsap.set(zoomWrap, { x: dx, y: dy, scale: targetScale });
+            }
+            if (navbarWrap) {
+              navbarWrap.style.opacity = isDesktop ? '' : '0';
+              navbarWrap.style.pointerEvents = isDesktop ? '' : 'none';
+            }
+          }
+        });
+      },
+      { passive: true }
+    );
+    window.addEventListener('load', positionGarmentsOnWire, { passive: true });
+
+    // Below-the-fold Catalog card click -> scroll smoothly to top hero and zoom into that exact drop
+    window.addEventListener('vten:open-drop', (ev: Event) => {
+      const detail = (ev as CustomEvent<{ index?: number; id?: string }>).detail;
+      if (!detail) return;
+      let targetIdx = typeof detail.index === 'number' ? detail.index : -1;
+      if (targetIdx < 0 && detail.id) {
+        targetIdx = products.findIndex((p) => p.id === detail.id);
+      }
+      if (targetIdx < 0 || targetIdx >= products.length) return;
+
+      const triggerOpen = () => {
+        if (inspectedIdx !== null) {
+          // If already open on another drop, quickly reset before opening target
+          activeTimeline?.progress(0).kill();
+          activeTimeline = null;
+          inspectedIdx = null;
+          isTransitioning = false;
+          items.forEach((b) => {
+            b.classList.remove('pointer-events-none');
+            const zw = b.querySelector<HTMLElement>('[data-rail-zoom-wrap]');
+            if (zw) gsap.set(zw, { x: 0, y: 0, scale: 1, opacity: 1 });
+          });
+          restoreBaseZIndices();
+          positionGarmentsOnWire();
+        }
+        openDrop(targetIdx);
+      };
+
+      if (window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const started = performance.now();
+        const waitTop = () => {
+          if (window.scrollY <= 6 || performance.now() - started > 520) {
+            window.scrollTo(0, 0);
+            triggerOpen();
+          } else {
+            window.requestAnimationFrame(waitTop);
+          }
+        };
+        window.requestAnimationFrame(waitTop);
+      } else {
+        triggerOpen();
+      }
+    });
+  }
+</script>

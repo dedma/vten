@@ -1,0 +1,197 @@
+---
+interface Props {
+  initialTint?: string;
+}
+
+const { initialTint = '#E2E8F0' } = Astro.props;
+---
+
+<div
+  id="smoky-mist-bg"
+  aria-hidden="true"
+  class="absolute inset-0 w-full h-full pointer-events-none z-[1] overflow-hidden bg-transparent"
+  data-initial-tint={initialTint}
+>
+  <!-- Plume 1: Wide upper-left / center-left drifting smoke glow -->
+  <div
+    id="mist-plume-1"
+    class="absolute -top-[12%] -left-[10%] w-[70vw] h-[54vh] min-w-[340px] rounded-[44%_56%_62%_38%/48%_36%_64%_52%] blur-[72px] opacity-50 will-change-transform"
+  >
+    <div
+      data-mist-buf="1a"
+      class="vten-mist-plume absolute inset-0 rounded-[inherit] will-change-[opacity]"
+      style={`--mist-color: ${initialTint}; opacity: 1;`}
+    ></div>
+    <div
+      data-mist-buf="1b"
+      class="vten-mist-plume absolute inset-0 rounded-[inherit] will-change-[opacity]"
+      style={`--mist-color: ${initialTint}; opacity: 0;`}
+    ></div>
+  </div>
+
+  <!-- Plume 2: Counter-drifting right / mid-horizon smoke glow -->
+  <div
+    id="mist-plume-2"
+    class="absolute top-[18%] -right-[14%] w-[68vw] h-[56vh] min-w-[340px] rounded-[58%_42%_38%_62%/54%_46%_54%_46%] blur-[76px] opacity-45 will-change-transform"
+  >
+    <div
+      data-mist-buf="2a"
+      class="vten-mist-plume absolute inset-0 rounded-[inherit] will-change-[opacity]"
+      style={`--mist-color: ${initialTint}; opacity: 1;`}
+    ></div>
+    <div
+      data-mist-buf="2b"
+      class="vten-mist-plume absolute inset-0 rounded-[inherit] will-change-[opacity]"
+      style={`--mist-color: ${initialTint}; opacity: 0;`}
+    ></div>
+  </div>
+
+  <!-- Plume 3: Deep bottom-center nocturnal haze rising behind alcoves -->
+  <div
+    id="mist-plume-3"
+    class="absolute bottom-[-8%] left-[14%] w-[72vw] h-[48vh] min-w-[320px] rounded-[50%_50%_40%_60%/60%_40%_60%_40%] blur-[68px] opacity-42 will-change-transform"
+  >
+    <div
+      data-mist-buf="3a"
+      class="vten-mist-plume absolute inset-0 rounded-[inherit] will-change-[opacity]"
+      style={`--mist-color: ${initialTint}; opacity: 1;`}
+    ></div>
+    <div
+      data-mist-buf="3b"
+      class="vten-mist-plume absolute inset-0 rounded-[inherit] will-change-[opacity]"
+      style={`--mist-color: ${initialTint}; opacity: 0;`}
+    ></div>
+  </div>
+
+  <!-- Organic Fractal Smoke Wisp Layer (drifts smoothly via GPU transform) -->
+  <div
+    id="mist-wisp-layer"
+    class="absolute -inset-[12%] opacity-25 mix-blend-screen will-change-transform"
+    style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.018' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.85  0 0 0 0 0.88  0 0 0 0 0.94  0 0 0 0.9 -0.22'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23s)'/%3E%3C/svg%3E&quot;); background-size: 620px 620px; background-repeat: repeat;"
+  ></div>
+
+  <!-- Outer Dark Obsidian Vignette preserving crisp edge contrast while letting stone show dimly behind mist -->
+  <div
+    class="absolute inset-0 bg-[radial-gradient(ellipse_78%_76%_at_50%_46%,transparent_28%,rgba(5,5,7,0.62)_72%,#050507_100%)]"
+  ></div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  const mistBg = document.getElementById('smoky-mist-bg');
+  if (mistBg) {
+    const plume1 = document.getElementById('mist-plume-1');
+    const plume2 = document.getElementById('mist-plume-2');
+    const plume3 = document.getElementById('mist-plume-3');
+    const wispLayer = document.getElementById('mist-wisp-layer');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const driftTweens: gsap.core.Tween[] = [];
+
+    if (!prefersReducedMotion) {
+      if (plume1) {
+        driftTweens.push(
+          gsap.to(plume1, {
+            x: 85,
+            y: 42,
+            scaleX: 1.14,
+            scaleY: 0.94,
+            rotation: 8,
+            opacity: 0.62,
+            duration: 10.5,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          })
+        );
+      }
+
+      if (plume2) {
+        driftTweens.push(
+          gsap.to(plume2, {
+            x: -95,
+            y: -48,
+            scaleX: 0.92,
+            scaleY: 1.15,
+            rotation: -10,
+            opacity: 0.58,
+            duration: 13.0,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          })
+        );
+      }
+
+      if (plume3) {
+        driftTweens.push(
+          gsap.to(plume3, {
+            x: 55,
+            y: -36,
+            scale: 1.16,
+            opacity: 0.54,
+            duration: 15.5,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          })
+        );
+      }
+
+      if (wispLayer) {
+        driftTweens.push(
+          gsap.to(wispLayer, {
+            x: 48,
+            y: -26,
+            scale: 1.06,
+            opacity: 0.32,
+            duration: 16.0,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          })
+        );
+      }
+    }
+
+    // Pause off-tab to save CPU/GPU on Linux & mobile
+    document.addEventListener('visibilitychange', () => {
+      driftTweens.forEach((tw) => {
+        if (document.hidden) tw.pause();
+        else tw.resume();
+      });
+    });
+
+    // Cross-fade mist tint cleanly over 0.9s when hovering or opening a drop
+    let activeBuffer: 'a' | 'b' = 'a';
+    const bufsA = [
+      mistBg.querySelector<HTMLElement>('[data-mist-buf="1a"]'),
+      mistBg.querySelector<HTMLElement>('[data-mist-buf="2a"]'),
+      mistBg.querySelector<HTMLElement>('[data-mist-buf="3a"]'),
+    ].filter((el): el is HTMLElement => Boolean(el));
+
+    const bufsB = [
+      mistBg.querySelector<HTMLElement>('[data-mist-buf="1b"]'),
+      mistBg.querySelector<HTMLElement>('[data-mist-buf="2b"]'),
+      mistBg.querySelector<HTMLElement>('[data-mist-buf="3b"]'),
+    ].filter((el): el is HTMLElement => Boolean(el));
+
+    window.addEventListener('vten:theme-change', (ev: Event) => {
+      const detail = (ev as CustomEvent<{ vaultColor?: string }>).detail;
+      if (!detail?.vaultColor) return;
+
+      const incoming = activeBuffer === 'a' ? 'b' : 'a';
+      const inList = incoming === 'a' ? bufsA : bufsB;
+      const outList = incoming === 'a' ? bufsB : bufsA;
+
+      inList.forEach((el) => el.style.setProperty('--mist-color', detail.vaultColor!));
+
+      gsap.killTweensOf([...inList, ...outList]);
+      gsap.to(inList, { opacity: 1, duration: 0.95, ease: 'power2.inOut' });
+      gsap.to(outList, { opacity: 0, duration: 0.95, ease: 'power2.inOut' });
+
+      activeBuffer = incoming;
+    });
+  }
+</script>

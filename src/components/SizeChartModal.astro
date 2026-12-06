@@ -1,0 +1,353 @@
+---
+import { SIZE_CHARTS } from '../data/sizeCharts';
+---
+
+<div
+  id="size-chart-modal"
+  data-size-modal
+  data-chart-spec={JSON.stringify(SIZE_CHARTS)}
+  role="dialog"
+  aria-modal="true"
+  aria-label="VTEN Size Chart"
+  aria-hidden="true"
+  class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-md items-center justify-center p-4 opacity-0 pointer-events-none"
+>
+  <div
+    id="size-chart-card"
+    class="relative w-[92vw] max-w-[490px] rounded-2xl border border-white/[0.12] bg-[#07070A]/95 backdrop-blur-xl shadow-[0_32px_90px_rgba(0,0,0,0.94)] overflow-hidden"
+  >
+    <!-- Whisper Top Liquid-Chrome Hairline Glow -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 left-[15%] right-[15%] h-px opacity-40"
+      style="background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);"
+    />
+
+    <div class="p-5 sm:p-6 flex flex-col gap-4">
+      <!-- Compact Header: Title + IN/CM Toggle + Close × -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display-bold text-lg sm:text-xl uppercase text-white leading-none">
+            Size Chart
+          </h2>
+          <p id="size-chart-sublabel" class="font-sans text-[11px] uppercase tracking-[0.2em] text-white/45 mt-1.5">
+            {SIZE_CHARTS['long-sleeves'].sublabel}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- IN / CM Sliding Unit Toggle Pill -->
+          <div
+            class="relative inline-grid grid-cols-2 items-center rounded-full border border-white/15 bg-black/60 p-0.5"
+            role="group"
+            aria-label="Measurement unit"
+          >
+            <div
+              id="sc-unit-thumb"
+              aria-hidden="true"
+              class="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm transition-transform duration-[240ms] vten-seg-ease will-change-transform"
+              style="transform: translate3d(0%, 0, 0);"
+            ></div>
+            <button
+              type="button"
+              data-sc-unit="in"
+              aria-pressed="true"
+              class="relative z-10 min-h-8 px-3 rounded-full font-sans text-[11px] uppercase tracking-[0.16em] text-[#050507] font-semibold transition-colors cursor-pointer"
+            >
+              IN
+            </button>
+            <button
+              type="button"
+              data-sc-unit="cm"
+              aria-pressed="false"
+              class="relative z-10 min-h-8 px-3 rounded-full font-sans text-[11px] uppercase tracking-[0.16em] text-white/60 hover:text-white transition-colors cursor-pointer"
+            >
+              CM
+            </button>
+          </div>
+
+          <!-- Circular Close × Button -->
+          <button
+            type="button"
+            id="size-chart-close"
+            aria-label="Close size chart"
+            class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/15 hover:border-white/35 flex items-center justify-center text-zinc-200 hover:text-white transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiet Category Tabs with GPU Sliding Thumb: TEES | LONG-SLEEVES | SWEATPANTS -->
+      <div
+        role="tablist"
+        aria-label="Garment measurement category"
+        class="relative grid grid-cols-3 gap-1 rounded-xl bg-white/[0.02] border border-white/[0.07] p-1"
+      >
+        <div
+          id="sc-tab-thumb"
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg bg-white/[0.11] border border-white/[0.12] transition-transform duration-[240ms] vten-seg-ease will-change-transform"
+          style="transform: translate3d(100%, 0, 0);"
+        ></div>
+        <button
+          type="button"
+          role="tab"
+          data-sc-tab="tees"
+          aria-selected="false"
+          class="relative z-10 min-h-9 px-2 rounded-lg font-sans text-[11px] uppercase tracking-[0.14em] text-white/55 hover:text-white transition-colors cursor-pointer truncate"
+        >
+          TEES
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-sc-tab="long-sleeves"
+          aria-selected="true"
+          class="relative z-10 min-h-9 px-2 rounded-lg font-sans text-[11px] uppercase tracking-[0.14em] text-white font-medium transition-colors cursor-pointer truncate"
+        >
+          LONG-SLEEVES
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-sc-tab="sweatpants"
+          aria-selected="false"
+          class="relative z-10 min-h-9 px-2 rounded-lg font-sans text-[11px] uppercase tracking-[0.14em] text-white/55 hover:text-white transition-colors cursor-pointer truncate"
+        >
+          SWEATPANTS
+        </button>
+      </div>
+
+      <!-- Compact Measurement Table (M / L / XL Only) -->
+      <div class="overflow-x-auto rounded-xl border border-white/[0.07] bg-white/[0.015]">
+        <table class="w-full text-left font-sans text-xs tabular-nums">
+          <thead id="size-chart-thead" class="bg-white/[0.03] text-[11px] uppercase tracking-[0.18em] text-white/55 border-b border-white/[0.07]"></thead>
+          <tbody id="size-chart-tbody" class="divide-y divide-white/[0.07] text-white/85"></tbody>
+        </table>
+      </div>
+
+      <!-- Category-Specific Tolerance Note -->
+      <p id="size-chart-note" class="font-sans text-[11px] text-white/50 leading-snug text-center">
+        {SIZE_CHARTS['long-sleeves'].note}
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+  import type { ChartCategoryKey, SizeChartSpec } from '../data/sizeCharts';
+
+  function initMiniSizeChartModal() {
+    const modal = document.getElementById('size-chart-modal');
+    const card = document.getElementById('size-chart-card');
+    const closeBtn = document.getElementById('size-chart-close');
+    const sublabelEl = document.getElementById('size-chart-sublabel');
+    const theadEl = document.getElementById('size-chart-thead');
+    const tbodyEl = document.getElementById('size-chart-tbody');
+    const noteEl = document.getElementById('size-chart-note');
+
+    if (!modal || !card || !theadEl || !tbodyEl) return;
+
+    const specs: Record<ChartCategoryKey, SizeChartSpec> = JSON.parse(modal.dataset.chartSpec || '{}');
+    const tabBtns = Array.from(modal.querySelectorAll<HTMLButtonElement>('[data-sc-tab]'));
+    const unitBtns = Array.from(modal.querySelectorAll<HTMLButtonElement>('[data-sc-unit]'));
+    const tabThumb = document.getElementById('sc-tab-thumb');
+    const unitThumb = document.getElementById('sc-unit-thumb');
+
+    let currentTab: ChartCategoryKey = 'long-sleeves';
+    let currentUnit: 'in' | 'cm' = 'in';
+    let isOpen = false;
+    let lastFocused: HTMLElement | null = null;
+
+    function normalizeTab(category?: string | null): ChartCategoryKey {
+      if (!category) return currentTab;
+      const clean = category.toLowerCase();
+      if (clean.includes('sweatpant') || clean.includes('bottom')) return 'sweatpants';
+      if (clean.includes('long') || clean.includes('outfit')) return 'long-sleeves';
+      if (clean.includes('tee')) return 'tees';
+      return currentTab;
+    }
+
+    function renderTable() {
+      const spec = specs[currentTab] ?? specs['long-sleeves'];
+      if (!spec || !theadEl || !tbodyEl) return;
+
+      if (sublabelEl) sublabelEl.textContent = spec.sublabel;
+      if (noteEl) noteEl.textContent = spec.note;
+
+      const tabIdx = currentTab === 'tees' ? 0 : currentTab === 'long-sleeves' ? 1 : 2;
+      if (tabThumb) tabThumb.style.transform = `translate3d(${tabIdx * 100}%, 0, 0)`;
+
+      tabBtns.forEach((btn) => {
+        const active = btn.dataset.scTab === currentTab;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-white/55', !active);
+      });
+
+      if (unitThumb) {
+        unitThumb.style.transform = currentUnit === 'cm' ? 'translate3d(100%, 0, 0)' : 'translate3d(0%, 0, 0)';
+      }
+
+      unitBtns.forEach((btn) => {
+        const active = btn.dataset.scUnit === currentUnit;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('text-[#050507]', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-white/60', !active);
+      });
+
+      const headRow = document.createElement('tr');
+      spec.headers.forEach((h) => {
+        const th = document.createElement('th');
+        th.className = 'py-2.5 px-3 sm:px-4 font-medium';
+        th.textContent = h;
+        headRow.appendChild(th);
+      });
+      theadEl.replaceChildren(headRow);
+
+      const bodyRows = spec.rows.map((row) => {
+        const tr = document.createElement('tr');
+        const tdSize = document.createElement('td');
+        tdSize.className = 'py-2.5 px-3 sm:px-4 font-semibold text-white';
+        tdSize.textContent = row.size;
+        tr.appendChild(tdSize);
+
+        const vals = currentUnit === 'cm' ? row.cm : row.in;
+        vals.forEach((val) => {
+          const td = document.createElement('td');
+          td.className = 'py-2.5 px-3 sm:px-4 text-white/80';
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        return tr;
+      });
+      tbodyEl.replaceChildren(...bodyRows);
+    }
+
+    function detectUnderlyingCategory(): string | null {
+      const c3d = document.getElementById('catalog-3d-inspect');
+      if (c3d?.getAttribute('aria-hidden') === 'false' && c3d.dataset.activeCategory) {
+        return c3d.dataset.activeCategory;
+      }
+      const cModal = document.getElementById('catalog-inspect-modal');
+      if (cModal?.getAttribute('aria-hidden') === 'false' && cModal.dataset.activeCategory) {
+        return cModal.dataset.activeCategory;
+      }
+      const heroInspect = document.getElementById('stage-inspector');
+      if (heroInspect?.getAttribute('aria-hidden') === 'false') {
+        const heroTitle = heroInspect.querySelector('[data-stage-title]')?.textContent?.toLowerCase() || '';
+        return heroTitle.includes('long-sleeve') ? 'long-sleeves' : 'tees';
+      }
+      return null;
+    }
+
+    function openModal(requestedCategory?: string | null) {
+      if (!modal || !card) return;
+      lastFocused = document.activeElement as HTMLElement | null;
+
+      currentTab = normalizeTab(requestedCategory ?? detectUnderlyingCategory());
+      renderTable();
+
+      isOpen = true;
+      modal.classList.remove('hidden', 'pointer-events-none');
+      modal.classList.add('flex', 'pointer-events-auto');
+      modal.setAttribute('aria-hidden', 'false');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      gsap.killTweensOf([modal, card]);
+      gsap.set(modal, { opacity: 0 });
+      gsap.set(card, { opacity: 0, scale: 0.96, y: 10 });
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!isOpen) return;
+          gsap.to(modal, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+          gsap.to(card, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' });
+        });
+      });
+
+      closeBtn?.focus();
+    }
+
+    function closeModal() {
+      if (!isOpen || !modal || !card) return;
+      isOpen = false;
+      modal.classList.add('pointer-events-none');
+      modal.classList.remove('pointer-events-auto');
+
+      gsap.killTweensOf([modal, card]);
+      gsap.to(card, { opacity: 0, scale: 0.96, y: 10, duration: 0.18, ease: 'power2.in' });
+      gsap.to(modal, {
+        opacity: 0,
+        duration: 0.18,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (isOpen) return;
+          modal.setAttribute('aria-hidden', 'true');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+          lastFocused?.focus();
+        },
+      });
+    }
+
+    renderTable();
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.scTab as ChartCategoryKey | undefined;
+        if (!key || !specs[key]) return;
+        currentTab = key;
+        renderTable();
+      });
+    });
+
+    unitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentUnit = btn.dataset.scUnit === 'cm' ? 'cm' : 'in';
+        renderTable();
+      });
+    });
+
+    window.addEventListener('vten:open-size-chart', (ev: Event) => {
+      const cat = (ev as CustomEvent<{ category?: string }>).detail?.category;
+      openModal(cat);
+    });
+
+    closeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeModal();
+    });
+
+    // Backdrop click closes ONLY the Size Chart mini box
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        e.stopPropagation();
+        closeModal();
+      }
+    });
+
+    // Capture-phase Esc handler ensures Esc closes ONLY Size Chart, never underlying modal/3D view
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          closeModal();
+        }
+      },
+      true
+    );
+  }
+
+  initMiniSizeChartModal();
+</script>

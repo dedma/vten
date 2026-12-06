@@ -1,0 +1,690 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Layout from '../layouts/Layout.astro';
+
+const reviewsDir = path.resolve(process.cwd(), 'public/images/reviews');
+if (!fs.existsSync(reviewsDir)) {
+  fs.mkdirSync(reviewsDir, { recursive: true });
+}
+
+const allowedExt = /\.(png|jpe?g|webp)$/i;
+const rawReviewFiles = fs
+  .readdirSync(reviewsDir)
+  .filter((name) => allowedExt.test(name))
+  .sort((a, b) => a.localeCompare(b));
+
+const hasRealReviews = rawReviewFiles.length > 0;
+
+// Strict deduplicated review list so Archive Proof cards never repeat inside a cycle
+const seenReviewSrcs = new Set<string>();
+const baseReviewImages = rawReviewFiles
+  .map((file, idx) => ({
+    src: `/images/reviews/${encodeURIComponent(file)}`,
+    label: `Archive Proof ${String(idx + 1).padStart(2, '0')}`,
+  }))
+  .filter((item) => {
+    if (seenReviewSrcs.has(item.src)) return false;
+    seenReviewSrcs.add(item.src);
+    return true;
+  });
+
+const minTrackItems = hasRealReviews ? baseReviewImages : [];
+
+const placeholderCards = [
+  { code: 'ARCHIVE 01', caption: 'ADD REVIEW PICS TO public/images/reviews/' },
+  { code: 'ARCHIVE 02', caption: 'ADD REVIEW PICS TO public/images/reviews/' },
+  { code: 'ARCHIVE 03', caption: 'ADD REVIEW PICS TO public/images/reviews/' },
+  { code: 'ARCHIVE 04', caption: 'ADD REVIEW PICS TO public/images/reviews/' },
+  { code: 'ARCHIVE 05', caption: 'ADD REVIEW PICS TO public/images/reviews/' },
+];
+
+const loopReviewImages = [...minTrackItems, ...minTrackItems];
+const loopPlaceholders = [...placeholderCards, ...placeholderCards];
+
+const craftSpecs = [
+  {
+    code: '01',
+    title: 'Fabric Weight & Hand-Feel',
+    note: '260 GSM combed cotton jersey for structured boxy tees and long-sleeves; 380–400 GSM dense brushed fleece for wide-leg baggy sweatpants.',
+  },
+  {
+    code: '02',
+    title: 'Silhouette & Finishing',
+    note: 'Custom drop-shoulder boxy blocks, reinforced heavy ribbed collars that hold shape without bacon-necking, enzyme-washed deep obsidian finish, and extended wide-leg hems.',
+  },
+  {
+    code: '03',
+    title: 'Print Technique',
+    note: 'High-density cracked and distressed screen ink paired with calligraphy sleeve prints cured for longevity across washes.',
+  },
+  {
+    code: '04',
+    title: 'Production Model',
+    note: 'Small-batch cut-and-sew runs crafted and quality-checked in Dhaka—never mass-printed on thin blanks.',
+  },
+];
+
+const dispatchAndCare = [
+  {
+    code: 'FULFILLMENT',
+    title: 'Dhaka & Nationwide Dispatch',
+    points: [
+      'Tracked courier delivery inside Dhaka and nationwide across Bangladesh.',
+      'Packed in sealed protective archive packaging to shield heavy jersey and screen prints in transit.',
+      'Check fit, print, and stitching directly in front of the delivery rider upon arrival.',
+    ],
+  },
+  {
+    code: 'MAINTENANCE',
+    title: 'Heavyweight Garment Care',
+    points: [
+      'Machine or hand wash cold inside-out (30°C) using mild liquid detergent.',
+      'Do not bleach and never iron directly over cracked or calligraphy screen graphics.',
+      'Dry flat or in shade to preserve deep obsidian cotton density and boxy drop-shoulder structure.',
+    ],
+  },
+];
+---
+
+<Layout title="About Us — VTEN | WEAR THE FEAR." description="Dhaka-born dark gothic streetwear: brand craftsmanship, verified wearer archive, dispatch details, and official delivery return policy." includeFooter={false}>
+  <div class="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+    <!-- Restrained overhead cool-silver ambient studio glow feathered cleanly into #050507 -->
+    <div
+      class="absolute inset-x-0 top-0 h-[560px]"
+      style="background: radial-gradient(ellipse 68% 54% at 50% 6%, rgba(226, 232, 240, 0.11) 0%, rgba(148, 163, 184, 0.04) 44%, transparent 76%);"
+    />
+  </div>
+  <!-- Subtle 35mm film grain unifying background lighting and glass panels -->
+  <div class="vten-film-grain fixed inset-0 pointer-events-none z-[1] opacity-[0.035] mix-blend-screen" aria-hidden="true" />
+
+  <main class="relative z-10 flex-1 bg-transparent pt-28 sm:pt-32 lg:pt-36 pb-20 sm:pb-24 px-5 sm:px-8 lg:px-12 xl:px-16 overflow-x-hidden">
+    <div class="max-w-[1280px] mx-auto flex flex-col gap-16 lg:gap-20">
+      <!-- 01. Editorial Brand Header, Official Channels & Garment Craftsmanship -->
+      <section class="flex flex-col gap-8 sm:gap-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <img
+              src="/images/vten-logo.png"
+              alt="Vten"
+              width="1770"
+              height="702"
+              class="h-11 sm:h-14 w-auto object-contain self-start opacity-95 select-none"
+            />
+            <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+              01 · ARCHIVE — DHAKA, BANGLADESH
+            </p>
+            <h1 class="font-display-bold text-3xl sm:text-5xl lg:text-[3.45rem] uppercase text-[#F4F4F5]">
+              Wear The Fear.
+            </h1>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <p class="font-sans font-normal text-[14px] sm:text-[15px] text-zinc-300 leading-[1.7] tracking-normal">
+              VTEN is a Dhaka-based gothic streetwear archive dedicated to substantial garment density—milled in 260–400 GSM combed cotton, finished with distressed monochrome artwork, and released exclusively in small numbered runs.
+            </p>
+            <p class="font-sans font-normal text-[14px] sm:text-[15px] text-zinc-400 leading-[1.7] tracking-normal">
+              Every silhouette is tailored from the shoulder down to hold an intentional architectural drape against pure obsidian—free of seasonal filler or thin blanks.
+            </p>
+          </div>
+        </div>
+
+        <!-- Top-Hero Official Social Channels Row (Recovered exact URLs, Global Navbar stays clean) -->
+        <div class="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="inline-flex items-center gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-200 shadow-[0_0_8px_rgba(244,244,245,0.65)]" aria-hidden="true" />
+            <span class="font-sans text-[11px] sm:text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+              OFFICIAL CHANNELS · DHAKA, BD
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://instagram.com/vten.store"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="min-h-11 px-4 sm:px-5 rounded-full border border-white/15 bg-white/[0.03] backdrop-blur-md text-zinc-200 hover:border-white/35 hover:bg-white/[0.08] hover:text-white font-sans text-xs font-medium uppercase tracking-[0.12em] inline-flex items-center gap-2 transition-colors"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+              <span>Instagram</span>
+              <span class="text-zinc-400 text-[11px]" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="min-h-11 px-4 sm:px-5 rounded-full border border-white/15 bg-white/[0.03] backdrop-blur-md text-zinc-200 hover:border-white/35 hover:bg-white/[0.08] hover:text-white font-sans text-xs font-medium uppercase tracking-[0.12em] inline-flex items-center gap-2 transition-colors"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+              <span>Facebook</span>
+              <span class="text-zinc-400 text-[11px]" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a
+              href="https://wa.me/8801000000000"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="min-h-11 px-5 rounded-full bg-[#F4F4F5] text-[#050507] hover:bg-white shadow-[0_0_24px_rgba(244,244,245,0.16)] font-sans text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-2 transition-[background-color,box-shadow]"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              <span>WhatsApp</span>
+              <span class="text-[#050507]/70 text-[11px]" aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 4-Column Tactile Craftsmanship & Construction Panel -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#07070A]/85 backdrop-blur-md overflow-hidden">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute top-0 left-[10%] right-[10%] h-px opacity-35"
+            style="background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%);"
+          />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            {
+              craftSpecs.map((spec) => (
+                <div class="p-6 sm:p-7 flex flex-col gap-2.5 border-b border-white/[0.08] last:border-b-0 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(n+3)]:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0">
+                  <span class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400 tabular-nums">
+                    {spec.code}
+                  </span>
+                  <h2 class="font-sans text-sm sm:text-[15px] font-semibold uppercase tracking-[0.06em] text-zinc-100">
+                    {spec.title}
+                  </h2>
+                  <p class="font-sans font-normal text-[14px] text-zinc-300 leading-[1.7] tracking-normal">
+                    {spec.note}
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. Sliding Customer Reviews Showcase (Auto-Sliding Marquee + Full-Size Lightbox) -->
+      <section aria-labelledby="reviews-heading" class="flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
+          <div>
+            <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400 mb-2">
+              02 · VERIFIED DISPATCH ARCHIVE
+            </p>
+            <h2 id="reviews-heading" class="font-display-bold text-2xl sm:text-3xl uppercase text-[#F4F4F5]">
+              Customer Reviews
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="reviews-nudge-prev"
+              aria-label="Scroll reviews left"
+              class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-[#07070A]/80 hover:border-white/40 hover:bg-white/10 flex items-center justify-center text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="reviews-nudge-next"
+              aria-label="Scroll reviews right"
+              class="min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/15 bg-[#07070A]/80 hover:border-white/40 hover:bg-white/10 flex items-center justify-center text-zinc-200 hover:text-white transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Continuous Horizontal Marquee Wrapper -->
+        <div id="about-reviews-wrap" class="vten-marquee-wrap relative w-full overflow-hidden py-2">
+          <!-- Soft Left/Right Obsidian Fade Masks -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 z-20 bg-gradient-to-r from-[#050507] to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 z-20 bg-gradient-to-l from-[#050507] to-transparent"
+          />
+
+          <div id="about-reviews-nudge" class="will-change-transform transition-transform duration-300 ease-out">
+            <div class="vten-marquee-track flex gap-4 sm:gap-5 w-max">
+              {
+                hasRealReviews
+                  ? loopReviewImages.map((item, idx) => (
+                      <button
+                        type="button"
+                        data-review-src={item.src}
+                        data-review-label={item.label}
+                        aria-hidden={idx >= minTrackItems.length ? 'true' : undefined}
+                        tabindex={idx >= minTrackItems.length ? -1 : 0}
+                        class="group w-[220px] sm:w-[260px] aspect-[3/4] shrink-0 rounded-2xl border border-white/10 bg-[#07070A] overflow-hidden relative cursor-pointer hover:scale-[1.02] hover:border-white/25 transition-[transform,border-color] duration-300"
+                      >
+                        <img
+                          src={item.src}
+                          alt={item.label}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover"
+                        />
+                        <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-center justify-between">
+                          <span class="font-sans text-[11px] uppercase tracking-[0.2em] text-white/75">
+                            {item.label}
+                          </span>
+                          <span class="font-sans text-[11px] uppercase tracking-[0.16em] text-white/50 group-hover:text-white transition-colors">
+                            View &#8599;
+                          </span>
+                        </div>
+                      </button>
+                    ))
+                  : loopPlaceholders.map((card, idx) => (
+                      <div
+                        aria-hidden={idx >= placeholderCards.length ? 'true' : undefined}
+                        class="w-[220px] sm:w-[260px] aspect-[3/4] shrink-0 rounded-2xl border border-white/10 bg-[#07070A] relative overflow-hidden p-5 flex flex-col justify-between hover:scale-[1.02] hover:border-white/20 transition-[transform,border-color] duration-300"
+                      >
+                        <div
+                          aria-hidden="true"
+                          class="pointer-events-none absolute inset-0 opacity-20"
+                          style="background: radial-gradient(ellipse 70% 60% at 50% 28%, rgba(255,255,255,0.16) 0%, transparent 72%);"
+                        />
+                        <span class="relative z-10 font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                          {card.code}
+                        </span>
+                        <div class="relative z-10 flex flex-col gap-2">
+                          <span class="w-8 h-px bg-white/25" />
+                          <p class="font-sans text-[13px] font-medium text-zinc-300 leading-[1.6] tracking-normal">
+                            {card.caption}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. Dispatch, Fulfillment & Heavyweight Garment Care -->
+      <section aria-labelledby="dispatch-care-heading" class="relative rounded-2xl border border-white/[0.08] bg-[#07070A]/88 backdrop-blur-md overflow-hidden">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-0 left-[12%] right-[12%] h-px opacity-35"
+          style="background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%);"
+        />
+
+        <div class="p-6 sm:p-8 lg:p-10 border-b border-white/[0.08] flex flex-col gap-2">
+          <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+            03 · FULFILLMENT &amp; GARMENT CARE
+          </p>
+          <h2 id="dispatch-care-heading" class="font-display-bold text-2xl sm:text-3xl uppercase text-[#F4F4F5]">
+            Dispatch &amp; Garment Care
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
+          {
+            dispatchAndCare.map((block) => (
+              <div class="p-6 sm:p-8 lg:p-10 flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+                    {block.code}
+                  </span>
+                  <h3 class="font-sans text-sm sm:text-[15px] font-semibold uppercase tracking-[0.06em] text-zinc-100">
+                    {block.title}
+                  </h3>
+                </div>
+                <ul class="flex flex-col gap-2.5">
+                  {
+                    block.points.map((point) => (
+                      <li class="flex items-start gap-3 font-sans font-normal text-[14px] sm:text-[15px] text-zinc-300 leading-[1.7] tracking-normal">
+                        <span class="mt-[10px] w-1.5 h-1.5 rounded-full bg-zinc-400 shrink-0" aria-hidden="true" />
+                        <span>{point}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 04. Official Return / Exchange Policy -->
+      <section aria-labelledby="policy-heading" class="relative rounded-2xl border border-white/[0.08] bg-[#07070A]/90 backdrop-blur-md overflow-hidden">
+        <!-- Subtle Top Liquid-Chrome Hairline -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-0 left-[12%] right-[12%] h-px opacity-35"
+          style="background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%);"
+        />
+
+        <div class="p-6 sm:p-8 lg:p-10 border-b border-white/[0.07] flex flex-col gap-3">
+          <p class="font-sans text-[11px] uppercase tracking-[0.2em] text-zinc-400">
+            04 · DELIVERY &amp; DISPATCH TERMS
+          </p>
+          <h2 id="policy-heading" class="font-display-bold text-2xl sm:text-3xl uppercase text-[#F4F4F5]">
+            Return / Exchange Policy
+          </h2>
+          <p class="font-sans font-normal text-[14px] sm:text-[15px] text-zinc-300 leading-[1.7] tracking-normal max-w-3xl">
+            Customers are requested to check the product carefully in the presence of the delivery rider. We do not offer any return or exchange facility.
+          </p>
+        </div>
+
+        <div class="divide-y divide-white/[0.07]">
+          <div class="px-6 sm:px-8 lg:px-10 py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+            <span class="sm:col-span-4 font-sans text-sm sm:text-[15px] font-semibold uppercase tracking-[0.06em] text-zinc-100">
+              Return Policy
+            </span>
+            <p class="sm:col-span-8 font-sans font-normal text-[14px] sm:text-[15px] text-zinc-300 leading-[1.7] tracking-normal">
+              If you receive a defective, incorrect, or unwanted product, you may return it immediately to the rider at the time of delivery.
+            </p>
+          </div>
+
+          <div class="px-6 sm:px-8 lg:px-10 py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+            <span class="sm:col-span-4 font-sans text-sm sm:text-[15px] font-semibold uppercase tracking-[0.06em] text-zinc-100">
+              Exchange Policy
+            </span>
+            <p class="sm:col-span-8 font-sans font-medium text-[14px] sm:text-[15px] text-zinc-300 leading-[1.7] tracking-normal">
+              N/A
+            </p>
+          </div>
+
+          <div class="px-6 sm:px-8 lg:px-10 py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-start sm:items-center">
+            <span class="sm:col-span-4 font-sans text-sm sm:text-[15px] font-semibold uppercase tracking-[0.06em] text-zinc-100">
+              Size Policy
+            </span>
+            <div class="sm:col-span-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="font-sans font-normal text-[14px] sm:text-[15px] text-zinc-300 leading-[1.7] tracking-normal">
+                If the delivered product matches the size selected at the time of order, size related exchange requests will not be accepted after delivery.
+              </p>
+              <button
+                type="button"
+                data-size-chart-trigger
+                data-size-chart-category="tees"
+                class="min-h-11 px-4 shrink-0 self-start sm:self-center rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/35 font-sans text-xs font-medium uppercase tracking-[0.12em] text-zinc-100 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                View Size Chart
+              </button>
+            </div>
+          </div>
+
+          <!-- Highlighted Important Note -->
+          <div class="px-6 sm:px-8 lg:px-10 py-6 border-l-2 border-[#EF4444]/85 bg-[#EF4444]/[0.05] grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline">
+            <span class="sm:col-span-4 font-sans text-sm sm:text-[15px] font-semibold uppercase tracking-[0.06em] text-[#EF4444]">
+              Important Note
+            </span>
+            <p class="sm:col-span-8 font-sans font-medium text-[14px] sm:text-[15px] text-zinc-100 leading-[1.7] tracking-normal">
+              Once the parcel has been received and the rider has left, no complaints, return requests, or exchange requests will be accepted.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Full-Size Dark-Glass Review Lightbox -->
+  <div
+    id="review-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Customer review preview"
+    aria-hidden="true"
+    class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-xl items-center justify-center p-4 sm:p-8 opacity-0 pointer-events-none transition-opacity duration-[240ms] vten-ease-out"
+  >
+    <button
+      type="button"
+      id="review-lightbox-close"
+      aria-label="Close review preview"
+      class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 min-h-11 min-w-11 w-11 h-11 rounded-full border border-white/20 bg-black/60 hover:bg-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+
+    <div
+      id="review-lightbox-card"
+      class="relative max-w-2xl max-h-[88dvh] flex flex-col items-center gap-3 opacity-0 translate-y-3.5 scale-[0.975] transition-[transform,opacity] duration-[280ms] vten-ease-out will-change-transform"
+    >
+      <img
+        id="review-lightbox-img"
+        src=""
+        alt=""
+        class="max-w-full max-h-[80dvh] rounded-2xl border border-white/15 object-contain shadow-[0_28px_90px_rgba(0,0,0,0.95)]"
+      />
+      <p id="review-lightbox-caption" class="font-sans text-[11px] uppercase tracking-[0.22em] text-white/60"></p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  let cleanupAboutPage: (() => void) | null = null;
+
+  function initAboutPage() {
+    cleanupAboutPage?.();
+    cleanupAboutPage = null;
+
+    const reviewsWrap = document.getElementById('about-reviews-wrap');
+    if (!reviewsWrap) return;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    const nudgeEl = document.getElementById('about-reviews-nudge');
+    const prevBtn = document.getElementById('reviews-nudge-prev');
+    const nextBtn = document.getElementById('reviews-nudge-next');
+
+    let nudgeOffset = 0;
+
+    function applyNudge(delta: number) {
+      if (!nudgeEl) return;
+      nudgeOffset = Math.max(-520, Math.min(520, nudgeOffset + delta));
+      nudgeEl.style.transform = `translate3d(${nudgeOffset}px, 0, 0)`;
+    }
+
+    prevBtn?.addEventListener('click', () => applyNudge(240), { signal });
+    nextBtn?.addEventListener('click', () => applyNudge(-240), { signal });
+
+    let touchStartX = 0;
+    reviewsWrap.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.touches[0]?.clientX ?? 0;
+      },
+      { passive: true, signal }
+    );
+    reviewsWrap.addEventListener(
+      'touchend',
+      (e) => {
+        const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+        const diff = endX - touchStartX;
+        if (Math.abs(diff) > 36) applyNudge(diff * 0.9);
+      },
+      { passive: true, signal }
+    );
+
+    const lightbox = document.getElementById('review-lightbox');
+    const lightboxCard = document.getElementById('review-lightbox-card');
+    const lightboxClose = document.getElementById('review-lightbox-close');
+    const lightboxImg = document.getElementById('review-lightbox-img') as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById('review-lightbox-caption');
+
+    let lightboxOpen = false;
+    let lightboxTimer: number | undefined;
+
+    function openLightbox(src: string, label: string) {
+      if (!lightbox || !lightboxImg) return;
+      window.clearTimeout(lightboxTimer);
+      lightboxImg.src = src;
+      lightboxImg.alt = label;
+      if (lightboxCaption) lightboxCaption.textContent = label;
+      lightboxOpen = true;
+      lightbox.setAttribute('aria-hidden', 'false');
+      lightbox.classList.remove('hidden', 'pointer-events-none');
+      lightbox.classList.add('flex', 'pointer-events-auto');
+      (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!lightboxOpen) return;
+          lightbox.classList.remove('opacity-0');
+          lightbox.classList.add('opacity-100');
+          if (lightboxCard) {
+            lightboxCard.classList.remove('opacity-0', 'translate-y-3.5', 'scale-[0.975]');
+            lightboxCard.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+          }
+        });
+      });
+      lightboxClose?.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightboxOpen || !lightbox) return;
+      lightboxOpen = false;
+      lightbox.classList.add('opacity-0');
+      lightbox.classList.remove('opacity-100');
+      if (lightboxCard) {
+        lightboxCard.classList.add('opacity-0', 'translate-y-3.5', 'scale-[0.975]');
+        lightboxCard.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+      }
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightboxTimer = window.setTimeout(() => {
+        if (lightboxOpen) return;
+        lightbox.classList.add('hidden', 'pointer-events-none');
+        lightbox.classList.remove('flex', 'pointer-events-auto');
+        (window as unknown as { __vtenSyncScrollLock?: () => void }).__vtenSyncScrollLock?.();
+      }, 240);
+    }
+
+    const trackEl = reviewsWrap.querySelector<HTMLElement>('.vten-marquee-track');
+    if (trackEl && reviewsWrap.dataset.reviewsShuffled !== '1') {
+      reviewsWrap.dataset.reviewsShuffled = '1';
+
+      // Extract strictly unique source cards from the rendered marquee track
+      const uniqueCards: HTMLButtonElement[] = [];
+      const seenSrcs = new Set<string>();
+      trackEl.querySelectorAll<HTMLButtonElement>('[data-review-src]').forEach((btn) => {
+        const src = btn.dataset.reviewSrc || '';
+        if (!src || seenSrcs.has(src)) return;
+        seenSrcs.add(src);
+        btn.removeAttribute('aria-hidden');
+        btn.setAttribute('tabindex', '0');
+        uniqueCards.push(btn);
+      });
+
+      function fisherYates<T>(arr: T[]): T[] {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      if (uniqueCards.length > 1) {
+        const cycle1 = fisherYates([...uniqueCards]);
+        const cycle2 = fisherYates(
+          cycle1.map((card) => {
+            const clone = card.cloneNode(true) as HTMLButtonElement;
+            clone.setAttribute('aria-hidden', 'true');
+            clone.setAttribute('tabindex', '-1');
+            return clone;
+          })
+        );
+
+        // Guarantee zero identical cards adjacent across the mid-track seam AND wrap-around seam
+        if (uniqueCards.length >= 3) {
+          let guard = 0;
+          const c1First = cycle1[0].dataset.reviewSrc;
+          const c1Last = cycle1[cycle1.length - 1].dataset.reviewSrc;
+          while (
+            (cycle2[0].dataset.reviewSrc === c1Last ||
+              cycle2[cycle2.length - 1].dataset.reviewSrc === c1First) &&
+            guard < 12
+          ) {
+            fisherYates(cycle2);
+            guard += 1;
+          }
+          // Deterministic fallback if random attempts hit a seam match on 3 items
+          if (cycle2[0].dataset.reviewSrc === c1Last) {
+            const swapIdx = cycle2.findIndex((c, idx) => idx > 0 && c.dataset.reviewSrc !== c1Last);
+            if (swapIdx > 0) {
+              const tmp = cycle2[0];
+              cycle2[0] = cycle2[swapIdx];
+              cycle2[swapIdx] = tmp;
+            }
+          }
+          if (cycle2[cycle2.length - 1].dataset.reviewSrc === c1First) {
+            const last = cycle2.length - 1;
+            const swapIdx = cycle2.findIndex(
+              (c, idx) => idx < last && c.dataset.reviewSrc !== c1First && (idx > 0 || c.dataset.reviewSrc !== c1Last)
+            );
+            if (swapIdx >= 0) {
+              const tmp = cycle2[last];
+              cycle2[last] = cycle2[swapIdx];
+              cycle2[swapIdx] = tmp;
+            }
+          }
+        }
+
+        trackEl.replaceChildren(...cycle1, ...cycle2);
+      }
+    }
+
+    // Delegated click handler reads live data-* from whichever shuffled card is clicked
+    trackEl?.addEventListener(
+      'click',
+      (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-review-src]');
+        if (!btn) return;
+        const src = btn.dataset.reviewSrc;
+        const label = btn.dataset.reviewLabel || 'Customer Review';
+        if (src) openLightbox(src, label);
+      },
+      { signal }
+    );
+
+    lightboxClose?.addEventListener('click', closeLightbox, { signal });
+    lightbox?.addEventListener(
+      'click',
+      (e) => {
+        if (e.target === lightbox) closeLightbox();
+      },
+      { signal }
+    );
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && lightboxOpen) closeLightbox();
+      },
+      { signal }
+    );
+
+    cleanupAboutPage = () => {
+      window.clearTimeout(lightboxTimer);
+      ac.abort();
+      if (lightboxOpen && lightbox) {
+        lightboxOpen = false;
+        lightbox.setAttribute('aria-hidden', 'true');
+      }
+    };
+  }
+
+  document.addEventListener('astro:page-load', initAboutPage);
+  document.addEventListener('astro:before-swap', () => {
+    cleanupAboutPage?.();
+    cleanupAboutPage = null;
+  });
+</script>
