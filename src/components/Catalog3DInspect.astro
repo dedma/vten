@@ -1086,13 +1086,14 @@ const catalogProducts = products as Product[];
 
       const isMobile = w < 640;
       if (count <= 1) {
-        return { baseX: 0, baseY: 0.08, baseScale: isMobile ? 0.72 : 0.76 };
+        // Bold Hero-matched framing (~72-76% viewport width on mobile/tablet < 1280px)
+        return { baseX: 0, baseY: isMobile ? 0.10 : 0.02, baseScale: isMobile ? 1.04 : 1.06 };
       }
-      const dx = isMobile ? 0.43 : 0.56;
-      const sc = isMobile ? 0.60 : 0.68;
+      const dx = isMobile ? 0.48 : 0.62;
+      const sc = isMobile ? 0.72 : 0.84;
       return pieceIndex === 0
-        ? { baseX: -dx, baseY: 0.08, baseScale: sc }
-        : { baseX: dx, baseY: 0.04, baseScale: sc };
+        ? { baseX: -dx, baseY: isMobile ? 0.12 : 0.06, baseScale: sc }
+        : { baseX: dx, baseY: isMobile ? 0.08 : 0.02, baseScale: sc };
     }
 
     function syncOverheadTubeToPose(pose: { z: number; x: number; y: number; lookX: number; lookY: number }) {
@@ -1106,9 +1107,9 @@ const catalogProducts = products as Product[];
         tubeY = pose.lookY + dist * 0.30657;
         tubeScale = dist / 4.11;
       } else {
-        // Keep overhead tube strictly above hanger hook (hook ~0.92..0.96) & comfortably inside top edge across < 1280px
-        tubeY = isDualMode ? 1.18 : 1.32;
-        tubeScale = isDualMode ? 0.86 : (w < 640 ? 0.78 : 0.90);
+        // Keep overhead tube strictly above hanger hook & comfortably inside top edge across < 1280px
+        tubeY = isDualMode ? 1.32 : (w < 640 ? 1.50 : 1.40);
+        tubeScale = isDualMode ? 0.88 : (w < 640 ? 0.84 : 0.94);
       }
 
       SHARED_TUBE_POS.set(0, tubeY, 0.45);
@@ -1371,13 +1372,13 @@ const catalogProducts = products as Product[];
         return { z: 4.25, x: 0, y: 0.18, lookX: 0, lookY: 0.18 };
       }
 
-      // Vertical non-PC stage (< 1280px): keep tube at top (~8% down) & hem cleanly above lower HUD card
+      // Vertical non-PC stage (< 1280px): keep tube at top & hem cleanly above lower HUD card
       if (isDualMode) {
         const zDual = asp < 0.56 ? 6.45 : asp < 0.9 ? 6.05 : 5.65;
-        return { z: zDual, x: 0, y: -0.66, lookX: 0, lookY: -0.66 };
+        return { z: zDual, x: 0, y: -0.72, lookX: 0, lookY: -0.72 };
       }
       const zSingle = asp < 0.56 ? 6.25 : asp < 0.9 ? 6.05 : 5.85;
-      return { z: zSingle, x: 0, y: -0.68, lookX: 0, lookY: -0.68 };
+      return { z: zSingle, x: 0, y: -0.74, lookX: 0, lookY: -0.74 };
     }
 
     function resizeThreeStage(snapCamera = true) {
